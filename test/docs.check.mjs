@@ -309,6 +309,17 @@ test('한영 웹 가이드의 대량 정리, 승인 범위와 사용량 안내�
       lang === 'ko' ? '예상 범위' : 'Conservative estimate',
     ])
       assert.ok(page('security').includes(text), text);
+    const headings = Array.from(page('security').matchAll(/<h2>(.*?)<\/h2>/gu), (m) => m[1]);
+    const alerts = headings.indexOf(
+      lang === 'ko' ? '본인에게 오는 보안 알림' : 'Email security alerts',
+    );
+    assert.ok(alerts >= 2);
+    assert.deepEqual(
+      headings.slice(alerts - 2, alerts),
+      lang === 'ko'
+        ? ['사용량 때문에 멈출 때', '실수로 유료 플랜을 선택했다면 누가 비용을 부담하나요?']
+        : ['When background sorting pauses', 'Who pays if I choose a paid plan by mistake?'],
+    );
     assert.doesNotMatch(page('security'), /100,000 messages|10만 통|100,000통|5,460|2,857/u);
     assert.ok(page('approval').includes(lang === 'ko' ? '정리 중지' : 'Stop sorting'));
   }

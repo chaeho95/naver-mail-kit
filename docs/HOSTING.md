@@ -90,10 +90,6 @@ Your sign-in on the management page lasts 15 minutes. AI access tokens also last
 
 To avoid charges, stop before choosing a paid plan or adding a payment method. On a paid plan, review notifications and deployment pauses separately in [Vercel Spend Management](https://vercel.com/docs/spend-management). Alerts alone do not cap spending. Stopping a job leaves accrued charges and separate subscriptions in place.
 
-### Who pays if I choose a paid plan by mistake?
-
-**You are generally responsible for charges incurred when you select a paid plan or add-on or register a payment method on your account, including by mistake.**
-
 ### How much mail can I plan for?
 
 **Conservative estimate based on simulations — 5,000 to 20,000 messages per month.** No provider guarantees a free message count. Even smaller jobs can incur charges or stop early. Test a small folder and check actual usage.
@@ -127,6 +123,10 @@ Your Naver account sends verification codes and alerts through SMTP. You don’t
 Your server pauses new batches if it counts 300,000 Redis commands this UTC month, or if another background batch would exceed 2,000 processing steps or an estimated 4 GB of Redis traffic. These are app safeguards. They cannot guarantee an account balance or prevent all charges. The dashboard’s 80% warning is separate. Other workloads can use the remaining allowance.
 
 Vercel Queues gets an opaque signed identifier. The app keeps encrypted rules, original mailbox boundaries, counters and the IDs needed for the current batch. Approval is valid for one run of up to seven days. Completion or cancellation clears the working list and rules. Expired plans are blocked immediately and removed from active use on the next access. Only the latest report is shown.
+
+### Who pays if I choose a paid plan by mistake?
+
+**You are generally responsible for charges incurred when you select a paid plan or add-on or register a payment method on your account, including by mistake.**
 
 ### Email security alerts
 
