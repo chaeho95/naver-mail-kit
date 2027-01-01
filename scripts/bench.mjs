@@ -1,5 +1,6 @@
 import { recentRange } from '../src/entities/mailbox/index.ts';
 import assert from 'node:assert/strict';
+import { missingAnchor } from './bench-pages.mjs';
 
 // 원격 요청 없이 IMAP FETCH가 지정하는 순번 수만 비교한다.
 const examples = [1, 5, 10, 1_000, 100_000];
@@ -54,6 +55,7 @@ console.log(
       metric: 'synthetic IMAP sequence rows per FETCH, no network or latency measurement',
       sameSnapshot: { sizes, limits, orders: Object.keys(orders), checked, samples },
       changedDuringLookup: changes,
+      missingAnchor: await missingAnchor(),
     },
     null,
     2,

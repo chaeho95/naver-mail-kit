@@ -27,6 +27,10 @@
 
 Run `pnpm run lint` to check layer direction and public entry points. The architecture tests cover type imports, dynamic imports, re-exports, cycles and unreachable modules.
 
+[Parnas의 모듈 분리 기준](https://cse.hkust.edu.hk/~charlesz/comp610/paper/p1053-parnas.pdf)을 참고해 변경 이유가 다른 CLI 입력, 권한 판단, 메일 통신과 화면 표시를 분리했습니다. 기능 외부에서는 각 슬라이스의 `index.ts` 또는 `index.js`를 사용합니다.
+
+Following Parnas’s information hiding principle, CLI input, authorization, mail transport and presentation have separate boundaries. Access a slice through its public index.
+
 ## 자체 인증 검토 / Built-in authentication review
 
 | 검사 / Test                     | 확인 내용 / Coverage                                                                                                                               |
@@ -77,6 +81,16 @@ pnpm run starter
 | ---------------- | ----------------------: | -------------: | ---------------------: | --------------------------------: |
 | `help --lang en` |          274.52 → 39.22 | 298.31 → 52.73 |         340.05 → 35.45 |                    119.16 → 50.19 |
 | `config --write` |          262.60 → 40.02 | 349.56 → 45.88 |         327.01 → 36.63 |                    119.66 → 50.30 |
+
+## 삭제된 페이지 경계 / Missing page anchors
+
+직전 페이지의 마지막 메일을 옮겼다면 현재 메일함에서 그 UID보다 작은 마지막 순번을 찾습니다. [RFC 9051 §2.3.1.2](https://www.rfc-editor.org/rfc/rfc9051.html#section-2.3.1.2)에 따라 UID는 순번과 함께 증가하므로 `UID - 순번`은 감소하지 않습니다. `src/shared/lib/sequence.ts`는 이 차이로 탐색 양쪽의 불가능한 구간을 제외합니다. 이전과 같이 최악의 조회 횟수는 O(log n), 추가 공간은 O(1)입니다. 삭제로 순번이 바뀌거나 UIDVALIDITY가 달라지면 해당 페이지를 폐기합니다.
+
+The search uses increasing integer UIDs to narrow both bounds after each probe. The [list search study by Oliveira and Takahashi](https://arxiv.org/abs/2105.11919) assumes uniformity for its average-case result. Mailbox gaps can vary after moves, so we keep a binary midpoint and make no distribution assumption. The worst-case cost remains O(log n) reads and O(1) extra space.
+
+`pnpm run bench`는 10만 통에서 UID 간격 세 가지와 새 메일 수 일곱 가지를 조합합니다. 21개 모의 사례에서 경계 조회 합계는 313회에서 186회로 감소했습니다. 간격이 1이고 새 메일이 세 통인 사례는 19회에서 4회로 줄었습니다. `tests/mail/sequence.check.mjs`는 1~10의 모든 부분집합과 11개 경계값을 조합한 11,264건을 순차 탐색과 대조합니다.
+
+On 100,000 synthetic messages, the 21 cases in `scripts/bench-pages.mjs` used 313 → 186 total `fetchOne` calls, including the failed anchor lookup. Page downloads are excluded. The benchmark checks the same end position and a maximum of 19 calls per case. Results depend on UID gaps and arrival counts. These figures do not measure network latency.
 
 ## 현재 기능 / Current capabilities
 

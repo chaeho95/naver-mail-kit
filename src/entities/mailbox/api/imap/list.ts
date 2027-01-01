@@ -1,4 +1,5 @@
 import type { ImapFlow } from 'imapflow';
+import { lastBefore } from '../../../../shared/lib/sequence.ts';
 import {
   type MailRef,
   type Account,
@@ -50,28 +51,21 @@ export async function selectMail(
 
 // 순번은 지금 열린 메일함에서만 사용한다. 이전 페이지의 마지막 UID가
 // 이동·삭제되었다면 UID가 증가하는 순서를 이용해 그 직전 위치를 찾는다.
-async function pageEnd(client: ImapFlow, exists: number, before: number, signal: AbortSignal) {
+async function pageEnd(client: ImapFlow, exists: number, before: number, guard: () => void) {
   if (before === 1) return 0;
   if (before === MAX_UID + 1) return exists;
   const anchor = await client.fetchOne(before, { uid: true }, { uid: true });
   if (anchor) {
-    if (anchor.uid !== before || !validUid(anchor.seq) || anchor.seq > exists) throw new Error();
+    if (anchor.uid !== before || !validUid(anchor.seq) || anchor.seq > Math.min(exists, before))
+      throw new Error();
     return anchor.seq - 1;
   }
-  // 직전 페이지를 통째로 옮긴 경우 마지막 순번부터 확인하면 즉시 끝난다.
-  // UID는 항상 순번 이상이므로 상한보다 큰 순번은 탐색에서 제외한다.
-  let lo = 0;
-  let hi = Math.min(exists, before - 1);
-  let seq = hi;
-  while (lo < hi) {
-    signal.throwIfAborted();
+  return lastBefore(exists, before, async (seq) => {
+    guard();
     const row = await client.fetchOne(seq, { uid: true });
     if (!row || !validUid(row.uid) || row.seq !== seq) throw new Error();
-    if (row.uid < before) lo = seq;
-    else hi = seq - 1;
-    seq = Math.ceil((lo + hi) / 2);
-  }
-  return lo;
+    return row.uid;
+  });
 }
 
 export async function pageMail(
@@ -105,7 +99,7 @@ export async function pageMail(
       if (renumbered || String(box.uidValidity) !== uidValidity || box.exists < exists)
         throw new Error();
     };
-    const end = bound ? await pageEnd(client, exists, bound.before, signal) : exists;
+    const end = bound ? await pageEnd(client, exists, bound.before, guard) : exists;
     guard();
     if (!end) return { messages: [], next: null };
     const start = Math.max(1, end - limit + 1);

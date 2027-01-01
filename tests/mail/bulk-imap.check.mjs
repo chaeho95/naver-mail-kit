@@ -128,6 +128,34 @@ test('UID가 불연속인 10,017통을 101페이지로 나누고 이동해도 �
   assert.equal(calls.connect.callCount(), calls.close.callCount());
 });
 
+test('10만 통에서 이전 UID가 사라지고 세 통이 도착해도 네 번 이내로 경계를 찾는다', async (t) => {
+  const older = 99_997;
+  const before = 4_000 + older + 1;
+  const ids = Array.from({ length: 100_000 }, (_, i) => 4_001 + i + (i >= older ? 1 : 0));
+  const { calls } = fixture(t, ids);
+  const page = await pageMail(user, folder, 100, cursor(before));
+  assert.deepEqual(
+    page.messages.map((item) => item.uid),
+    ids.slice(older - 100, older).reverse(),
+  );
+  assert.deepEqual(page.next, cursor(ids[older - 100]));
+  assert.equal(calls.fetchAll.callCount(), 1);
+  assert.ok(calls.fetchOne.callCount() <= 4, String(calls.fetchOne.callCount()));
+});
+
+test('경계 UID 조회 중 삭제가 발생하면 다음 순번을 읽기 전에 중단한다', async (t) => {
+  const { calls } = fixture(t, source(), {
+    async fetchOne(seq, query, options) {
+      assert.deepEqual(options, { uid: true });
+      this.emit('expunge', { seq: 2 });
+      return false;
+    },
+  });
+  await assert.rejects(pageMail(user, folder, 2, cursor(115)));
+  assert.equal(calls.fetchOne.callCount(), 1);
+  assert.equal(calls.fetchAll.callCount(), 0);
+});
+
 test('이전 UID가 남거나 삭제된 경우 모두 새 메일을 제외하고 재개한다', async (t) => {
   const { ids, calls } = fixture(t);
   const first = await pageMail(user, folder, 2);

@@ -153,6 +153,7 @@ function verifyArchive() {
         'shared/api/acme',
         'shared/config/server-info',
         'shared/lib/public-ip',
+        'shared/lib/sequence',
         'shared/lib/usage',
         'views/terminal/connect-agent',
         'views/terminal/home',
