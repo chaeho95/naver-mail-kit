@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { savedPages, clearGrant } from './organize.ts';
+import { setAutomation, policyFor } from './automation.ts';
 import { credentials, requireOwner } from './owner.ts';
 import { reserveNotice, deliverNotice, recentNotices, type NoticeTask } from './notices.ts';
 import type { sendMail } from './smtp.ts';
@@ -231,11 +233,23 @@ export async function manage(
     const { pending, active } = prune(state.grants, now);
     if (action === 'connections') {
       return {
-        connections: active.map(({ id, client, scopes }) => ({ id, client, scopes })),
+        connections: active.map(({ id, client, scopes }) => ({
+          id,
+          client,
+          scopes,
+          ...policyFor(state, id),
+          ...savedPages(state, id),
+        })),
         notices: recentNotices(state),
       };
     }
+    if (action === 'policy') {
+      setAutomation(state, data.id, data.policy);
+      if (notify) task = reserveNotice(state, 'policy');
+      return { message: 'updated' };
+    }
     if (action === 'disconnect') {
+      if (typeof data.id === 'string') clearGrant(state, data.id);
       state.grants.active = active.filter((g) => g.id !== data.id);
       return {};
     }
@@ -279,7 +293,12 @@ export async function manage(
     } else throw new Fault(400, 'invalid_request');
     return { redirect: target.href };
   }
-  if (action === 'connections' || action === 'consent') return handle(await ctx.vault.read());
+  if (action === 'connections') {
+    const result = handle(await ctx.vault.read());
+    const usage = await ctx.vault.usage?.().catch(() => null);
+    return { ...result, usage: usage ?? null };
+  }
+  if (action === 'consent') return handle(await ctx.vault.read());
   const response = await ctx.vault.change(handle);
   // Never send inside a retryable transaction. An SMTP failure must not repeat consent.
   if (task && notify) await deliverNotice(ctx, task, notify);
@@ -365,6 +384,7 @@ async function token(
     if (id)
       await ctx.vault.change((state) => {
         const { active } = prune(state.grants, Date.now());
+        if (active.some((g) => g.id === id && g.clientHash === clientHash)) clearGrant(state, id);
         state.grants.active = active.filter((g) => g.id !== id || g.clientHash !== clientHash);
       });
     return new Response(null, { headers });
@@ -404,6 +424,7 @@ async function token(
         : !grant.current || !equal(grant.current, digest(refresh))
     ) {
       state.grants.active = active.filter((item) => item !== grant);
+      clearGrant(state, grant.id);
       task = reserveNotice(state, 'replay');
       return;
     }

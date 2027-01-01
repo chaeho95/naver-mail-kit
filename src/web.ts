@@ -1,11 +1,27 @@
 import { accessMonitor } from './notices.ts';
 import { checkAction } from './actions.ts';
-import { changeMail, inspectMail } from './imap-actions.ts';
+import {
+  changeMail,
+  inspectMail,
+  inspectBatch,
+  changeBatch,
+  checkedBatch,
+} from './imap-actions.ts';
 import { sendMail } from './smtp.ts';
-import { type Action } from './approval.ts';
+import { schema } from './approval.ts';
+import { count, identical, reserveAutomation } from './automation.ts';
+import { organize } from './organize.ts';
 import { credentials, handleOwner, requireOwner } from './owner.ts';
 import { hasGrant, manage, metadata, oauthRequest } from './grants.ts';
-import { configuration, equal, Fault, randomId, type Context, type Job } from './vault.ts';
+import {
+  configuration,
+  equal,
+  Fault,
+  randomId,
+  type Context,
+  type Job,
+  type State,
+} from './vault.ts';
 
 const headers = {
   'cache-control': 'private, no-store',
@@ -24,6 +40,7 @@ function cookie(request: Request, name: string) {
 }
 function json(body: object, status = 200, token?: string) {
   const result = Response.json(body, { status, headers });
+  if (status === 429) result.headers.set('retry-after', '60');
   if (token !== undefined)
     result.headers.set(
       'set-cookie',
@@ -36,11 +53,60 @@ function json(body: object, status = 200, token?: string) {
   return result;
 }
 
-export function webWorkflow(ctx: Context, grant: string, scopes: string[]) {
+const live = { sendMail, changeMail, inspectMail, inspectBatch, changeBatch };
+type Account = NonNullable<ReturnType<typeof credentials>>;
+async function execute(account: Account, a: Job['action'], services: typeof live) {
+  if (a.type === 'batch') return services.changeBatch(account, a);
+  if (a.type === 'send')
+    return services.sendMail(account, { to: a.to, subject: a.subject, text: a.text });
+  return services.changeMail(
+    account,
+    a.ref,
+    a.type === 'move'
+      ? { type: 'move', destination: a.destination }
+      : { type: 'read', seen: a.seen },
+  );
+}
+
+export function webWorkflow(ctx: Context, grant: string, scopes: string[], services = live) {
   return {
     prepare: scopes.includes('mail:prepare'),
-    async queue(action: Action) {
-      checkAction(action);
+    async page(input: Parameters<typeof organize>[2]) {
+      if (!scopes.includes('mail:read')) throw new Fault(403, 'unauthorized');
+      return organize(ctx, grant, input);
+    },
+    async queue(input: Job['action'], requested = false) {
+      const action = input.type === 'batch' ? checkedBatch(input) : schema.parse(input);
+      if (action.type !== 'batch') checkAction(action);
+      if (requested === true) {
+        const result = await ctx.vault.change((state) => {
+          const account = credentials(state);
+          if (!account || !scopes.includes('mail:prepare') || !hasGrant(state, grant))
+            throw new Fault(403, 'unauthorized');
+          const decision = reserveAutomation(state, grant, action);
+          return { account, decision };
+        });
+        if (result.decision !== 'reserved')
+          return {
+            status: result.decision,
+            instructions: 'No action taken. Stop and ask the owner. Do not retry automatically.',
+          };
+        // A timeout may follow a successful write. Never release or replay the reservation.
+        try {
+          await execute(result.account, action, services);
+          return {
+            status: 'auto_executed',
+            count: count(action),
+            ...(action.type === 'send' ? { delivery: 'smtp_accepted' } : {}),
+          };
+        } catch {
+          return {
+            status: 'result_unknown',
+            instructions:
+              'Stop. Check the mailbox for partial or completed changes before any further action. Never retry automatically.',
+          };
+        }
+      }
       const id = randomId(),
         expires = Date.now() + 900000;
       return ctx.vault.jobs((state, items) => {
@@ -49,16 +115,12 @@ export function webWorkflow(ctx: Context, grant: string, scopes: string[]) {
         const stale = items.findIndex((item) => !hasGrant(state, item.grant));
         if (stale !== -1) items.splice(stale, 1);
         if (items.length >= 10) throw new Fault(429, 'full');
-        if (
-          items.some(
-            (entry) =>
-              entry.grant === grant && JSON.stringify(entry.action) === JSON.stringify(action),
-          )
-        )
+        if (items.some((entry) => entry.grant === grant && identical(entry.action, action)))
           throw new Fault(409, 'duplicate');
         items.push({ grant, id, action, expires });
         return {
           status: 'pending_owner_approval',
+          count: count(action),
           id,
           expires,
           instructions:
@@ -80,6 +142,20 @@ function summary(job: Job, en: boolean) {
       '',
       a.text,
     ].join('\n');
+  if (a.type === 'batch') {
+    const change = a.change;
+    return [
+      t('일괄 변경', 'Batch') + ' (' + a.uids.length + ')',
+      t('현재 폴더  ', 'From folder  ') + a.folder,
+      change.type === 'move'
+        ? t('대상 폴더  ', 'To folder  ') + change.destination
+        : change.seen
+          ? t('읽음으로 표시', 'Mark as read')
+          : t('안 읽음으로 표시', 'Mark as unread'),
+      'UIDVALIDITY ' + a.uidValidity,
+      'UID ' + a.uids.join(', '),
+    ].join('\n');
+  }
   const action =
     a.type === 'move'
       ? t('메일 이동', 'Move message')
@@ -99,29 +175,35 @@ export async function review(
   action: string,
   data: Record<string, unknown>,
   session: string,
-  services = { sendMail, changeMail, inspectMail },
+  services = live,
 ) {
   if (!/^[A-Za-z0-9_-]{43}$/.test(session)) throw new Fault(401, 'unauthorized');
   const en = data.lang === 'en';
+  const pending = (state: State, items: Job[]) =>
+    items
+      .filter((j) => j.expires > Date.now() && hasGrant(state, j.grant))
+      .map((job) => ({
+        id: job.id,
+        expires: job.expires,
+        count: count(job.action),
+        summary: summary(job, en),
+      }));
   if (action === 'pending')
     return ctx.vault.jobs((state, items) => {
       requireOwner(state, session);
-      return {
-        items: items
-          .filter((j) => hasGrant(state, j.grant))
-          .map((job) => ({ id: job.id, expires: job.expires, summary: summary(job, en) })),
-      };
+      return { items: pending(state, items) };
     });
   if (!['preview', 'reject', 'approve'].includes(action)) throw new Fault(400, 'bad_request');
   const proof = (job: Job) => ctx.sign(JSON.stringify(['review', session, job]));
-  const { item, account } = await ctx.vault.jobs((state, items) => {
+  const { item, account, remaining } = await ctx.vault.jobs((state, items) => {
     requireOwner(state, session);
     const account = credentials(state);
     const index = items.findIndex((i) => i.id === data.id);
     const item = items[index];
     if (!item || !account || !hasGrant(state, item.grant) || Date.now() >= item.expires)
       throw new Fault(410, 'expired');
-    checkAction(item.action);
+    if (item.action.type === 'batch') checkedBatch(item.action);
+    else checkAction(item.action);
     if (
       action === 'approve' &&
       (typeof data.receipt !== 'string' || !equal(data.receipt, proof(item)))
@@ -129,14 +211,24 @@ export async function review(
       throw new Fault(403, 'preview_required');
     // Consume before I/O. A timeout or a second browser tab cannot resend the same request.
     if (action !== 'preview') items.splice(index, 1);
-    return { item, account };
+    return { item, account, remaining: action === 'preview' ? [] : pending(state, items) };
   });
-  if (action === 'reject') return { message: 'rejected' };
+  if (action === 'reject') return { message: 'rejected', items: remaining };
   if (Date.now() >= item.expires) throw new Fault(410, 'expired');
   const a = item.action;
   if (action === 'preview') {
     let details = summary(item, en);
-    if (a.type !== 'send') {
+    if (a.type === 'batch') {
+      const rows = await services.inspectBatch(account, a);
+      if (rows.length !== a.uids.length || rows.some((row, i) => row.uid !== a.uids[i]))
+        throw new Fault(409, 'changed');
+      const line = (s: string) => s.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, ' ').slice(0, 256);
+      details +=
+        '\n\n' +
+        rows
+          .map((row) => '#' + row.uid + '  ' + line(row.from) + '\n' + line(row.subject))
+          .join('\n\n');
+    } else if (a.type !== 'send') {
       const mail = await services.inspectMail(account, a.ref);
       details +=
         '\n\n' +
@@ -151,17 +243,8 @@ export async function review(
     return { summary: details, receipt: proof(item) };
   }
   try {
-    if (a.type === 'send')
-      await services.sendMail(account, { to: a.to, subject: a.subject, text: a.text });
-    else
-      await services.changeMail(
-        account,
-        a.ref,
-        a.type === 'move'
-          ? { type: 'move', destination: a.destination }
-          : { type: 'read', seen: a.seen },
-      );
-    return { message: 'approved' };
+    await execute(account, a, services);
+    return { message: 'approved', items: remaining };
   } catch {
     throw new Fault(502, 'uncertain');
   }
@@ -262,7 +345,7 @@ export function webHandler(
         !/^[A-Za-z0-9_-]{43}$/.test(session)
       )
         throw new Fault(401, 'unauthorized');
-      if (['consent', 'allow', 'deny', 'connections', 'disconnect'].includes(action))
+      if (['consent', 'allow', 'deny', 'connections', 'disconnect', 'policy'].includes(action))
         return json(
           await manage(ctx, action, data, session, cookie(request, '__Host-nmail-flow'), notify),
         );

@@ -210,6 +210,8 @@ async function enroll(ctx: Context, session: string, value: unknown, send: typeo
       session: { token: digest(cookie), end: Date.now() + lifetime },
     };
     state.grants = {};
+    delete state.scans;
+    if (state.automation) state.automation.policies = {};
     return reserveNotice(state, owner.active ? 'recovered' : 'installed');
   });
   const notice = task ? await deliverNotice(ctx, task, send) : 'limited';

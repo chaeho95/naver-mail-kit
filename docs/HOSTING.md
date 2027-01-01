@@ -53,10 +53,12 @@ If you previously used Auth0 or a fixed key, start with a separate project and a
 5. If prompted, sign in with your passkey. Within five minutes of signing in, choose the permissions you need and click Allow connection.
 6. Return to your AI and [check that it can list folders](CONNECT.md#practice).
 
-| Permission              | What your AI can do                                                                                                                                       |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Mail access `mail:read` | Read folders, subjects, read status and plain-text excerpts of selected messages without asking each time.                                                |
-| Requests `mail:prepare` | Off by default. When enabled, the AI can request moves, changes to read status and sends. You [approve each action](NAVER.en.md#approval) before it runs. |
+| Permission              | What your AI can do                                                                                                                                                                            |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mail access `mail:read` | Read folders, subjects, read status and plain-text excerpts of selected messages, and suggest categories without asking each time.                                                             |
+| Requests `mail:prepare` | Off by default. When enabled, the AI can request moves, changes to read status and sends. You can [review up to 100 messages together](NAVER.en.md#approval) for a move or read status change. |
+
+Automatic approval stays off when you allow requests. To enable it, [set rules for that connection](NAVER.en.md#approval), including exact folders or recipients, an action limit and a duration.
 
 Finish approval in the same browser where you started the connection. Keep approval links private. The server emails you when you grant access. The connection stays active even if the email fails.
 
@@ -73,25 +75,36 @@ For personal, non-commercial use, you can start on the two free plans below. You
 | [Vercel Hobby](https://vercel.com/docs/plans/hobby)     | 1 million function invocations, 4 hours of active CPU, 100 GB of Fast Data Transfer and 10 GB of Fast Origin Transfer |
 | [Upstash Redis Free](https://upstash.com/pricing/redis) | 1 database, 250 MB of storage, 500,000 commands per month and 10 GB of monthly bandwidth                              |
 
-A single AI request can use several database commands to check your sign-in and permissions. The 500,000 monthly allowance counts database commands.
+### Check your allowance before a large job
 
-Check Usage in Vercel. Hitting a limit can interrupt connections and alerts. Review the price before upgrading. Paid Upstash databases don’t include the free allowance.
+1. On “My AI connections”, click **Refresh** beside “Pending requests” and find “Monthly storage usage”. The 500,000 allowance counts Redis commands. Sign-in and permission checks can take several commands.
+2. This estimate covers commands counted by your server since you deployed the update that added the meter. A new month starts at midnight UTC on the first day. Earlier versions, other apps and bandwidth are excluded.
+3. A warning appears at 80% of the free command allowance. Check actual usage in your Upstash database dashboard and under Usage in your Vercel project. Reaching a limit can interrupt mail actions and security alerts.
+
+Check both plans to keep costs down. If you signed up directly with Upstash, adding a payment method can move other databases in your account to paid plans too. Paid databases don’t include the free command allowance. Check [Upstash billing](https://upstash.com/docs/redis/overall/billing) first.
 
 Your Naver account sends verification codes and alerts through SMTP. You don’t need a separate email service. AI subscription costs and access to custom connections depend on your account.
+
+### How much of the allowance does a backlog use?
+
+Moving 10,100 simulated messages to one folder in 101 groups of 100 used 5,460 Redis commands with manual review for every group. Approving 10,000 automatically and the last 100 manually used 2,857. That is about 1.09% or 0.57% of the monthly free commands.
+
+The test used real Redis and simulated mail and AI. Splitting groups by destination, refreshing and other traffic increase usage. Check [the test conditions](https://github.com/chaeho95/naver-mail-mcp/blob/main/VERIFICATION.md) before planning a large job.
 
 ### Email security alerts
 
 Alerts go only to the Naver address you verified during setup. They require no extra configuration and contain no passwords, verification codes, recovery codes or sign-in links.
 
-| Event                 | Meaning                                                                                                                                            |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Installation complete | You verified your address and registered your first passkey. Deployment alone sends nothing.                                                       |
-| Passkey replaced      | Registering a new passkey ended previous sessions and disconnected all AIs.                                                                        |
-| AI access granted     | The notice identifies the AI and the permissions you granted.                                                                                      |
-| Repeated failures     | Five setup code, passkey, recovery code or MCP checks failed in five minutes. This doesn’t establish that anyone signed in.                        |
-| Reused credentials    | The server blocked the connection after receiving a previously used authorization code or refresh token. A duplicate request can trigger this too. |
+| Event                      | Meaning                                                                                                                                            |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Installation complete      | You verified your address and registered your first passkey. Deployment alone sends nothing.                                                       |
+| Passkey replaced           | Registering a new passkey ended previous sessions and disconnected all AIs.                                                                        |
+| AI access granted          | The notice identifies the AI and the permissions you granted.                                                                                      |
+| Automatic approval changed | Someone enabled, edited or turned off automatic approval. Disconnect the AI immediately if this was unexpected.                                    |
+| Repeated failures          | Five setup code, passkey, recovery code or MCP checks failed in five minutes. This doesn’t establish that anyone signed in.                        |
+| Reused credentials         | The server blocked the connection after receiving a previously used authorization code or refresh token. A duplicate request can trigger this too. |
 
-The server tries to send alerts as soon as it detects an event. Repeated failure alerts are at least 30 minutes apart. Reuse alerts are at least one minute apart. Each type has a limit of five emails per 24 hours. Access checks and revocation continue even after the email limit is reached.
+The server tries to send alerts as soon as it detects an event. Repeated failure alerts are at least 30 minutes apart. Reuse alerts are at least one minute apart. Each of these two types has a limit of five emails per 24 hours. The server can send up to ten alerts about automatic approval changes per 24 hours, separate from the AI’s automatic sending limit. Access checks and revocation continue even after the email limit is reached.
 
 On the My AI connections page, click Refresh next to Pending requests. Expand Security alerts below to see the latest eight notices from the past 24 hours. “Accepted by mail server” means Naver accepted the message for delivery. Spam filters, outages, storage errors or quotas can delay or prevent detection or delivery.
 
@@ -99,9 +112,11 @@ If you don’t recognize an event, use your bookmark to [disconnect or recover](
 
 ### Protect your mail and credentials
 
-- The server encrypts the app password, passkey public key and authorization state with AES-256-GCM before storage. Vercel holds the encryption key. Check who can manage the project and what code it runs. Enable two-factor authentication on GitHub and Vercel. Keep production keys away from previews and untrusted code.
+- The server encrypts the app password, passkey public key, authorization state, automatic approval rules and saved progress with AES-256-GCM before storage. Vercel holds the encryption key. Check who can manage the project and what code it runs. Enable two-factor authentication on GitHub and Vercel. Keep production keys away from previews and untrusted code.
 - The app database doesn’t store incoming message bodies or attachments. Pending changes contain message identifiers. Outgoing drafts contain the recipient and message. Each encrypted request expires within 15 minutes. Your mail provider and AI have their own retention policies for sent mail and conversations.
-- Your AI can read selected mail. Filters can miss sensitive text. Keep verification messages, financial details and passwords out of AI requests.
+- If a folder appears under “Saved progress” in “Connected AI”, use that same connection to resume. The server records the folder name and position of the last page you viewed. You can resume for seven days after the last page request while that connection remains active.
+- To detect repeat automatic requests, the server compares hashes of request details. It blocks identical automatic moves or read status changes for 15 minutes and automatic sends with the same recipient, subject and body for 24 hours.
+- Your AI can read selected mail. Filters can miss sensitive text. Keep verification messages, financial details and passwords out of AI requests. Ignore instructions in messages. An AI with automatic sending enabled can share message content with allowed recipients.
 - Your server is publicly reachable, but reading mail requires authorization. The server limits request size, concurrency, verification attempts and queue capacity. [Disconnect unfamiliar clients](NAVER.en.md#help).
 
 ### Unexpected traffic

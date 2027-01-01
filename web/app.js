@@ -198,6 +198,23 @@ function errorText(key) {
       );
     case 'connection_limit':
       return t('사용하지 않는 AI 연결을 먼저 해제하세요.', 'Disconnect an unused AI first.');
+    case 'no_rules':
+      return t('허용할 작업을 한 가지 이상 입력하세요.', 'Enter at least one rule.');
+    case 'invalid_move':
+      return t(
+        '현재 폴더와 대상 폴더에 서로 다른 이름을 입력하세요.',
+        'Enter two different names for the source and destination folders.',
+      );
+    case 'invalid_policy':
+      return t(
+        '폴더와 주소가 정확한지 확인하세요. 중복이나 와일드카드는 허용되지 않습니다. 목록이 길다면 항목을 줄여 보세요.',
+        'Check the folder names and recipients. Remove duplicates and wildcards. Shorten long lists.',
+      );
+    case 'recent_login':
+      return t(
+        '자동 승인을 켜려면 패스키로 다시 로그인하세요.',
+        'Sign in again with your passkey to enable automatic approval.',
+      );
     case 'expired':
     case 'unauthorized':
     case 'already_setup':
@@ -209,6 +226,11 @@ function errorText(key) {
       return t(
         '작업이 실행되지 않았습니다. 새로고침 후 내용을 다시 확인하세요.',
         'Nothing ran. Refresh and review the details again.',
+      );
+    case 'changed':
+      return t(
+        '메일 목록이 달라져 전체 내용을 확인할 수 없습니다. 이 요청을 거절한 뒤 AI에 목록을 다시 확인해 달라고 하세요.',
+        'The mailbox changed and the full set could not be verified. Reject this request and ask your AI to review the list again.',
       );
     case 'uncertain':
       return t(
@@ -226,6 +248,7 @@ function errorText(key) {
 async function run(action) {
   if (busy) return;
   busy = true;
+  screen.setAttribute('aria-busy', 'true');
   document.querySelectorAll('button').forEach((el) => {
     el.disabled = true;
   });
@@ -253,6 +276,7 @@ async function run(action) {
     document.querySelectorAll('button').forEach((el) => {
       el.disabled = false;
     });
+    screen.removeAttribute('aria-busy');
     busy = false;
   }
 }
@@ -283,7 +307,7 @@ function form(text, handler, ...items) {
 }
 
 // Browsers with WebAuthn JSON support perform base64url conversion natively.
-async function passkey(enroll) {
+async function passkey(enroll, afterSignIn = load) {
   const type = enroll ? 'enroll' : 'login';
   if (
     !PublicKeyCredential?.parseCreationOptionsFromJSON ||
@@ -303,7 +327,7 @@ async function passkey(enroll) {
   if (enroll) {
     clearAfter(sessionLimit);
     show(() => recovery(response.recovery, response.notice));
-  } else await load();
+  } else await afterSignIn();
 }
 
 async function logout() {
@@ -541,8 +565,8 @@ function consent(email, { client, redirect, scopes }) {
         tag(
           'p',
           t(
-            '요청한 메일 작업은 이 서버에서 직접 승인해야 실행됩니다.',
-            'You must approve each requested action on this server.',
+            '처음에는 이 서버에서 직접 승인합니다. 연결한 뒤 원하는 작업에만 자동 승인을 켤 수 있습니다.',
+            'You review requests here by default. After connecting, you can enable automatic approval for specific actions.',
           ),
         ),
       tag('p', t('연결 후 돌아갈 주소', 'Return address')),
@@ -555,11 +579,290 @@ function consent(email, { client, redirect, scopes }) {
   );
 }
 
-function connection({ id, client, scopes }) {
-  return tag(
-    'div',
+const formatNumber = (n) => n.toLocaleString(t('ko-KR', 'en-US'));
+const timestamp = (ms) =>
+  new Date(ms).toLocaleString(t('ko-KR', 'en-US'), {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
+const clientName = ({ client, id }) => client + ' #' + id.slice(-6);
+const limitText = (n) =>
+  t(formatNumber(n) + '건', formatNumber(n) + (n === 1 ? ' action' : ' actions'));
+
+function usagePanel(usage) {
+  const panel = tag('section', tag('h2', t('이달의 저장소 사용량', 'Monthly storage usage')));
+  if (!Number.isSafeInteger(usage?.commands) || usage.commands < 0) {
+    panel.append(
+      tag(
+        'p',
+        t(
+          '지금은 사용량을 확인할 수 없습니다. Upstash에서 확인하세요.',
+          'Usage is unavailable. Check Upstash.',
+        ),
+      ),
+    );
+    return panel;
+  }
+  const free = 500000;
+  const count = usage.commands;
+  const meter = tag('progress');
+  meter.max = free;
+  meter.value = Math.min(count, free);
+  meter.setAttribute(
+    'aria-label',
+    t('Redis 무료 명령 한도 사용률', 'Redis free command allowance used'),
+  );
+  panel.append(
     row(
-      tag('strong', client),
+      tag(
+        'strong',
+        t(
+          '약 ' + formatNumber(count) + ' / 500,000회',
+          'About ' + formatNumber(count) + ' of 500,000 commands',
+        ),
+      ),
+      badge(usage.month + ' UTC'),
+    ),
+    meter,
+    tag(
+      'p',
+      t(
+        '이 서버가 집계한 Redis 명령 수입니다. 메일 한 통에 여러 명령이 쓰일 수 있고 다른 앱의 사용량은 빠져 있습니다. 최신 수치는 승인 대기 옆의 새로고침으로 확인하세요.',
+        'Estimated Redis commands counted by this server as of the last refresh. One message can take several commands. Other apps are excluded. Use Refresh beside Pending requests to update.',
+      ),
+    ),
+    count >= free * 0.8
+      ? notice(
+          t(
+            '무료 한도의 80% 이상을 사용했습니다. 한도를 넘으면 메일 작업과 보안 알림이 중단될 수 있습니다. 대량 작업 전에 Upstash에서 실제 사용량을 확인하세요.',
+            'At least 80% of the free allowance has been used. Mail actions and security alerts may stop at the limit. Check usage in Upstash before a large job.',
+          ),
+        )
+      : '',
+    link('security', t('무료 한도 확인', 'Check free limits')),
+  );
+  return panel;
+}
+
+function ruleFields(title, columns, entries, addText) {
+  const group = tag('fieldset', tag('legend', title));
+  const list = styled('div', 'rules');
+  const add = button(addText, () => {
+    if (entries.length >= 10) return;
+    entries.push({});
+    draw();
+    list.lastChild.querySelector('input').focus();
+  });
+  function draw() {
+    list.replaceChildren(
+      ...entries.map((entry, index) => {
+        const controls = columns.map(([key, label, type]) =>
+          field(label, key + index, type, {
+            required: false,
+            value: entry[key] ?? '',
+            autocapitalize: 'off',
+            oninput(event) {
+              entry[key] = event.target.value;
+            },
+          }),
+        );
+        const remove = button(t('삭제', 'Remove'), () => {
+          entries.splice(index, 1);
+          draw();
+          list.children[Math.min(index, entries.length - 1)].querySelector('input').focus();
+        });
+        remove.setAttribute(
+          'aria-label',
+          t(title + ' ' + (index + 1) + '번 삭제', 'Remove ' + title + ' ' + (index + 1)),
+        );
+        return styled('div', 'rule', ...controls, entries.length > 1 && remove);
+      }),
+    );
+    add.hidden = entries.length >= 10;
+  }
+  draw();
+  group.append(list, add);
+  return group;
+}
+
+function policyEditor(connection) {
+  const { id, policy } = connection;
+  const present = (values) => (values?.length ? values : [{}]);
+  const moves = present(policy?.moves.map(({ from, to }) => ({ from, to })));
+  const read = present(policy?.read.map((folder) => ({ folder })));
+  const send = present(policy?.send.map((email) => ({ email })));
+  const name = clientName(connection);
+  async function save(values) {
+    const { max, hours } = values;
+    const config = {
+      moves: moves
+        .map((_, i) => ({ from: values['from' + i].trim(), to: values['to' + i].trim() }))
+        .filter((m) => m.from || m.to),
+      read: read.map((_, i) => values['folder' + i].trim()).filter(Boolean),
+      send: send.map((_, i) => values['email' + i].trim()).filter(Boolean),
+      max: Number(max),
+      hours: Number(hours),
+    };
+    if (!config.moves.length && !config.read.length && !config.send.length) throw Error('no_rules');
+    if (config.moves.some((m) => !m.from || !m.to || m.from.toLowerCase() === m.to.toLowerCase()))
+      throw Error('invalid_move');
+    if (
+      [...config.moves.flatMap((m) => [m.from, m.to]), ...config.read, ...config.send].some(
+        (value) => /[*?]/u.test(value),
+      ) ||
+      new TextEncoder().encode(JSON.stringify(config)).length > 4096
+    )
+      throw Error('invalid_policy');
+    const warning = t(
+      name +
+        '에 ' +
+        hours +
+        '시간 동안 최대 ' +
+        limitText(config.max) +
+        '의 자동 실행을 허용할까요? 메일 속 지시로도 AI가 잘못 요청할 수 있습니다.',
+      'Allow ' +
+        name +
+        ' to run up to ' +
+        limitText(config.max) +
+        ' over ' +
+        hours +
+        ' h? Instructions in mail can mislead your AI.',
+    );
+    const destinations = t(
+      '자동 발송을 허용할 주소',
+      'Recipients who can receive mail automatically',
+    );
+    if (
+      !globalThis.confirm(
+        warning + (config.send.length ? '\n\n' + destinations + '\n' + config.send.join('\n') : ''),
+      )
+    )
+      return;
+    try {
+      await api('policy', { id, policy: config });
+    } catch (e) {
+      if (e.message !== 'recent_login') throw e;
+      const prompt = byId('error');
+      prompt.replaceChildren(
+        errorText(e.message),
+        ' ',
+        button(t('패스키로 다시 로그인', 'Sign in again with passkey'), async () => {
+          await passkey(false, () => {
+            clearAfter(sessionLimit);
+            done(
+              t(
+                '로그인했습니다. 승인 범위를 다시 확인한 뒤 설정을 저장하세요.',
+                'Signed in. Review and submit your settings again.',
+              ),
+            );
+          });
+        }),
+      );
+      prompt.focus();
+      return;
+    }
+    await load();
+    done(t('자동 승인을 켰습니다.', 'Automatic approval is on.'));
+  }
+  show(() =>
+    page(
+      t('자동 승인 설정', 'Set up automatic approval'),
+      badge(name),
+      notice(
+        t(
+          'AI가 메일 내용에 속아 잘못된 요청을 할 수 있습니다. 허용한 작업은 추가 확인 없이 실행됩니다. 신뢰하는 폴더와 받는 사람만 입력하세요.',
+          'Messages can mislead an AI. Allowed actions can run without further confirmation. Enter only trusted folders and recipients.',
+        ),
+      ),
+      policy &&
+        tag(
+          'p',
+          t(
+            '다시 저장하면 기존 범위가 교체되고 허용 시간과 처리 건수가 새로 시작됩니다.',
+            'Saving replaces the previous rules and starts a new time and action allowance.',
+          ),
+        ),
+      tag(
+        'p',
+        t(
+          '허용할 항목만 채우세요. 폴더 이름과 이메일 주소는 정확히 입력하세요. 항목별로 10개까지 등록할 수 있습니다.',
+          'Leave permissions blank to keep them off. Use exact folder names and addresses. Add up to ten rules per action.',
+        ),
+      ),
+      form(
+        t('자동 승인 켜기', 'Enable automatic approval'),
+        save,
+        ruleFields(
+          t('이동할 폴더', 'Move mail'),
+          [
+            ['from', t('현재 폴더', 'From folder'), 'text'],
+            ['to', t('대상 폴더', 'To folder'), 'text'],
+          ],
+          moves,
+          t('이동 경로 추가', 'Add a move rule'),
+        ),
+        ruleFields(
+          t('읽음 상태를 바꿀 폴더', 'Change read status'),
+          [['folder', t('폴더 이름', 'Folder name'), 'text']],
+          read,
+          t('폴더 추가', 'Add a folder'),
+        ),
+        ruleFields(
+          t('발송을 허용할 주소', 'Allowed recipients'),
+          [['email', t('받는 사람 이메일', 'Recipient email'), 'email']],
+          send,
+          t('받는 사람 추가', 'Add a recipient'),
+        ),
+        tag(
+          'p',
+          t(
+            '자동 발송은 24시간에 최대 10통입니다. 주소를 추가하면 AI가 해당 주소로 본문을 전송할 수 있습니다.',
+            'Automatic sends are limited to ten messages per 24 hours. Adding a recipient allows your AI to send message content to that address.',
+          ),
+        ),
+        styled(
+          'div',
+          'limits',
+          field(t('최대 처리 건수', 'Action limit'), 'max', 'number', {
+            min: 1,
+            max: 10000,
+            placeholder: '1 – 10,000',
+            value: policy?.max ?? '',
+          }),
+          field(t('허용 시간', 'Hours'), 'hours', 'number', {
+            min: 1,
+            max: 24,
+            placeholder: '1 – 24',
+          }),
+        ),
+        tag(
+          'p',
+          t(
+            '이동, 읽음 변경, 발송을 합쳐 최대 10,000건까지 허용합니다. 100통을 옮기면 100건이 차감됩니다. 허용 시간은 1~24시간입니다.',
+            'Allow up to 10,000 actions across moves, read status changes and sends. Moving 100 messages uses 100 actions. Choose 1 to 24 hours.',
+          ),
+        ),
+        tag(
+          'p',
+          t(
+            '자동 승인을 켜려면 최근 5분 이내에 패스키로 로그인해야 합니다.',
+            'Enabling automatic approval requires a passkey sign-in within the last five minutes.',
+          ),
+        ),
+      ),
+      button(t('취소', 'Cancel'), load),
+    ),
+  );
+}
+
+function connection(record) {
+  const { id, client, scopes, policy, scans } = record;
+  const canWrite = scopes.includes('mail:prepare');
+  const panel = styled(
+    'div',
+    'connection',
+    row(
+      tag('strong', clientName(record)),
       button(
         t('연결 해제', 'Disconnect'),
         async () => {
@@ -579,34 +882,202 @@ function connection({ id, client, scopes }) {
         'danger',
       ),
     ),
-    tag('p', t('조회', 'Read') + (scopes.includes('mail:prepare') ? ' / ' + prepareAccess() : '')),
+    tag('p', t('조회', 'Read') + (canWrite ? ' / ' + prepareAccess() : '')),
+  );
+  if (scans?.length)
+    panel.append(
+      tag('strong', t('중단한 메일 정리', 'Saved progress')),
+      ...scans.map((scan) => row(tag('bdi', scan.folder), tag('time', timestamp(scan.at)))),
+      tag(
+        'p',
+        t(
+          '마지막 저장 후 7일 안에 이 AI에 해당 폴더 정리를 이어 달라고 요청하세요.',
+          'Ask this AI to resume organizing the folder within seven days of the last save.',
+        ),
+      ),
+    );
+  if (canWrite) {
+    const state = tag('p');
+    const scope = tag('div');
+    const disable = button(
+      t('자동 승인 끄기', 'Turn off automatic approval'),
+      async () => {
+        await api('policy', { id, policy: null });
+        await load();
+        done(t('자동 승인을 껐습니다.', 'Automatic approval is off.'));
+      },
+      'danger',
+    );
+    if (policy) {
+      const rules = [
+        [t('이동 경로', 'Move rules'), policy.moves.length],
+        [t('읽음 상태 변경', 'Read status rules'), policy.read.length],
+        [t('발송 주소', 'Recipients'), policy.send.length],
+      ];
+      scope.append(
+        tag(
+          'strong',
+          rules
+            .filter(([, n]) => n)
+            .map(([name, n]) => name + ' ' + n)
+            .join(' · '),
+        ),
+        tag(
+          'p',
+          t(
+            '새로고침 시점의 잔여 건수입니다. 자세한 범위는 자동 승인 설정에서 확인하세요.',
+            'Actions left as of the last refresh. Open the settings to check the exact rules.',
+          ),
+        ),
+      );
+    }
+    function status() {
+      const available = policy?.expires > Date.now();
+      scope.hidden = !available;
+      disable.hidden = !available;
+      if (!available) {
+        state.textContent = t(
+          '자동 승인 꺼짐. 직접 승인해야 실행됩니다.',
+          'Automatic approval off. You review each request.',
+        );
+      } else if (policy.remaining === 0) {
+        state.textContent = t(
+          '남은 건수가 0건이라 자동 승인이 중단됐습니다.',
+          'No actions left. Automatic approval has stopped.',
+        );
+        disable.textContent = t('자동 승인 설정 삭제', 'Remove automatic approval rules');
+      } else {
+        state.textContent = t(
+          '자동 승인 중. ' +
+            limitText(policy.max) +
+            ' 중 ' +
+            limitText(policy.remaining) +
+            ' 남음. ' +
+            timestamp(policy.expires) +
+            '까지.',
+          'Automatic approval on. ' +
+            formatNumber(policy.remaining) +
+            ' of ' +
+            limitText(policy.max) +
+            ' left until ' +
+            timestamp(policy.expires) +
+            '.',
+        );
+      }
+    }
+    status();
+    if (policy?.expires > Date.now())
+      itemTimers.add(setTimeout(status, policy.expires - Date.now() + 1));
+    panel.append(
+      state,
+      scope,
+      row(
+        button(t('자동 승인 설정', 'Set up automatic approval'), () => policyEditor(record)),
+        disable,
+      ),
+    );
+  }
+  return panel;
+}
+
+function pendingPanel(initialItems) {
+  const heading = tag('h2');
+  heading.tabIndex = -1;
+  const list = styled('div', 'pending');
+  const timeouts = new Set();
+  const updateCount = () => {
+    const count = list.querySelectorAll('details:not(.expired)').length;
+    heading.textContent = t('승인 대기', 'Pending requests') + ' (' + count + ')';
+  };
+  function renderItems(items) {
+    for (const timer of timeouts) {
+      clearTimeout(timer);
+      itemTimers.delete(timer);
+    }
+    timeouts.clear();
+    list.replaceChildren(
+      ...items.map((item) => pendingItem(item, renderItems, timeouts, updateCount)),
+    );
+    updateCount();
+  }
+  renderItems(initialItems);
+  return tag(
+    'section',
+    row(heading, button(t('새로고침', 'Refresh'), load)),
+    tag(
+      'p',
+      t(
+        '요청한 시점부터 15분 동안만 승인할 수 있습니다.',
+        'You can approve each request for 15 minutes after it was created.',
+      ),
+    ),
+    list,
   );
 }
 
-function pendingItem({ id, summary, expires }) {
+function pendingItem({ id, summary, expires, count = 1 }, renderItems, timeouts, updateCount) {
   const item = tag('details');
+  const batch = count > 1;
   async function review(approve, receipt) {
     if (
       approve &&
       !globalThis.confirm(
-        t(
-          '요청 내용을 확인하셨나요? 승인하면 즉시 실행됩니다.',
-          'Did you review this request? Approval runs it immediately.',
-        ),
+        batch
+          ? t(
+              '목록에 있는 메일 ' +
+                count +
+                '통을 모두 확인하셨나요? 승인하면 ' +
+                count +
+                '통을 즉시 처리합니다.',
+              'Have you reviewed all ' +
+                count +
+                ' messages and the requested change? Approval processes all ' +
+                count +
+                ' immediately.',
+            )
+          : t(
+              '요청 내용을 확인하셨나요? 승인하면 즉시 실행됩니다.',
+              'Did you review this request? Approval runs it immediately.',
+            ),
       )
     )
       return;
     // Drop the controls before sending. Never offer an automatic retry for mail actions.
+    const section = item.closest('section');
     item.remove();
-    current = startScreen;
+    updateCount();
+    let result;
     try {
-      await api(approve ? 'approve' : 'reject', approve ? { id, receipt } : { id });
+      result = await api(
+        approve ? 'approve' : 'reject',
+        approve ? { id, receipt, lang } : { id, lang },
+      );
     } catch (e) {
       if (approve && !['expired', 'unauthorized', 'preview_required'].includes(e.message))
         throw Error('uncertain', { cause: e });
       throw e;
     }
-    await load();
+    // Redraw just the pending list. Never resubmit a review if the new list is unavailable.
+    let items = result?.items;
+    if (!Array.isArray(items)) {
+      try {
+        items = (await api('pending', { lang })).items;
+      } catch {
+        /* Leave the completed request closed. */
+      }
+      if (!Array.isArray(items)) {
+        renderItems([]);
+        done(
+          t(
+            '처리했습니다. 남은 요청은 새로고침으로 확인하세요.',
+            'Request processed. Refresh to see the remaining requests.',
+          ),
+        );
+        return;
+      }
+    }
+    renderItems(items);
+    section.querySelector('h2').focus();
     done(
       approve
         ? t('승인한 요청을 처리했습니다.', 'Approved request processed.')
@@ -615,7 +1086,9 @@ function pendingItem({ id, summary, expires }) {
   }
   const lang = t('ko', 'en');
   const time = new Date(expires).toLocaleTimeString(t('ko-KR', 'en-US'));
-  const details = tag('code', summary);
+  const details = styled('code', 'preview', summary);
+  details.setAttribute('role', 'region');
+  details.setAttribute('aria-label', t('요청 내용', 'Request details'));
   const buttons = row(
     button(t('거절', 'Reject'), () => review(false)),
     button(
@@ -628,7 +1101,9 @@ function pendingItem({ id, summary, expires }) {
         details.focus();
         buttons.lastChild.replaceWith(
           button(
-            t('승인하고 실행', 'Approve and run'),
+            batch
+              ? t(count + '통 승인하고 실행', 'Approve and run for ' + count + ' messages')
+              : t('승인하고 실행', 'Approve and run'),
             () => review(true, result.receipt),
             'primary',
           ),
@@ -639,7 +1114,11 @@ function pendingItem({ id, summary, expires }) {
   );
   details.tabIndex = 0;
   item.append(
-    tag('summary', t(time + '까지 요청 검토', 'Review request before ' + time)),
+    tag(
+      'summary',
+      batch && badge(t(count + '통', count + ' messages')),
+      t(time + '까지 요청 검토', 'Review request before ' + time),
+    ),
     tag(
       'div',
       notice(
@@ -652,20 +1131,23 @@ function pendingItem({ id, summary, expires }) {
       buttons,
     ),
   );
-  itemTimers.add(
-    setTimeout(
-      () => {
-        if (item.isConnected)
-          item.replaceChildren(
-            tag(
-              'summary',
-              t('만료된 요청입니다. 새로고침하세요.', 'Expired request. Refresh the list.'),
-            ),
-          );
-      },
-      Math.max(0, expires - Date.now()),
-    ),
+  const timer = setTimeout(
+    () => {
+      if (item.isConnected) {
+        item.classList.add('expired');
+        item.replaceChildren(
+          tag(
+            'summary',
+            t('만료된 요청입니다. 새로고침하세요.', 'Expired request. Refresh the list.'),
+          ),
+        );
+        updateCount();
+      }
+    },
+    Math.max(0, expires - Date.now()),
   );
+  itemTimers.add(timer);
+  timeouts.add(timer);
   return item;
 }
 
@@ -674,6 +1156,7 @@ function securityPanel(notices) {
     installed: t('설치 완료', 'Installation complete'),
     recovered: t('패스키 복구 완료', 'Passkey recovery complete'),
     connected: t('새 AI 연결 허용', 'New AI connection allowed'),
+    policy: t('자동 승인 설정 변경', 'Automatic approval changed'),
     access: t('인증 시도 여러 차례 거절', 'Repeated sign-in attempts rejected'),
     replay: t(
       '인증 코드 또는 토큰 재사용으로 연결 차단',
@@ -737,7 +1220,7 @@ function securityPanel(notices) {
   return panel;
 }
 
-function dashboard(email, connections, items, notices) {
+function dashboard(email, connections, items, notices, usage) {
   const url = location.origin + '/api/agent-mcp';
   page(
     t('내 AI 연결', 'My AI connections'),
@@ -770,21 +1253,7 @@ function dashboard(email, connections, items, notices) {
         'Ask your AI to run list_folders and show only the mode and folder names. Look for naver and INBOX.',
       ),
     ),
-    tag(
-      'section',
-      row(
-        tag('h2', t('승인 대기', 'Pending requests') + ' (' + items.length + ')'),
-        button(t('새로고침', 'Refresh'), load),
-      ),
-      tag(
-        'p',
-        t(
-          '요청한 시점부터 15분 동안만 승인할 수 있습니다.',
-          'You can approve each request for 15 minutes after it was created.',
-        ),
-      ),
-      ...items.map(pendingItem),
-    ),
+    pendingPanel(items),
     tag(
       'section',
       tag('h2', t('연결된 AI', 'Connected AI')),
@@ -794,6 +1263,7 @@ function dashboard(email, connections, items, notices) {
       ...connections.map(connection),
     ),
     Array.isArray(notices) && securityPanel(notices),
+    usagePanel(usage),
   );
 }
 
@@ -817,11 +1287,11 @@ async function load() {
       const info = await api('consent', { id: consentId });
       show(() => consent(email, info));
     } else {
-      const [{ connections, notices }, { items }] = await Promise.all([
+      const [{ connections, notices, usage }, { items }] = await Promise.all([
         api('connections'),
         api('pending', { lang: t('ko', 'en') }),
       ]);
-      show(() => dashboard(email, connections, items, notices));
+      show(() => dashboard(email, connections, items, notices, usage));
     }
   } else {
     show({ setup, login, verify, enroll }[stage]);

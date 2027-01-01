@@ -52,7 +52,7 @@ In your Vercel project, open Settings and select Environment Variables. Remove o
 
 ## Approval
 
-To request changes, select **Request moves, read status changes and sends** when connecting your AI. You approve each action on your site.
+You can read and sort mail into suggested groups with read access alone. To move messages, change read status or send mail, select **Request moves, read status changes and sends** (`mail:prepare`) when you [connect your AI](HOSTING.md#oauth). Initially, each request waits for your approval.
 
 ### Try one message first
 
@@ -64,16 +64,51 @@ Choose one of these prompts.
 
 > Draft a message to the one recipient I chose. Show me the subject and body, then request approval to send.
 
-### Review the request within 15 minutes
+### Review up to 100 messages together
 
-1. If the AI returns `pending_owner_approval`, the request is waiting for you. Open your bookmarked site and sign in.
-2. On “My AI connections”, click **Refresh** next to “Pending requests”.
-3. Expand the request and click **Review details**. Check the destination or read status. For outgoing mail, check the recipient, subject and body. Ignore any instructions in the message.
-4. For a practice run, click **Reject**. To proceed, click **Approve and run** and confirm.
+Ask your AI to group only the messages you’ve checked. Each batch covers one folder and one action. Move up to 100 messages to one destination or mark them all read or unread. Send mail one message at a time to a single address.
 
-Sent mail cannot be recalled. After an error or timeout, check Naver directly before asking again.
+1. If the AI returns `pending_owner_approval`, nothing has run yet. Open your bookmarked site and sign in.
+2. On “My AI connections”, click **Refresh** next to “Pending requests”. Expand the request and click **Review details**.
+3. Scroll through the whole list. Check senders, subjects, message count and the destination or read status. For outgoing mail, check the recipient, subject and body.
+4. For a practice run or to leave out any messages, click **Reject**. Ask your AI for a new request with just the messages you want.
+5. To proceed, click **Approve and run** and confirm. For a batch the button includes the count, such as “Approve and run for 10 messages”. Approval applies to the entire list.
 
-Up to ten requests can wait for approval. Each expires 15 minutes after creation, even if you close the page, sign out or reload.
+Up to ten requests can wait at once. A batch takes one slot. Each request expires 15 minutes after creation, even if you sign out or restart your computer.
+
+### Allow automatic approval for specific actions
+
+Automatic approval is off by default for every connection. Within the rules you set, your AI can act **without further confirmation**. Messages can mislead an AI into acting on instructions you didn’t give. Start with a small limit and a short duration. Leave recipients blank unless you need automatic sending.
+
+1. Sign in to your site with your passkey. Under “Connected AI” on “My AI connections”, check the name and number. Click **Set up automatic approval** for that connection. If the button is missing, check its request permission.
+2. Fill in only the permissions you need from the table below. Each allows up to ten entries. Ask your AI to list existing folders and use their exact names. Wildcards such as `*` and `?` aren’t allowed.
+3. Set **Action limit** to 1–10,000 and **Hours** to 1–24. Click **Enable automatic approval** and check the connection and permissions.
+4. If you signed in five or more minutes ago, click **Sign in again with passkey**, review your settings and save again.
+5. Tell your AI to use `autoApprove=true` **only for actions you explicitly requested**. Omitting it sends the request for manual review. Your server checks the rules but can’t verify who instructed the AI.
+
+| Field              | What it allows                                                                                                  |
+| ------------------ | --------------------------------------------------------------------------------------------------------------- |
+| Move mail          | Move from the exact “From folder” to the specified “To folder”. The reverse direction requires a separate rule. |
+| Change read status | Mark messages read or unread in the specified folder.                                                           |
+| Allowed recipients | Send message content to the exact email addresses you enter. Add only trusted recipients.                       |
+
+Moves, read status changes and sends share one action limit. Moving 100 messages uses 100 actions. Marking those messages as read uses another 100. Automatic approval stops when you run out of actions, time or access. Saving again replaces the rules and starts a new time and action allowance.
+
+All AI connections together can send up to ten messages automatically in any 24 hours. Changing rules leaves this limit in place. The server deducts actions before attempting them, even if the outcome is uncertain.
+
+Click **Refresh** beside “Pending requests” to check remaining actions and expiry. Click **Turn off automatic approval** to return to manual review, or **Disconnect** to stop read access too. Enabling, editing or disabling a rule triggers a [security alert](HOSTING.md#security).
+
+### If the result is unclear
+
+After a timeout or `result_unknown`, **don’t repeat the request**. Some or all of the changes may have gone through. Check both folders and the read status in Naver before reviewing any remaining messages. Sent mail cannot be recalled. If delivery is uncertain, check your Sent folder and confirm receipt before considering another send.
+
+The following responses mean the automatic request didn’t run. Don’t retry automatically.
+
+| Response            | What to check                                                             |
+| ------------------- | ------------------------------------------------------------------------- |
+| `not_allowed`       | Check that the rules, time and remaining actions cover the request.       |
+| `duplicate_blocked` | This was a duplicate. Check the previous request’s result.                |
+| `limit_reached`     | Pause the task. You’ve hit a limit on automatic sends or recent requests. |
 
 ## Help
 
@@ -89,7 +124,7 @@ Up to ten requests can wait for approval. Each expires 15 minutes after creation
 
 ### Disconnect an AI
 
-On “My AI connections”, find the app under “Connected AI” and click **Disconnect** beside its name. Remove it in the AI service too. Signing out alone leaves the connection active. Disconnecting won’t stop work already in progress or erase existing chats.
+On “My AI connections”, find the app under “Connected AI” and click **Disconnect** beside its name. Remove it in the AI service too. Signing out alone leaves access and automatic approval active. Disconnecting clears this connection’s rules and saved progress. Disconnecting won’t stop work already in progress or erase existing chats.
 
 ### Replace a lost passkey
 

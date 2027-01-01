@@ -747,11 +747,14 @@
           t('하세요.', '.') +
           '</li></ol><div class="notice"><span>' +
           t(
-            '이 프로젝트는 공용 MCP 서버나 접속 주소를 제공하지 않습니다. GitHub Pages에는 사용 방법만 안내합니다. 메일 이동, 읽음 변경, 발송은 요청 후 15분 안에 ',
-            'This project does not provide a hosted MCP server. GitHub Pages only hosts this guide. On Vercel, moves, read status changes and sending need ',
+            '이 프로젝트는 공용 MCP 서버나 접속 주소를 제공하지 않습니다. GitHub Pages에는 사용 방법만 안내합니다. 기본 설정에서는 이동, 읽음 변경, 발송 요청을 15분 안에 ',
+            'This project does not provide a hosted MCP server. GitHub Pages only hosts this guide. By default, moves, read status changes and sending need ',
           ) +
           link('approval', t('내 서버에서 승인', 'your approval on your own site')) +
-          t('해야 실행됩니다.', ' within 15 minutes.') +
+          t(
+            '해야 실행됩니다. 자동 승인은 연결마다 허용 범위를 따로 정하세요.',
+            ' within 15 minutes. Set optional automatic approval rules for each connection.',
+          ) +
           '</span></div>'
         );
       }

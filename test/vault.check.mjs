@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { test } from 'node:test';
-import { builtIn, configuration, digest, randomId, redisVault } from '../src/vault.ts';
+import { builtIn, configuration, digest, randomId, redisVault, memoryVault } from '../src/vault.ts';
 
 const host = 'fixture.vercel.app';
 const origin = 'https://' + host;
@@ -44,17 +44,41 @@ function storage() {
     assert.equal(name, 'EVAL');
     const keys = params.slice(0, n);
     const args = params.slice(n);
-    if (keys[0] === prefix + 'budget') {
+    const meter = keys.pop();
+    assert.equal(meter, prefix + 'usage:' + new Date(Date.now()).toISOString().slice(0, 7));
+    assert.match(lua, /redis.call\('INCRBY'/);
+    function count(cost) {
+      const last = Number(lookup(meter));
+      if (!last) deadlines.set(meter, Date.now() + 46 * 86400000);
+      const total = last + cost + (last ? 0 : 2);
+      rows.set(meter, total);
+      return total;
+    }
+    if (!keys.length) return count(2);
+    assert.match(lua, /redis.call\('MGET'/);
+    assert.doesNotMatch(lua, /redis.call\('GET'/);
+    const reading = keys[0] === prefix + 'budget';
+    if (reading) keys.shift();
+    const extra = rows.has(stateKey) ? 0 : 1;
+    if (reading) {
       assert.match(lua, /INCR/);
       if (resetAt <= Date.now()) {
         budget = 0;
         resetAt = Date.now() + 60000;
       }
-      if (++budget > args[0]) return 0;
-      return keys.slice(1).map(lookup);
+      if (++budget > args[0]) {
+        count(3);
+        return 0;
+      }
+      count(4 + extra + Number(budget === 1));
+      return keys.map(lookup);
     }
-    if (keys.some((k, i) => lookup(k) !== args[i])) return 0;
-    const [target, value, expires, enrollment] = args.slice(n);
+    if (keys.some((k, i) => lookup(k) !== args[i])) {
+      count(3 + extra);
+      return 0;
+    }
+    const [target, value, expires, enrollment] = args.slice(keys.length);
+    count(4 + extra + Number(target === 1 && Boolean(enrollment || args[1])));
     const k = keys[target - 1];
     if (value === '') {
       rows.delete(k);
@@ -298,4 +322,81 @@ test('패스키 등록은 임시 키를 삭제하고 복구 세션이 만료되�
     { code: 'storage' },
   );
   assert.equal(rows.has(pendingKey), false);
+});
+
+test('일괄 요청도 상태와 10개 슬롯을 한 번에 읽고 사용량을 UTC 월별로 집계한다', async (t) => {
+  const begin = Date.UTC(2027, 0, 31, 23, 59, 50);
+  t.mock.timers.enable({ apis: ['Date'], now: begin });
+  const { open, rows, deadlines, commands } = storage();
+  for (const store of [open, memoryVault]) {
+    const vault = store();
+    assert.deepEqual(await vault.usage(), { month: '2027-01', commands: 4 });
+    await vault.change((s) => {
+      s.owner.active = { account: { login: 'mock', password: randomId() } };
+    });
+    // 2 counts per report, 1 first budget EXPIRE and 2 absent-primary checks.
+    assert.deepEqual(await vault.usage(), { month: '2027-01', commands: 17 });
+    const job = fixtureJob();
+    job.action = {
+      type: 'batch',
+      folder: 'INBOX',
+      uidValidity: '1',
+      uids: Array.from({ length: 100 }, (_, i) => i + 1),
+      change: { type: 'move', destination: '보관' },
+    };
+    await vault.jobs((_, items) => items.push(job));
+    const restart = store === open ? open() : vault;
+    assert.deepEqual(await restart.jobs((_, items) => items), [job]);
+    assert.equal(await restart.jobs((_, items) => items.shift()?.id), job.id);
+    // Insert (8), preview (4), consume (8), report (2).
+    assert.deepEqual(await restart.usage(), { month: '2027-01', commands: 39 });
+    t.mock.timers.tick(10_000);
+    await restart.read();
+    assert.deepEqual(await restart.usage(), { month: '2027-02', commands: 8 });
+    t.mock.timers.setTime(begin);
+  }
+  assert.equal(rows.get(prefix + 'usage:2027-01'), 39);
+  assert.equal(deadlines.get(prefix + 'usage:2027-01'), begin + 46 * 86400000);
+  assert.equal(rows.get(prefix + 'usage:2027-02'), 8);
+  assert.equal(
+    commands.every(([, lua, n]) => n === 1 || lua.includes("redis.call('MGET',unpack(")),
+    true,
+  );
+  const meterKeys = [...rows.keys()].filter((name) => name.includes(':usage:'));
+  assert.deepEqual(meterKeys, [prefix + 'usage:2027-01', prefix + 'usage:2027-02']);
+  assert.ok(!JSON.stringify(commands).includes('보관'));
+});
+
+test('월별 명령 집계에 충돌과 인증 요청 한도 초과 시 실행한 명령도 포함한다', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2027, 0, 5) });
+  const { open } = storage();
+  const a = open(),
+    b = open();
+  await a.change(() => {});
+  const before = await a.usage();
+  // Both start with the same encrypted snapshot. One loses CAS and retries.
+  await Promise.all([a.change(() => {}), b.change(() => {})]);
+  const after = await b.usage();
+  assert.equal(after.commands - before.commands, 2 * 8 + 4 + 3 + 2);
+  t.mock.timers.tick(60000);
+  for (let i = 0; i < 180; i++) await b.read();
+  await assert.rejects(a.read(), { code: 'rate_limit' });
+  assert.equal((await a.usage()).commands - after.commands, 180 * 4 + 1 + 3 + 2);
+});
+
+test('잘못된 집계 응답과 15분을 초과한 일괄 승인 저장은 거부한다', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2027, 0, 5) });
+  for (const response of [undefined, null, '9', 1, -1, NaN, 123.5, 2 ** 53]) {
+    const vault = redisVault(origin, randomBytes(32), async () => response);
+    await assert.rejects(vault.usage(), { code: 'storage' });
+  }
+  const { open, rows } = storage();
+  const v = open();
+  for (const expires of [Date.now() + 900001, 0, NaN]) {
+    await assert.rejects(
+      v.jobs((_, items) => items.push({ ...fixtureJob(), expires })),
+      { code: expires === 0 ? 'expired' : 'storage' },
+    );
+  }
+  assert.equal(rows.has(slot(0)), false);
 });

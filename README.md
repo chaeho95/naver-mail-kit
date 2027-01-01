@@ -33,11 +33,19 @@
 
 처음에는 AI에 [메일함 목록만 요청하세요](https://chaeho95.github.io/naver-mail-mcp/#ko/practice). 결과에 `naver`와 `INBOX`가 보이면 연결된 것입니다.
 
-AI가 제목이나 본문을 읽으면 해당 내용이 AI 서비스에 전달됩니다. 메일 이동, 읽음 변경, 발송은 요청 권한을 켜고 [내 서버에서 15분 안에 승인](https://chaeho95.github.io/naver-mail-mcp/#ko/approval)해야 실행됩니다. 인증 실패가 반복되거나 이미 사용한 OAuth 인증 정보가 다시 들어오면 본인 네이버 주소로 경보를 보냅니다.
+AI가 읽은 제목이나 본문은 해당 AI 서비스에 전달됩니다. 메일 이동, 읽음 변경, 발송은 요청 권한을 켜야 합니다. 기본으로 [내 서버에서 15분 안에 직접 승인](https://chaeho95.github.io/naver-mail-mcp/#ko/approval)합니다. 인증 실패가 반복되거나 이미 사용한 OAuth 인증 정보가 다시 들어오면 본인 네이버 주소로 경보를 보냅니다.
+
+## 4. 쌓인 메일을 정리해 보세요
+
+> 받은메일함에서 최근 100통을 본문은 열지 말고 분류해 줘. 분류 결과부터 보여 주고 애매한 메일은 따로 남겨 줘.
+
+한 번에 최대 100통씩 [오래된 메일까지 정리](https://chaeho95.github.io/naver-mail-mcp/#ko/practice)할 수 있습니다. 중간에 멈췄다면 7일 안에 같은 AI 연결에서 마지막 목록을 다시 보여 달라고 하세요.
+
+자동 승인은 처음에는 꺼져 있습니다. 필요한 AI에만 폴더나 수신자, 시간과 처리 건수를 지정하세요. 메일 정리만 맡길 때는 수신자를 비워 두면 발송은 계속 직접 확인할 수 있습니다.
 
 ## 비용은 얼마나 드나요?
 
-개인 비상업용이라면 무료로 시작할 수 있습니다. Vercel Hobby는 함수 호출 100만 회, Upstash Redis Free는 월 명령 50만 회를 제공합니다. 한 번의 메일 요청에도 여러 명령이 쓰일 수 있습니다. AI 구독료는 별도입니다.
+개인 비상업용으로 Vercel Hobby는 함수 호출 100만 회, Upstash Redis Free는 월 명령 50만 회를 제공합니다. 모의 메일 10,100통을 한 폴더로 옮기며 100통씩 직접 승인했을 때 Redis 월 한도의 약 1.1%를 썼습니다. 분류 수와 다른 사용량에 따라 달라집니다. AI 이용료와 호출 제한은 별도입니다.
 
 [무료 한도와 보안 알림](https://chaeho95.github.io/naver-mail-mcp/#ko/security) | [연결 해제와 복구](https://chaeho95.github.io/naver-mail-mcp/#ko/help) | [검증 범위](VERIFICATION.md)
 

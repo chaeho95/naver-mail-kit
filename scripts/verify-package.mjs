@@ -64,6 +64,8 @@ try {
       ...[
         'acme',
         'actions',
+        'automation',
+        'organize',
         'approval',
         'cli',
         'cli-text',

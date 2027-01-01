@@ -55,6 +55,7 @@ function deny(status: number, authenticate?: string, allow = 'POST') {
       ...common,
       ...(authenticate ? { 'www-authenticate': authenticate } : {}),
       ...(status === 405 ? { allow } : {}),
+      ...(status === 429 ? { 'retry-after': '60' } : {}),
     },
   });
 }

@@ -4,7 +4,7 @@ import type { Credentials } from './mail.ts';
 
 const day = 86400000;
 const minute = 60000;
-type Kind = 'installed' | 'recovered' | 'connected' | 'access' | 'replay';
+type Kind = 'installed' | 'recovered' | 'connected' | 'access' | 'replay' | 'policy';
 type Event = {
   id: string;
   at: number;
@@ -23,10 +23,11 @@ const subject = {
   installed: '설치 및 패스키 등록 완료',
   recovered: '패스키 복구 완료',
   connected: '새 AI 연결 승인',
+  policy: '자동 승인 설정 변경',
   access: '반복된 접근 실패 감지',
   replay: 'OAuth 인증 정보 재사용 감지',
 };
-const daily = { installed: 1, recovered: 5, connected: 10, access: 5, replay: 5 };
+const daily = { installed: 1, recovered: 5, connected: 10, access: 5, replay: 5, policy: 10 };
 function entries(state: State, now: number) {
   return state.security?.events.filter((e) => e.at > now - day) ?? [];
 }
@@ -71,6 +72,8 @@ function description({ kind, detail }: NoticeTask) {
       return '패스키가 교체되었고 기존 세션과 AI 연결이 해제되었습니다.\nPasskey replaced. Previous sessions and AI connections were revoked.';
     case 'access':
       return '5분 이내에 인증이 5회 거부되었습니다. 접근 성공을 의미하지 않습니다.\nFive authentication attempts were rejected within five minutes. This does not indicate a successful sign-in.';
+    case 'policy':
+      return 'AI 자동 승인 설정이 변경되었습니다. 직접 설정하지 않았다면 바로 연결을 해제하세요.\nAn automatic approval rule changed. Disconnect the AI if this was unexpected.';
     case 'replay':
       return '이미 사용한 인가 코드 또는 갱신 토큰이 다시 제출되어 해당 AI 연결을 차단했습니다. 중복 요청이 원인일 수도 있습니다.\nA previously used authorization code or refresh token was presented. This connection was revoked. Duplicate requests can also cause this.';
     case 'connected': {

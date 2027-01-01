@@ -33,11 +33,17 @@ Click the name of your AI for instructions. Before setting up your server, check
 
 Ask your AI to [check your folders](https://chaeho95.github.io/naver-mail-mcp/#en/practice). Look for `naver` and `INBOX` in the result.
 
-Your AI receives the subjects or message text it reads. To move mail, change read status or send a message, enable requests and [approve each action on your site within 15 minutes](https://chaeho95.github.io/naver-mail-mcp/#en/approval). Your server alerts your verified Naver address if authentication repeatedly fails or someone reuses OAuth credentials.
+Your AI receives the subjects or text it reads. Moving mail, changing read status and sending require request permission. By default, [review and approve each request within 15 minutes](https://chaeho95.github.io/naver-mail-mcp/#en/approval). Your server alerts your Naver address about repeated sign-in failures and reused OAuth credentials.
+
+## 4. Work through older mail
+
+> Group the latest 100 messages without opening bodies. Show me the groups first. Leave unclear messages for me.
+
+[Continue through your inbox](https://chaeho95.github.io/naver-mail-mcp/#en/practice) up to 100 messages at a time. To resume within seven days, ask the same AI connection to reopen your last page. Optional automatic approval is off by default. Set exact folders or recipients, a duration and an action limit for each connection. Leave recipients blank to keep sending under manual review.
 
 ## What does it cost?
 
-For personal, non-commercial use, you can start for free. Vercel Hobby includes one million function invocations. Upstash Redis Free includes 500,000 commands per month. A single mail request can use several commands. AI subscriptions are separate.
+For personal, non-commercial use, Vercel Hobby includes one million function invocations and Upstash Redis Free includes 500,000 commands per month. Moving 10,100 simulated messages to one folder with manual approval took about 1.1% of that Redis allowance. The number of groups, other usage, provider limits and AI fees vary.
 
 [Free limits and alerts](https://chaeho95.github.io/naver-mail-mcp/#en/security) | [Disconnect or recover](https://chaeho95.github.io/naver-mail-mcp/#en/help) | [Verification](VERIFICATION.md)
 

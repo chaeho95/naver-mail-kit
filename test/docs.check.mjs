@@ -245,3 +245,16 @@ test('개인 주소는 Vercel 운영 빌드로 한정하고 계정 정보와 개
   assert.ok(html.includes("location.origin === 'https://' + data.host"));
   assert.equal(site({ ...env, VERCEL_ENV: 'preview' }), site());
 });
+
+test('한영 웹 가이드의 대량 정리, 승인 범위와 사용량 안내가 함께 게시된다', () => {
+  const guides = guideData();
+  for (const lang of ['ko', 'en']) {
+    const page = (id) => guides[lang].find((p) => p.id === id).html;
+    for (const text of ['organize_page', 'prepare_batch', 'compact=true', 'pageKey', 'step=finish'])
+      assert.ok(page('practice').includes(text), text);
+    for (const text of ['10,000', 'autoApprove=true', 'result_unknown', 'not_allowed'])
+      assert.ok(page('approval').includes(text), text);
+    for (const text of ['5,460', '2,857', '10,100', '80%'])
+      assert.ok(page('security').includes(text), text);
+  }
+});
