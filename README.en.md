@@ -3,7 +3,7 @@
 [![Naver Mail MCP](docs/assets/mail.svg)](https://chaeho95.github.io/naver-mail-kit/#en/overview)
 
 [![MIT](https://img.shields.io/badge/license-MIT-116b59)](LICENSE)
-[![Version 0.4.1](https://img.shields.io/badge/version-0.4.1-116b59)](https://github.com/chaeho95/naver-mail-kit/releases/tag/v0.4.1)
+[![Version 0.4.2](https://img.shields.io/badge/version-0.4.2-116b59)](https://github.com/chaeho95/naver-mail-kit/releases/tag/v0.4.2)
 [![npm](https://img.shields.io/badge/npm-naver--mail--kit-CB3837)](https://www.npmjs.com/package/naver-mail-kit)
 [![Verify](https://github.com/chaeho95/naver-mail-kit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/chaeho95/naver-mail-kit/actions/workflows/ci.yml)
 [![Pages](https://img.shields.io/badge/guide-GitHub%20Pages-116b59)](https://chaeho95.github.io/naver-mail-kit/#en/overview)
