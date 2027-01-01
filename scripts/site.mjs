@@ -87,9 +87,14 @@ function chapters(lang) {
   add('vercel', t('Vercel에 배포', 'Deploy on Vercel'), 'overview', 'naver');
   add('naver', t('네이버와 패스키 등록', 'Naver and passkey'), 'vercel', 'oauth');
   add('oauth', t('AI 권한 선택', 'AI permissions'), 'naver', 'practice');
-  add('security', t('비용과 보안', 'Costs and security'), 'vercel', 'help');
+  add(
+    'security',
+    t('무료 사용 예상 범위와 보안', 'Usage estimates and security'),
+    'vercel',
+    'help',
+  );
   group = t('메일 사용', 'Use your mail');
-  add('practice', t('연결 확인', 'Check connection'), 'oauth', 'approval');
+  add('practice', t('연결 확인과 전체 정리', 'Connect and sort mail'), 'oauth', 'approval');
   add('approval', t('변경 및 발송 승인', 'Approve changes and sends'), 'practice', 'help');
   add('help', t('문제 해결 및 연결 해제', 'Troubleshoot and disconnect'), 'approval', 'overview');
   return pages;

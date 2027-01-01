@@ -296,3 +296,87 @@ fieldset > button {
 .rule input:not([type='checkbox']) {
   font-size: 16px;
 }
+
+.sort-scope,
+.sort-progress,
+.sort-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.sorting:has(+ p) {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 22px;
+}
+.sorting :is(h3, ul, dl, dd) {
+  margin: 0;
+}
+.sorting h3 {
+  font-size: 16px;
+}
+.sort-scope > h3:not(:first-child) {
+  margin-top: 6px;
+}
+.sorting dl,
+.sort-folders {
+  padding: 10px 14px;
+  background: #f4f8f6;
+  border-radius: 10px;
+}
+.sort-folders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style-type: none;
+}
+.sort-folders li {
+  padding: 2px 8px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.sort-scope dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 14px;
+}
+.sort-scope dl > div + div {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.sorting time,
+.sorting dt {
+  color: var(--muted);
+  font-size: 15px;
+}
+.sorting dd {
+  font-weight: 650;
+}
+.sort-counts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.sort-counts dd {
+  font-size: 20px;
+}
+.sort-controls > button.danger {
+  justify-self: start;
+}
+
+@media (max-width: 425px) {
+  .sort-counts {
+    grid-template-columns: 1fr;
+  }
+  .sort-counts > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .sort-counts dd {
+    font-size: 17px;
+  }
+}

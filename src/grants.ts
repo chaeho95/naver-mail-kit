@@ -1,3 +1,4 @@
+import { sortSummary } from './sort-plan.ts';
 import { z } from 'zod';
 import { savedPages, clearGrant } from './organize.ts';
 import { setAutomation, policyFor } from './automation.ts';
@@ -233,6 +234,7 @@ export async function manage(
     const { pending, active } = prune(state.grants, now);
     if (action === 'connections') {
       return {
+        ...sortSummary(state),
         connections: active.map(({ id, client, scopes }) => ({
           id,
           client,
@@ -384,7 +386,11 @@ async function token(
     if (id)
       await ctx.vault.change((state) => {
         const { active } = prune(state.grants, Date.now());
-        if (active.some((g) => g.id === id && g.clientHash === clientHash)) clearGrant(state, id);
+        if (
+          active.some((g) => g.id === id && g.clientHash === clientHash) ||
+          (state.sort?.grant === id && state.sort.clientHash === clientHash)
+        )
+          clearGrant(state, id);
         state.grants.active = active.filter((g) => g.id !== id || g.clientHash !== clientHash);
       });
     return new Response(null, { headers });

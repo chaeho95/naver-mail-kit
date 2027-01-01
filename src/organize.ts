@@ -1,3 +1,4 @@
+import { stopSort } from './sort-plan.ts';
 import { z } from 'zod';
 import { label } from './mail.ts';
 import { pageMail } from './imap-actions.ts';
@@ -63,12 +64,13 @@ export function savedPages(s: State, grant: string) {
   return scans.length ? { scans } : {};
 }
 export function clearGrant(s: State, id: string) {
+  if (s.sort?.grant === id && ['pending', 'running', 'paused'].includes(s.sort.state))
+    stopSort(s.sort, 'revoked');
   if (s.automation) delete s.automation.policies[id];
   for (const [key, c] of Object.entries(s.scans ?? {})) if (c.grant === id) delete s.scans![key];
 }
-export function suggest(s: string, sender?: string, rules: Input['rules'] = []): Category {
-  if (s === '[민감 정보 보호]') return 'review';
-  const categories = new Set<Category>();
+export function subjectCategories(s: string) {
+  const categories = new Set<Exclude<Category, 'review'>>();
   if (
     /회의|면접|미팅|보고서|업무|검토 요청|마감|제안서|\b(meeting|interview|report|deadline|proposal)\b/iu.test(
       s,
@@ -77,7 +79,14 @@ export function suggest(s: string, sender?: string, rules: Input['rules'] = []):
     categories.add('work');
   if (/배송|택배|배달|발송 완료|\b(shipment|delivery|tracking|delivered)\b/iu.test(s))
     categories.add('delivery');
-  if (/^\s*[[(](광고|ad|promo)[\])]|뉴스레터|\bnewsletter\b/iu.test(s)) categories.add('promotion');
+  if (/^\s*[[(](광고|ad|promo)[\])]/iu.test(s)) categories.add('promotion');
+  return categories;
+}
+export const isNewsletter = (s: string) => /뉴스레터|\bnewsletter\b/iu.test(s);
+export function suggest(s: string, sender?: string, rules: Input['rules'] = []): Category {
+  if (s === '[민감 정보 보호]') return 'review';
+  const categories: Set<Category> = subjectCategories(s);
+  if (isNewsletter(s)) categories.add('promotion');
   // Header addresses are unverified. They may suggest a category, never a permission.
   if (rules.length && sender && address.safeParse(sender).success) {
     const name = sender.slice(sender.lastIndexOf('@') + 1).toLowerCase();

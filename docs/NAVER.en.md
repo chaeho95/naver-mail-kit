@@ -54,6 +54,16 @@ In your Vercel project, open Settings and select Environment Variables. Remove o
 
 You can read and sort mail into suggested groups with read access alone. To move messages, change read status or send mail, select **Request moves, read status changes and sends** (`mail:prepare`) when you [connect your AI](HOSTING.md#oauth). Initially, each request waits for your approval.
 
+### One-time background approval
+
+[Request a plan](CONNECT.md#practice) and review “Background mail sorting” on your server. Your passkey sign-in must be less than five minutes old. This approval covers one plan. The separate automatic approval settings below do not start a background run.
+
+- **Reject** discards an unapproved plan. **Stop sorting** prevents further operations. A move in progress may finish. Completed moves cannot be undone here.
+- Temporary read and delivery failures are retried automatically. If the server cannot confirm a move, it checks the original IDs and skips a repeat. Inspect uncertain results in Naver.
+- If five consecutive mail attempts fail, check your Naver connection and folders. If the queue appears stalled for 15 minutes, refresh. Click “Resume sorting” only after checking the reason. For a budget pause, check both dashboards and wait for available capacity. The original seven-day deadline stays in effect.
+- Closing the chat, signing out or letting the access token expire leaves this owner-approved job running. To stop it, use “Stop sorting” on the server. Disconnecting the issuing AI there or recovering your passkey also stops future moves.
+- If the folder was recreated or the plan expired, stop any remaining job, inspect the mailbox and request a fresh plan for the remaining work. A missing report does not mean the move failed. Check progress before making a new request.
+
 ### Try one message first
 
 Choose one of these prompts.
@@ -114,7 +124,7 @@ The following responses mean the automatic request didn’t run. Don’t retry a
 
 | Problem                  | What to check                                                                                                                                                           |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Setup keeps appearing    | Check the production URL under Domains, both setup variable names and the Redis connection. Redeploy to Production. Keep your existing keys.                            |
+| Setup keeps appearing    | Check the production URL under Domains, the names in Environment Variables and the Redis connection. Redeploy to Production. Keep your existing keys.                   |
 | Storage error            | Check that Redis is active and that the URL and write token belong to the same database. Restore the original encryption key if it changed.                             |
 | No verification email    | Check your spam folder, IMAP/SMTP and the app password. Including resends, you can request five codes per 15 minutes and ten per 24 hours.                              |
 | No passkey prompt        | Enable screen lock. Open your production URL directly in a current browser on the device that created your passkey or one that synced it.                               |
@@ -122,9 +132,15 @@ The following responses mean the automatic request didn’t run. Don’t retry a
 | Too many requests or 429 | Wait before retrying. Up to six connection requests can wait for five minutes. If you already have ten connections, disconnect an unused one first.                     |
 | No tools to move or send | Disconnect, reconnect with requests enabled and refresh the AI’s tools.                                                                                                 |
 
+### Upgrading an existing server
+
+Update your own project to the latest repository code and deploy it to Production. Redeploying the old commit keeps the old tools. Keep your current production URL, Redis database and encryption key. Make sure Fluid compute is enabled for the worker. The included configuration sets up [Vercel Queues](https://vercel.com/docs/queues) for background work. It needs no separate queue key or scheduler. The service is in beta.
+
+Refresh the tool list in your AI. With request permission, look for `prepare_sort`. Verify that “Background mail sorting” appears on your server. Start with a small folder and [check the outcome](CONNECT.md#practice). Keep the original deployment until the run finishes.
+
 ### Disconnect an AI
 
-On “My AI connections”, find the app under “Connected AI” and click **Disconnect** beside its name. Remove it in the AI service too. Signing out alone leaves access and automatic approval active. Disconnecting clears this connection’s rules and saved progress. Disconnecting won’t stop work already in progress or erase existing chats.
+On “My AI connections”, find the app under “Connected AI” and click **Disconnect** beside its name. Remove it in the AI service too. Signing out alone leaves access and automatic approval active. Disconnecting clears this connection’s rules and saved progress. Disconnecting stops future moves in a background run. A move already submitted may finish. Existing chats are retained.
 
 ### Replace a lost passkey
 

@@ -8,12 +8,23 @@ First, [check that your AI lets you add a connection](CONNECT.md). You’ll need
 
 ### 1. Create your server on Vercel
 
-1. Open [Deploy to Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fchaeho95%2Fnaver-mail-mcp). Check that the source is `chaeho95/naver-mail-mcp`.
-2. Connect GitHub and create a copy of the repository in your account. Choose Private if available.
-3. Keep the default build settings and click Deploy. When the deployment finishes, click Continue to Dashboard.
-4. Under Domains, open the production address in a new tab. Switch to English. When you see “Set up your server”, bookmark this address. You can’t sign in at a Preview address.
+Open [New Project on Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fchaeho95%2Fnaver-mail-mcp). If asked to sign in, choose “Continue with GitHub” and use your own account.
 
-Keep both tabs open. You’ll use Vercel for project settings and your new site to finish setup.
+The name `chaeho95/naver-mail-mcp` under “cloning from GitHub” identifies the source code. Vercel will copy it to your GitHub account. You can start here without creating a repository first.
+
+| Field                   | What to choose                                                                                                                          |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Git Scope               | Select your personal GitHub account.                                                                                                    |
+| Private Repository Name | Keep the suggested name if available, or enter a new name such as `my-naver-mail`. Enter the name alone, without an account or a slash. |
+| Vercel Team             | Select your own Hobby workspace.                                                                                                        |
+
+“Private Repository Name” is a name field for the new private copy. When you see it, you can continue without looking for a separate privacy switch. Visibility applies to the code. Your AI will use OAuth to reach your own server.
+
+1. Create the project with the default build settings. If Vercel presents a separate “Deploy” button, click it.
+2. After the deployment finishes, open the project dashboard. Under “Domains”, open your Production address in a new tab. Use the exact address Vercel shows. It can differ from your repository name.
+3. Switch to English. When “Set up your server” appears, bookmark that address. Sign-in is disabled on Preview deployments.
+
+Keep both tabs open. You’ll use Vercel for settings and your new site for setup. Keep passwords and keys out of GitHub, even in a private repository.
 
 ### 2. Connect free storage
 
@@ -40,8 +51,6 @@ Keep both tabs open. You’ll use Vercel for project settings and your new site 
 2. Select Redeploy and wait for the status to change to Ready.
 3. Open your bookmarked site. When you see “Connect Naver Mail”, [register your Naver account](NAVER.en.md#naver).
 
-If you previously used Auth0 or a fixed key, start with a separate project and a fresh database. Leftover authentication variables can block sign-in.
-
 ## OAuth
 
 ### Add your server address to your AI
@@ -58,7 +67,7 @@ If you previously used Auth0 or a fixed key, start with a separate project and a
 | Mail access `mail:read` | Read folders, subjects, read status and plain-text excerpts of selected messages, and suggest categories without asking each time.                                                             |
 | Requests `mail:prepare` | Off by default. When enabled, the AI can request moves, changes to read status and sends. You can [review up to 100 messages together](NAVER.en.md#approval) for a move or read status change. |
 
-Automatic approval stays off when you allow requests. To enable it, [set rules for that connection](NAVER.en.md#approval), including exact folders or recipients, an action limit and a duration.
+For background sorting, approve one plan on your server. Automatic approval stays off. To allow future individual or batch actions without reviewing each one, [set separate rules for this connection](NAVER.en.md#approval).
 
 Finish approval in the same browser where you started the connection. Keep approval links private. The server emails you when you grant access. The connection stays active even if the email fails.
 
@@ -66,14 +75,23 @@ Your sign-in on the management page lasts 15 minutes. AI access tokens also last
 
 ## Security
 
-### What’s included for free?
+### How much mail can I plan for?
 
-For personal, non-commercial use, you can start on the two free plans below. You don’t need to leave a computer running or poll your mailbox.
+**Conservative estimate only — 5,000 to 20,000 messages per month.** No provider guarantees a free message count. Start with a small folder and check usage. AI access may have separate charges.
 
-| Service                                                 | Main free allowances                                                                                                  |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| [Vercel Hobby](https://vercel.com/docs/plans/hobby)     | 1 million function invocations, 4 hours of active CPU, 100 GB of Fast Data Transfer and 10 GB of Fast Origin Transfer |
-| [Upstash Redis Free](https://upstash.com/pricing/redis) | 1 database, 250 MB of storage, 500,000 commands per month and 10 GB of monthly bandwidth                              |
+This estimate assumes personal, non-commercial use, a dedicated project and database with most of their allowances left, one source folder, up to six destinations and batches of 100. Many small folders, large headers, other projects, slow mail servers and repeated failures can reduce the amount you can process.
+
+| Estimated monthly usage   | 5,000 to 20,000 messages |
+| ------------------------- | ------------------------ |
+| Background function calls | About 100 to 400         |
+| Queue operations          | About 1,000 to 4,000     |
+| Active CPU                | About 8 to 34 minutes    |
+| Provisioned memory        | About 3 to 14 GB-hours   |
+| Redis commands            | About 13,000 to 50,000   |
+
+These are planning estimates with room for retries. We allowed two deliveries per batch, ten queue operations per delivery, five active CPU seconds and 60 seconds at 2 GB per invocation. Redis estimates roughly double the simulated six-folder workload. This excludes setup, normal browsing and other traffic. Check actual transfer volumes separately.
+
+[Vercel Hobby allowances](https://vercel.com/docs/plans/hobby) | [Queue pricing](https://vercel.com/docs/queues/pricing) | [Upstash Redis Free](https://upstash.com/pricing/redis) | [Test conditions](https://github.com/chaeho95/naver-mail-mcp/blob/main/VERIFICATION.md)
 
 ### Check your allowance before a large job
 
@@ -85,11 +103,11 @@ Check both plans to keep costs down. If you signed up directly with Upstash, add
 
 Your Naver account sends verification codes and alerts through SMTP. You don’t need a separate email service. AI subscription costs and access to custom connections depend on your account.
 
-### How much of the allowance does a backlog use?
+### When background sorting pauses
 
-Moving 10,100 simulated messages to one folder in 101 groups of 100 used 5,460 Redis commands with manual review for every group. Approving 10,000 automatically and the last 100 manually used 2,857. That is about 1.09% or 0.57% of the monthly free commands.
+Your server pauses new batches if it counts 300,000 Redis commands this UTC month, or if another background batch would exceed 2,000 processing steps or an estimated 4 GB of Redis traffic. These are app safeguards. They cannot guarantee an account balance or prevent all charges. The dashboard’s 80% warning is separate. Other workloads can use the remaining allowance.
 
-The test used real Redis and simulated mail and AI. Splitting groups by destination, refreshing and other traffic increase usage. Check [the test conditions](https://github.com/chaeho95/naver-mail-mcp/blob/main/VERIFICATION.md) before planning a large job.
+Vercel Queues gets an opaque signed identifier. The app keeps encrypted rules, original mailbox boundaries, counters and the IDs needed for the current batch. Approval is valid for one run of up to seven days. Completion or cancellation clears the working list and rules. Expired plans are blocked immediately and removed from active use on the next access. Only the latest report is shown.
 
 ### Email security alerts
 

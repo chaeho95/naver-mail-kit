@@ -210,6 +210,21 @@ function errorText(key) {
         '폴더와 주소가 정확한지 확인하세요. 중복이나 와일드카드는 허용되지 않습니다. 목록이 길다면 항목을 줄여 보세요.',
         'Check the folder names and recipients. Remove duplicates and wildcards. Shorten long lists.',
       );
+    case 'sort_rate_limit':
+      return t(
+        '요청이 많습니다. 1분 후 ‘진행 상황 확인’을 눌러 현재 상태부터 확인하세요.',
+        'Too many requests. Wait a minute, then use Check progress to verify the current status.',
+      );
+    case 'sort_changed':
+      return t(
+        '정리 요청이 만료됐거나 상태가 달라졌습니다. ‘진행 상황 확인’을 눌러 최신 상태를 확인하세요.',
+        'This request expired or changed. Use Check progress for the latest status.',
+      );
+    case 'sort_unknown':
+      return t(
+        '정리 상태를 확인하지 못했습니다. 요청을 반복하지 말고 ‘진행 상황 확인’을 눌러 주세요.',
+        'Could not verify the sorting status. Use Check progress before making another request.',
+      );
     case 'recent_login':
       return t(
         '자동 승인을 켜려면 패스키로 다시 로그인하세요.',
@@ -980,6 +995,361 @@ function connection(record) {
   return panel;
 }
 
+// Background approval is intentionally distinct from the per-connection automatic rules.
+function sortScope({ folders, destinations, rules }) {
+  const categories = {
+    work: t('업무', 'Work'),
+    delivery: t('배송', 'Delivery'),
+    promotion: t('광고', 'Promotions'),
+    shopping: t('쇼핑', 'Shopping'),
+    finance: t('금융', 'Finance'),
+    newsletter: t('뉴스레터', 'Newsletters'),
+    review: t('직접 확인', 'Review'),
+  };
+  const plan = styled(
+    'div',
+    'sort-scope',
+    tag('h3', t('정리할 폴더', 'Source folders')),
+    styled('ul', 'sort-folders', ...folders.map((name) => tag('li', tag('bdi', name)))),
+    tag('h3', t('분류별 이동 경로', 'Where mail will move')),
+    tag(
+      'dl',
+      ...Object.entries(destinations).map(([category, folder]) =>
+        tag('div', tag('dt', categories[category]), tag('dd', tag('bdi', folder))),
+      ),
+    ),
+  );
+  if (rules.length)
+    plan.append(
+      tag('h3', t('보낸 사람별 분류 기준', 'Sender rules')),
+      tag(
+        'dl',
+        ...rules.map(({ sender, domain, category }) =>
+          tag(
+            'div',
+            tag(
+              'dt',
+              sender ? t('주소 ', 'Address ') : t('도메인 ', 'Domain '),
+              tag('bdi', sender ?? domain),
+            ),
+            tag('dd', categories[category]),
+          ),
+        ),
+      ),
+    );
+  return plan;
+}
+
+function sortReason(reason) {
+  switch (reason) {
+    case 'budget':
+      return t(
+        '사용량이 안전 기준에 도달했습니다. Vercel과 Upstash에서 남은 한도를 먼저 확인하세요.',
+        'Usage reached a safety threshold. Check your remaining Vercel and Upstash allowances first.',
+      );
+    case 'queue':
+      return t(
+        '백그라운드 작업이 이어지지 않았습니다. Vercel의 Queues 설정과 배포 상태를 확인하세요.',
+        'The background task stalled. Check Vercel Queues and the deployment.',
+      );
+    case 'interrupted':
+      return t(
+        '작업이 중단됐습니다. 네이버에서 최근 이동 결과를 확인하세요.',
+        'Sorting stopped. Check recent moves in Naver Mail.',
+      );
+    case 'mailbox':
+      return t(
+        '네이버의 IMAP 연결과 폴더 이름을 확인하세요.',
+        'Check IMAP access and folder names in Naver Mail.',
+      );
+    case 'revoked':
+      return t('AI 연결이 해제됐습니다.', 'The AI connection was revoked.');
+    case 'limit':
+      return t(
+        '작업 한도에 도달했습니다. 남은 메일은 폴더를 나눠 정리하세요.',
+        'The job reached its limit. Split the remaining mail by folder.',
+      );
+    case 'expired':
+      return t('유효 시간이 지났습니다.', 'The time limit elapsed.');
+    default:
+      return '';
+  }
+}
+
+function sortProgress(job) {
+  const { scanned, total, moved, review, unconfirmed, alert } = job;
+  const progress = tag('progress');
+  progress.max = Math.max(1, total);
+  progress.value = Math.min(progress.max, scanned);
+  progress.setAttribute('aria-label', t('전체 메일 확인 진행률', 'Message scan progress'));
+  const counts = styled(
+    'div',
+    'sort-progress',
+    tag(
+      'strong',
+      t(
+        '전체 ' + formatNumber(total) + '통 중 ' + formatNumber(scanned) + '통 확인',
+        formatNumber(scanned) + ' of ' + formatNumber(total) + ' messages checked',
+      ),
+    ),
+    progress,
+    styled(
+      'dl',
+      'sort-counts',
+      ...[
+        [t('이동 완료', 'Moved'), moved],
+        [t('직접 확인', 'For review'), review],
+        [t('결과 미확인', 'Unconfirmed'), unconfirmed],
+      ].map(([label, n]) => tag('div', tag('dt', label), tag('dd', formatNumber(n)))),
+    ),
+  );
+  if (unconfirmed)
+    counts.append(
+      notice(
+        t(
+          '결과를 확인하지 못한 메일은 다시 옮기지 않습니다. 원래 폴더와 이동할 폴더를 네이버에서 직접 확인하세요.',
+          'Unconfirmed moves are skipped. Check both folders in Naver Mail before taking further action.',
+        ),
+      ),
+    );
+  const delivery = {
+    sent: t(
+      '네이버 발송 서버가 안내 메일을 접수했습니다.',
+      'Naver accepted the notification for delivery.',
+    ),
+    failed: t('안내 메일 발송을 확인하지 못했습니다.', 'Notification delivery is unconfirmed.'),
+    limited: t(
+      '발송 한도에 도달해 안내 메일을 보내지 않았습니다.',
+      'Notification skipped due to the sending limit.',
+    ),
+    pending: t('안내 메일을 발송하고 있습니다.', 'Sending the notification.'),
+  };
+  if (Object.hasOwn(delivery, alert)) counts.append(tag('p', delivery[alert]));
+  return counts;
+}
+
+async function refreshSort() {
+  await load();
+  byId('sort-heading')?.focus();
+}
+
+function sortControls(job, available) {
+  const { id, total, state, expires } = job;
+  const pending = state === 'pending';
+  const controls = styled('div', 'sort-controls');
+  async function decide(action) {
+    if (Date.now() >= expires) return refreshSort();
+    const cancelling = action === 'sortCancel';
+    const count = formatNumber(total);
+    const warning = cancelling
+      ? pending
+        ? t('이 정리 요청을 거절할까요?', 'Reject this sorting request?')
+        : t(
+            '정리를 중지할까요? 이미 시작된 이동은 끝날 수 있고 옮긴 메일은 되돌아오지 않습니다.',
+            'Stop sorting? In-flight moves can finish and previous moves will remain.',
+          )
+      : t(
+          '전체 ' + count + '통 중 분류 기준에 맞는 메일을 이동할까요? 이동은 취소할 수 없습니다.',
+          'Move matching mail from this set of ' + count + ' messages? Moves cannot be undone.',
+        );
+    if (!globalThis.confirm(warning)) return;
+    // Remove all action controls as soon as the request leaves the browser.
+    // Only an explicit refresh of the owner's plan can restore them.
+    controls.replaceChildren();
+    try {
+      const result = await api(action, { id });
+      if (result.message !== 'updated') throw Error('unavailable');
+    } catch (e) {
+      if (e.message === 'recent_login' && !cancelling) {
+        const prompt = notice(
+          t(
+            '최근 5분 이내에 패스키로 로그인해야 합니다. 로그인한 뒤 정리 범위를 다시 확인하세요.',
+            'Sign in with your passkey within five minutes of approval. Review the plan again after signing in.',
+          ),
+        );
+        prompt.tabIndex = -1;
+        controls.append(
+          prompt,
+          button(
+            t('패스키로 다시 로그인', 'Sign in again with passkey'),
+            () => passkey(false, refreshSort),
+            'primary',
+          ),
+        );
+        prompt.focus();
+        return;
+      }
+      if (e.message === 'unauthorized') throw e;
+      if (e.message === 'rate_limit') throw Error('sort_rate_limit', { cause: e });
+      if (['expired', 'conflict'].includes(e.message)) throw Error('sort_changed', { cause: e });
+      throw Error('sort_unknown', { cause: e });
+    }
+    try {
+      await refreshSort();
+    } catch (e) {
+      throw Error('sort_unknown', { cause: e });
+    }
+  }
+  if (available && (pending || state === 'paused')) {
+    const checked = check();
+    checked.required = true;
+    controls.append(
+      form(
+        pending ? t('일괄 승인하고 시작', 'Approve and start') : t('이어서 정리', 'Resume sorting'),
+        () => decide(pending ? 'sortApprove' : 'sortResume'),
+        tag(
+          'label',
+          checked,
+          t('폴더와 분류 기준을 확인했습니다.', 'I checked the folders and sorting rules.'),
+        ),
+      ),
+    );
+  }
+  controls.append(
+    button(
+      pending ? t('거절', 'Reject') : t('정리 중지', 'Stop sorting'),
+      () => decide('sortCancel'),
+      'danger',
+    ),
+  );
+  return controls;
+}
+
+function sortPanel(job, available) {
+  const heading = Object.assign(tag('h2', t('전체 메일 정리', 'Background mail sorting')), {
+    id: 'sort-heading',
+    tabIndex: -1,
+  });
+  const panel = styled(
+    'section',
+    'sorting',
+    row(heading, button(t('진행 상황 확인', 'Check progress'), refreshSort)),
+  );
+  panel.setAttribute('aria-labelledby', heading.id);
+  if (!available)
+    panel.append(
+      notice(
+        t(
+          '백그라운드 정리를 사용할 수 없습니다. Vercel의 운영 배포와 Queues 설정을 확인하세요.',
+          'Background sorting is unavailable. Check the production deployment and Vercel Queues.',
+        ),
+      ),
+    );
+  if (!job) {
+    if (available)
+      panel.append(
+        tag(
+          'p',
+          t(
+            'AI에 정리할 폴더와 이동 기준을 알려 주세요. 여기서 한 번 승인하면 대화를 닫아도 정리가 이어집니다.',
+            'Tell your AI which folders and sorting rules to use. Once you approve the plan here, sorting can continue after you close the chat.',
+          ),
+        ),
+      );
+    panel.append(link('practice', t('정리 요청 예시', 'Example requests')));
+    return panel;
+  }
+  const statuses = {
+    pending: t('일괄 승인 대기', 'Awaiting approval'),
+    running: t('정리 중', 'Running'),
+    paused: t('일시 중지', 'Paused'),
+    completed: t('정리 완료', 'Completed'),
+    cancelled: t('중지됨', 'Stopped'),
+    expired: t('만료됨', 'Expired'),
+  };
+  const { state, expires } = job;
+  const active = ['pending', 'paused', 'running'].includes(state);
+  if (active && expires <= Date.now()) {
+    panel.append(
+      notice(
+        t(
+          '유효 시간이 지났습니다. 진행 상황을 다시 확인하세요.',
+          'The time limit elapsed. Check progress for the latest status.',
+        ),
+      ),
+    );
+    return panel;
+  }
+  if (active && expires - Date.now() <= sessionLimit) {
+    itemTimers.add(
+      setTimeout(
+        () => {
+          if (panel.isConnected)
+            panel.replaceWith(sortPanel({ ...job, state: 'expired' }, available));
+        },
+        Math.max(0, expires - Date.now() + 1),
+      ),
+    );
+  }
+  panel.append(row(tag('strong', job.client), badge(statuses[state])));
+  if (active)
+    panel.append(
+      tag(
+        'time',
+        state === 'pending'
+          ? t(
+              timestamp(expires) + '까지 승인 (요청 후 15분)',
+              'Approve by ' + timestamp(expires) + ' (15 minutes after the request)',
+            )
+          : t(timestamp(expires) + '까지 실행 가능', 'Authorized until ' + timestamp(expires)),
+      ),
+    );
+  if (state === 'pending') {
+    panel.append(
+      tag(
+        'strong',
+        t(
+          '기존 메일 최대 ' + formatNumber(job.total) + '통을 한 번 정리합니다.',
+          'One pass over up to ' + formatNumber(job.total) + ' existing messages.',
+        ),
+      ),
+    );
+  } else {
+    panel.append(sortProgress(job));
+  }
+  if (state === 'running')
+    panel.append(
+      tag(
+        'p',
+        t(
+          '이제 대화와 브라우저를 닫아도 됩니다. 최신 결과는 ‘진행 상황 확인’을 누르면 볼 수 있습니다.',
+          'You can now close the chat and browser. Use Check progress for the latest counts.',
+        ),
+      ),
+    );
+  const reason = sortReason(job.reason);
+  if (reason) panel.append(notice(reason));
+  if (state === 'pending' || state === 'paused') {
+    panel.append(
+      sortScope(job),
+      tag(
+        'p',
+        t(
+          '요청 후 도착한 메일은 제외합니다. 기준이 모호한 메일은 원래 폴더에 남깁니다.',
+          'New arrivals are excluded. Unclear matches stay in the original folder.',
+        ),
+      ),
+      notice(
+        t(
+          '분류가 틀릴 수 있습니다. 승인하면 최대 7일간 추가 확인 없이 이동하며 여기서 되돌릴 수 없습니다. ‘정리 중’으로 바뀐 뒤 창을 닫으세요.',
+          'Mail can be misclassified. Approval allows moves for up to 7 days without further confirmation. You cannot undo them here. Wait for Running before closing the window.',
+        ),
+      ),
+      link('security', t('무료 한도와 예상 사용량', 'Free limits and usage estimates')),
+    );
+  } else if (job.folders.length) {
+    panel.append(
+      tag(
+        'details',
+        tag('summary', t('폴더와 분류 기준 보기', 'View folders and sorting rules')),
+        sortScope(job),
+      ),
+    );
+  }
+  if (active) panel.append(sortControls(job, available));
+  return panel;
+}
+
 function pendingPanel(initialItems) {
   const heading = tag('h2');
   heading.tabIndex = -1;
@@ -1220,11 +1590,12 @@ function securityPanel(notices) {
   return panel;
 }
 
-function dashboard(email, connections, items, notices, usage) {
+function dashboard(email, { connections, notices, usage, sort, sortingAvailable }, items) {
   const url = location.origin + '/api/agent-mcp';
   page(
     t('내 AI 연결', 'My AI connections'),
     row(badge(email), button(t('로그아웃', 'Sign out'), logout)),
+    sort && sortPanel(sort, sortingAvailable),
     tag(
       'p',
       t(
@@ -1253,6 +1624,10 @@ function dashboard(email, connections, items, notices, usage) {
         'Ask your AI to run list_folders and show only the mode and folder names. Look for naver and INBOX.',
       ),
     ),
+    !sort &&
+      sortingAvailable !== undefined &&
+      connections.some((c) => c.scopes.includes('mail:prepare')) &&
+      sortPanel(undefined, sortingAvailable),
     pendingPanel(items),
     tag(
       'section',
@@ -1287,11 +1662,11 @@ async function load() {
       const info = await api('consent', { id: consentId });
       show(() => consent(email, info));
     } else {
-      const [{ connections, notices, usage }, { items }] = await Promise.all([
+      const [data, { items }] = await Promise.all([
         api('connections'),
         api('pending', { lang: t('ko', 'en') }),
       ]);
-      show(() => dashboard(email, connections, items, notices, usage));
+      show(() => dashboard(email, data, items));
     }
   } else {
     show({ setup, login, verify, enroll }[stage]);

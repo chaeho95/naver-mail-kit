@@ -745,7 +745,16 @@
           t('한 뒤 ', ', then ') +
           link('practice', t('메일함 목록을 확인', 'check your folders')) +
           t('하세요.', '.') +
-          '</li></ol><div class="notice"><span>' +
+          '</li></ol><h2>' +
+          t('대화를 닫아도 계속 정리하기', 'Keep sorting after closing the chat') +
+          '</h2><p>' +
+          link('practice', t('AI에 전체 정리를 한 번 요청', 'Ask your AI for one plan')) +
+          t(
+            '하고 내 서버에서 일괄 승인하세요. ‘정리 중’이 보이면 창을 닫아도 됩니다. ',
+            ' and approve it on your server. Once you see “Running”, you can close the window. ',
+          ) +
+          link('security', t('무료 사용 예상 범위 확인', 'See conservative usage estimates')) +
+          '</p><div class="notice"><span>' +
           t(
             '이 프로젝트는 공용 MCP 서버나 접속 주소를 제공하지 않습니다. GitHub Pages에는 사용 방법만 안내합니다. 기본 설정에서는 이동, 읽음 변경, 발송 요청을 15분 안에 ',
             'This project does not provide a hosted MCP server. GitHub Pages only hosts this guide. By default, moves, read status changes and sending need ',

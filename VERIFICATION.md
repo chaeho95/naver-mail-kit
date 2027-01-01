@@ -49,15 +49,40 @@ pnpm run starter
 
 ## 현재 기능 / Current capabilities
 
-웹에서는 선택한 폴더의 과거 메일까지 100통씩 분류합니다. 자동 승인은 기본으로 꺼져 있습니다. 이동과 읽음 상태는 한 폴더에서 최대 100통, 발송은 수신자 한 명에게 한 통씩 요청합니다. 소유자가 사전에 허용한 범위를 벗어난 자동 요청은 실행되지 않습니다. 웹에는 실행 취소 기능이 없습니다.
+웹에서 전체 정리는 한 번 요청하고 한 번 승인합니다. 직접 고르는 이동과 읽음 상태 변경은 한 폴더에서 최대 100통씩, 새 메일은 수신자 한 명에게 한 통씩 요청할 수 있습니다. 발송, 읽음 변경, 삭제는 전체 정리에 포함되지 않습니다. 기존 이동을 되돌리는 기능, 새 폴더 만들기, 받은메일함 상시 감시, 첨부파일 발송은 제공하지 않습니다.
 
-Web scans reach older messages in pages of up to 100. Automatic approval is off by default. Move or change read status for up to 100 messages from one folder, or send one message to one recipient. Automatic requests outside the configured scope stop. There is no web undo.
+Web users can approve one background pass. Interactive moves and read-status changes cover up to 100 messages from one folder. A send goes to a single recipient. Background sorting only moves mail. The project has no web undo, folder creation, continuous inbox monitoring or outgoing attachments.
 
-**지원 범위 밖** · 여러 폴더를 한 번에 검색하거나 폴더를 생성·삭제하는 기능, 예약된 자동 분류, 장기 이력, 첨부파일 발송은 제공하지 않습니다. 자동 승인 규칙은 AI가 요청한 작업을 확인하며 백그라운드에서 메일함을 감시하지 않습니다.
+## 한 번 승인하는 전체 정리 시험 / Background workload
 
-**Outside the current scope** · Cross-folder searches, folder creation or deletion, scheduled sorting, long-term history and outgoing attachments. Approval rules check actions requested by your AI. They do not monitor the inbox in the background.
+**아래는 모의 부하 시험입니다. 무료 사용 보장이나 실제 처리 속도를 뜻하지 않습니다.** 사용자 가이드는 별도로 여유를 둔 월 예상 범위만 제시합니다.
 
-## 10,100통 처리 시험 / 10,100-message workload
+| 시험용 메일 수 / Messages         | 작업 전달 / Deliveries | Redis 명령 / Commands | Redis 요청과 응답 / JSON bytes | 결과 / Result                           |
+| --------------------------------- | ---------------------: | --------------------: | -----------------------------: | --------------------------------------- |
+| 5,000                             |                     50 |                 6,142 |                      7,517,002 | 전체 이동 / all moved                   |
+| 20,000                            |                    200 |                24,461 |                     30,415,120 | 전체 이동 / all moved                   |
+| 100,000                           |                  1,000 |               122,161 |                    153,456,893 | 전체 이동 / all moved                   |
+| 100,000 중간 장애 / interruptions |                  1,002 |               122,198 |                    153,551,947 | 99,983 확인, 17 미확인 / 17 unconfirmed |
+
+- 로컬 Redis 7.4.12에서 실제 암호화와 Lua 스크립트를 사용했습니다. 한 원본에서 100통씩 여섯 분류를 각기 다른 폴더로 옮겼습니다. 메일, 대기열 전달, 완료 알림은 모의로 처리했습니다. 대기 시간을 가상 시계로 앞당기고 분당 한도는 같은 길이의 별도 시간 구간으로 재현했습니다.
+- 계획 생성과 승인부터 결과 알림 상태 기록까지 집계했습니다. 정상 10만 통 시험의 앱 집계와 Redis 명령 통계는 준비와 확인을 포함해 모두 122,180회였습니다. 전송량은 REST 형식으로 직렬화한 본문만 합산했습니다. 헤더, 암호화 통신, IMAP 트래픽은 제외했습니다.
+- 10만 통 정상 시험은 모의 이동 6,000회에서 대상 누락과 중복이 없었습니다. 분류 결과는 규칙별로 작성한 제목과 대조했습니다. 실제 메일 분류 정확도는 측정하지 않았습니다. 가상 시계에서 작업 사이의 지연만 합하면 7,996초입니다. 외부 서비스 응답 시간은 별도입니다.
+- 오류 시험에서는 조회 중 한 번, 이동 직후 응답이 오기 전에 한 번 중단했습니다. 누락된 응답을 성공으로 계산하지 않았습니다. 영향을 받은 17통을 다시 옮기지 않고 나머지를 처리했습니다. 모의 서버에서 중복 이동은 없었습니다.
+- Vercel Hobby의 실제 CPU와 메모리, 배포된 큐의 전달, Upstash 청구량, 네이버 연결 제한, 유료 AI 계정 조건은 별도 확인이 필요합니다. 예를 들어 첫 1,000회 호출이 평균 CPU 5초를 쓴다는 가정에서 약 1.39 CPU시간입니다. 평균 14.4초면 4 CPU시간을 모두 쓰므로 단순히 메일 수만으로 무료 여부를 판단할 수 없습니다.
+
+These are local synthetic measurements. One source was sorted into six destinations with a page size of 100. Real Redis 7.4.12 ran the production Lua and encrypted state operations. The queue, mail and notification providers were simulated. Accelerated time used independent 60-second quota windows. Totals span plan creation through completion notification status. JSON sizes exclude headers, transport overhead and IMAP. The 100,000-message control had 6,000 simulated moves and no skipped or repeated UIDs. The interrupted run lost a read and a move response, resumed, and left 17 results unconfirmed without replaying the move. This does not measure live speed, classification quality or a guaranteed free allowance.
+
+### 중단과 보안 / Recovery and security
+
+`node --test test/background-sort.check.mjs test/sort-bounds.check.mjs test/queue-transport.check.mjs`
+
+- `prepare_sort`는 한 번에 계획 한 건만 만들고 최초 요청의 UIDNEXT, UIDVALIDITY와 폴더 이름을 기록합니다. 15분 안에 소유자가 승인해야 합니다. 실행 기한은 최초 승인 후 최대 7일입니다. 대화와 로그인은 종료해도 됩니다. 승인한 뒤 폴더 이름을 바꾸거나 같은 이름으로 다시 만들지 마세요.
+- 대기열에는 서명된 작업 번호만 전달합니다. 새 묶음마다 실행 권한을 한 작업자가 차지하고, 이동 직전에 취소와 만료를 다시 확인합니다. 진행 중인 작업자 종료, 큐 전달 중복, 조회 재시도, 연결 해제, 예상 사용량에 따른 중지, 패스키 재인증과 알림 중복 방지를 검사했습니다. 일시적인 메일 오류가 다섯 번 계속되면 직접 확인 후 재개해야 합니다.
+- The queue receives a signed identifier. The vault holds a single time-limited plan and the current batch. Only owner approval can start a run. Tests cover replay, stale leases, cancellation, expiry, interrupted handoffs, ambiguous results and budget stops. A submitted move can finish after cancellation. Keep folder names and the original deployment unchanged during a run.
+
+[Queue delivery](https://vercel.com/docs/queues/concepts) | [Queue pricing](https://vercel.com/docs/queues/pricing) | [Function limits](https://vercel.com/docs/functions/limitations)
+
+## 기존 대화형 10,100통 처리 시험 / Interactive 10,100-message workload
 
 로컬 Redis 7.4.12와 내장 OAuth를 사용했습니다. 모의 메일 10,100통의 UID 사이에 빈 번호를 두고 한 분류로 설정했습니다. 한 번에 100통씩 본문 없이 분류하고 같은 폴더로 이동했습니다. 두 경우 모두 101묶음으로 끝났고 원본에 남은 메일과 중복 이동은 각각 0통이었습니다.
 

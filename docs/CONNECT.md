@@ -56,27 +56,30 @@ Choose a message you're comfortable sharing with your AI.
 
 A read-only connection hides tools for moving and sending mail. To enable them, see [how to review and approve requests](NAVER.en.md#approval).
 
-### Work through a backlog of 10,000 messages
+### Make one request, then close the chat
 
-Start with 100 messages in one folder. Send one prompt at a time.
+Check [the estimated monthly range](HOSTING.md#security). Create any missing destination folders in Naver first. Enable requests when connecting your AI. Automatic approval can stay off.
 
-> Use organize_page to group the newest 100 messages in my inbox. Show counts and a few examples. Leave unclear messages for me. Keep bodies closed and leave everything in place.
+> Check my folders and use prepare_sort once to make a plan for my existing inbox and ordinary folders. Route work, shipping and promotional mail to the existing Work, Delivery and Promotions folders. Leave unclear messages in place. Do not send or delete anything. Wait for my approval.
 
-Messages with conflicting or unclear categories go to review. A category may have no matching folder. Check important messages yourself because senders and subjects can be misleading.
+1. Replace the folder names with your own. The AI requests one plan. If it shows `sort_pending_owner_approval`, open your personal server from your bookmarks.
+2. Under “My AI connections”, find “Background mail sorting”. Click “Check progress” if needed. Check the count, every source and destination and any sender or domain rules.
+3. Within 15 minutes, check “I checked the folders and sorting rules.” Click “Approve and start” and confirm. If asked, sign in with your passkey again and recheck the plan before approving.
+4. Wait for “Running”. You can close the chat and browser and turn off your computer. To see counts, return to your server and click “Check progress”. Your server tries to send a final report to your verified Naver address.
 
-> Use prepare_batch to group only the promotions I selected on this page. Request a move to my Promotions folder if it exists. Stop if it is missing. Wait before loading the next page.
+The AI sets up the plan. Your server uses subject keywords and optional sender hints to sort batches of up to 100. It does not send each message to an AI. Categories are work, delivery, shopping, finance, promotions and newsletters. Unmapped, conflicting or obscured messages stay put. Sender addresses and titles can be misleading. Check the results.
 
-[Review and approve the list on your server](NAVER.en.md#approval). For optional automatic approval, first specify the source and destination folders, action count and duration for this AI. Leave recipients empty when organizing mail.
+The plan covers existing mail in the inbox and eligible ordinary folders. Name specific source folders if needed. Special folders such as Sent, Drafts, Spam and Trash are excluded. New arrivals are outside the snapshot. Only one plan may be active. This is a single pass for up to seven days. It never grants permission to send a message to a third party, delete mail or change read status.
 
-> I finished reviewing this page. Group the next 100. This time show only message numbers and counts by category. Stop if the result is uncertain or the action exceeds my limits.
+### If progress stops
 
-At 100 messages per page, 10,000 messages take 100 pages. Group moves by destination. Your AI account may limit how many steps fit in one conversation.
+Temporary failures trigger automatic retries. Use [the recovery instructions](NAVER.en.md#approval) if the server asks for help. Leave folder names and the original deployment unchanged until the run ends.
 
-### Resume after an interruption
+### If you prefer to review one page at a time
 
-> Use organize_page to reopen the last page of the same inbox. Let me check what remains before moving or sending anything.
+> Use organize_page to show me up to 100 messages without moving anything. Wait for my selection before using prepare_batch.
 
-Use the same AI connection and folder within seven days of your last page request. Messages already moved can drop out and older ones can fill the gaps. Without a saved position the server starts with the newest mail. If rate limited, wait a minute before checking again. Check Naver and pending requests first if any result is uncertain.
+This interactive option needs the AI to continue. Ask the same connection to resume the last page of the same folder within seven days.
 
 ### Tool options for the AI
 

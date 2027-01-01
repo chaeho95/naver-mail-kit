@@ -1,6 +1,11 @@
-import { ImapFlow, type MailboxObject, type MessageStructureObject } from 'imapflow';
+import {
+  ImapFlow,
+  type ListResponse,
+  type MailboxObject,
+  type MessageStructureObject,
+} from 'imapflow';
 import { z } from 'zod';
-import type { Credentials } from './mail.ts';
+import { label, type Credentials } from './mail.ts';
 
 export type MailRef = { folder: string; uidValidity: string; uid: number };
 type Account = NonNullable<Credentials>;
@@ -49,13 +54,11 @@ function checkRef(ref: MailRef) {
 }
 
 // 매 작업에 새 연결을 할당한다. 기록 작업의 결과가 불분명해도 재시도하지 않는다.
-async function session<T>(
+async function connection<T>(
   credentials: Account,
-  folder: string,
   readOnly: boolean,
-  operation: (client: ImapFlow, box: MailboxObject, signal: AbortSignal) => Promise<T>,
+  operation: (client: ImapFlow, signal: AbortSignal) => Promise<T>,
 ): Promise<T> {
-  checkFolder(folder);
   if (
     ![credentials?.login, credentials?.password].every(
       (v) => typeof v === 'string' && v.trim() && !/\p{Cc}/u.test(v),
@@ -90,14 +93,7 @@ async function session<T>(
   const run = async () => {
     await client.connect();
     signal.throwIfAborted();
-    const box = await client.mailboxOpen(folder, { readOnly });
-    signal.throwIfAborted();
-    if (
-      (box.readOnly !== undefined && box.readOnly !== readOnly) ||
-      !validEpoch(String(box.uidValidity))
-    )
-      throw new Error();
-    return operation(client, box, signal);
+    return operation(client, signal);
   };
   try {
     const result = await Promise.race([run(), failed]);
@@ -118,6 +114,25 @@ async function session<T>(
       /* 원본 오류에는 계정 정보가 포함될 수 있다. */
     }
   }
+}
+
+async function session<T>(
+  credentials: Account,
+  folder: string,
+  readOnly: boolean,
+  operation: (client: ImapFlow, box: MailboxObject, signal: AbortSignal) => Promise<T>,
+): Promise<T> {
+  checkFolder(folder);
+  return connection(credentials, readOnly, async (client, signal) => {
+    const box = await client.mailboxOpen(folder, { readOnly });
+    signal.throwIfAborted();
+    if (
+      (box.readOnly !== undefined && box.readOnly !== readOnly) ||
+      !validEpoch(String(box.uidValidity))
+    )
+      throw new Error();
+    return operation(client, box, signal);
+  });
 }
 
 export async function selectMail(
@@ -371,6 +386,138 @@ export function checkedBatch(batch: Batch): Batch {
   return result.data;
 }
 
+type Snapshot = { folder: string; uidValidity: string; before: number; total: number };
+const folderNames = z.array(batchFolder).max(100);
+const systemName =
+  /^(?:trash|bin|deleted(?:items|messages|mail)?|drafts?|sent(?:items|messages|mail)?|outbox|junk(?:email|mail)?|spam|all(?:mail|messages)?|flagged|starred|important|휴지통|삭제(?:된)?(?:메일|편지)(?:함)?|임시(?:보관|저장|메일|편지)(?:함)?|보낸(?:메일|편지)(?:함)?|보낼(?:메일|편지)(?:함)?|스팸(?:(?:메일|편지)(?:함)?)?|전체(?:메일|편지)(?:함)?|중요(?:메일|편지)(?:함)?|내게쓴메일(?:함)?|수신확인)$/iu;
+
+// IMAP 표준 특수 용도 표시가 없는 서버도 있다. 위험한 이름이나 특수 용도의
+// 상위 폴더 아래에 있는 메일을 일반 사용자 메일함으로 간주하지 않는다.
+function protectedFolder(row: ListResponse) {
+  const role = row.specialUse?.toLowerCase();
+  if (role && role !== '\\inbox' && role !== '\\archive') return true;
+  if (
+    Array.from(row.flags ?? []).some((flag) =>
+      /^\\(?:trash|drafts|sent|junk|spam|all|allmail|flagged|starred|important|outbox|nonexistent)$/iu.test(
+        flag,
+      ),
+    )
+  )
+    return true;
+  const names = row.path.split(row.delimiter || '/');
+  return names.some((name) => systemName.test(name.normalize('NFKC').replace(/[\s._-]+/gu, '')));
+}
+
+function snapshotBounds(row: ListResponse): Snapshot {
+  const { messages: total, uidNext: before, uidValidity, path } = row.status ?? {};
+  if (
+    (path !== undefined && path !== row.path) ||
+    (typeof uidValidity !== 'bigint' &&
+      typeof uidValidity !== 'string' &&
+      typeof uidValidity !== 'number') ||
+    !validEpoch(String(uidValidity)) ||
+    (!validUid(before) && before !== MAX_UID + 1) ||
+    (total !== 0 && !validUid(total)) ||
+    total >= before
+  )
+    throw new Error();
+  return { folder: row.path, uidValidity: String(uidValidity), before, total };
+}
+
+// 모든 원본의 UIDNEXT를 첫 이동 전에 고정한다. 수신되거나 다른 폴더에서
+// 옮겨 온 메일은 같은 작업에서 다시 청소하지 않는다.
+export async function snapshotMail(
+  credentials: Account,
+  folders?: string[],
+  destinations: string[] = [],
+): Promise<Snapshot[]> {
+  const selected = folders === undefined ? undefined : folderNames.min(1).parse(folders);
+  const targets = new Set(folderNames.parse(destinations));
+  if (selected && new Set(selected).size !== selected.length)
+    throw new Error('중복된 메일함입니다.');
+  return connection(credentials, true, async (client, signal) => {
+    if (targets.size && !client.capabilities.has('MOVE')) throw new Error();
+    const rows = await client.list({
+      statusQuery: { messages: true, uidNext: true, uidValidity: true },
+    });
+    signal.throwIfAborted();
+    const blocked = new Set(rows.filter(protectedFolder).map((row) => row.path));
+    const available = new Map<string, ListResponse>();
+    const listed = new Set<string>();
+    for (const row of rows) {
+      const name = row.path;
+      if (listed.has(name)) throw new Error();
+      listed.add(name);
+      if (
+        row.listed === false ||
+        blocked.has(name) ||
+        Array.from(row.flags ?? []).some((flag) => /^\\noselect$/iu.test(flag)) ||
+        !batchFolder.safeParse(name).success ||
+        label(name, credentials) !== name ||
+        name === '[민감 정보 보호]'
+      )
+        continue;
+      const parts = name.split(row.delimiter || '/');
+      let parent = '';
+      if (
+        parts.some((part) => {
+          parent = parent ? parent + (row.delimiter || '/') + part : part;
+          return blocked.has(parent);
+        })
+      )
+        continue;
+      available.set(name, row);
+    }
+    for (const name of targets) {
+      const row = available.get(name);
+      if (!row) throw new Error();
+      snapshotBounds(row);
+    }
+    const sources =
+      selected ??
+      [...available.values()]
+        .filter(
+          (row) => row.specialUse?.toLowerCase() !== '\\archive' && !row.flags?.has('\\Archive'),
+        )
+        .map((row) => row.path);
+    const result: Snapshot[] = [];
+    for (const name of sources) {
+      const row = available.get(name);
+      if (!row) throw new Error();
+      const snapshot = snapshotBounds(row);
+      if (!selected && snapshot.total === 0) continue;
+      if (result.length >= 100) throw new Error();
+      result.push(snapshot);
+    }
+    return result;
+  });
+}
+
+// MOVE 도중 연결이 끊겨도 명령을 재전송하지 않는다. 원본에 남은 UID만
+// 확인하며, 사라졌다는 사실만으로 대상 폴더에 도착했다고 단정하지 않는다.
+export async function inspectRemaining(credentials: Account, batch: Batch): Promise<number[]> {
+  const { folder, uidValidity, uids, change } = checkedBatch(batch);
+  if (change.type !== 'move') throw new Error('이동 요청을 확인하세요.');
+  return session(credentials, folder, true, async (client, box, signal) => {
+    if (String(box.uidValidity) !== uidValidity || (box.path !== undefined && box.path !== folder))
+      throw new Error();
+    let changed = false;
+    client.once('expunge', () => {
+      changed = true;
+    });
+    const rows = await client.fetchAll(uids, { uid: true }, { uid: true });
+    signal.throwIfAborted();
+    if (changed || String(box.uidValidity) !== uidValidity) throw new Error();
+    const requested = new Set(uids);
+    const remaining = new Set<number>();
+    for (const { uid } of rows) {
+      if (!requested.has(uid) || remaining.has(uid)) throw new Error();
+      remaining.add(uid);
+    }
+    return uids.filter((uid) => remaining.has(uid));
+  });
+}
+
 // 일부 UID가 사라졌거나 응답이 섞인 경우 승인한 대상 전체를 확인할 수 없다.
 async function batchRows(
   client: ImapFlow,
@@ -412,7 +559,11 @@ export async function inspectBatch(credentials: Account, batch: Batch) {
   });
 }
 
-export async function changeBatch(credentials: Account, batch: Batch): Promise<void> {
+export async function changeBatch(
+  credentials: Account,
+  batch: Batch,
+  beforeMove?: () => Promise<void>,
+): Promise<void> {
   const target = checkedBatch(batch);
   const { folder, uidValidity, uids, change } = target;
   return session(credentials, folder, false, async (client, box, signal) => {
@@ -438,6 +589,12 @@ export async function changeBatch(credentials: Account, batch: Batch): Promise<v
       return;
     }
     if (!client.capabilities.has('MOVE')) throw new Error();
+    // 권한이 취소됐거나 다른 작업자가 맡았다면 MOVE를 보내지 않는다.
+    if (beforeMove) {
+      await beforeMove();
+      signal.throwIfAborted();
+      if (String(box.uidValidity) !== uidValidity) throw new Error();
+    }
     const moved = await client.messageMove(uids, change.destination, { uid: true });
     signal.throwIfAborted();
     if (!moved || String(box.uidValidity) !== uidValidity) throw new Error();

@@ -66,6 +66,8 @@ try {
         'actions',
         'automation',
         'organize',
+        'sort-plan',
+        'sorting',
         'approval',
         'cli',
         'cli-text',

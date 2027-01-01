@@ -21,7 +21,7 @@ const routes = [
   'help',
 ];
 const noOtherGuides =
-  /Desktop|Codex CLI|Antigravity|Claude Code|WSL|start\.(?:html|cmd|sh)|시작 파일|NaverMail-Start|Download ZIP|installer\.tgz|naver-mail-mcp-guide|(?:[\w-]+\.)+vercel\.app/iu;
+  /Desktop|Codex CLI|Antigravity|Claude Code|\bWSL\b|start\.(?:html|cmd|sh)|시작 파일|NaverMail-Start|Download ZIP|installer\.tgz|naver-mail-mcp-guide|(?:[\w-]+\.)+vercel\.app/iu;
 test('README는 한영 웹 연결만 소개하고 실제 서비스 주소를 예시로 쓰지 않는다', () => {
   assert.equal(pkg.private, true);
   assert.equal(pkg.license, 'MIT');
@@ -166,6 +166,19 @@ test('한국어와 영어의 웹 가이드 목록과 링크가 모두 유효하�
       ),
     );
     for (const key of [
+      'cloning from GitHub',
+      'Continue with GitHub',
+      'Git Scope',
+      'Private Repository Name',
+      'Vercel Team',
+      'my-naver-mail',
+    ])
+      assert.ok(page('vercel').includes(key), key);
+    assert.doesNotMatch(
+      page('vercel'),
+      /Auth0|고정 키|fixed key|‘Private’을 선택|Choose Private if available|저장소 이름이 .*인지 확인/u,
+    );
+    for (const key of [
       'NMAIL_VAULT_KEY',
       'NMAIL_SETUP_CODE',
       'KV_REST_API_URL',
@@ -250,11 +263,27 @@ test('한영 웹 가이드의 대량 정리, 승인 범위와 사용량 안내�
   const guides = guideData();
   for (const lang of ['ko', 'en']) {
     const page = (id) => guides[lang].find((p) => p.id === id).html;
-    for (const text of ['organize_page', 'prepare_batch', 'compact=true', 'pageKey', 'step=finish'])
+    for (const text of [
+      'prepare_sort',
+      'sort_pending_owner_approval',
+      'organize_page',
+      'prepare_batch',
+      'compact=true',
+      'pageKey',
+      'step=finish',
+    ])
       assert.ok(page('practice').includes(text), text);
     for (const text of ['10,000', 'autoApprove=true', 'result_unknown', 'not_allowed'])
       assert.ok(page('approval').includes(text), text);
-    for (const text of ['5,460', '2,857', '10,100', '80%'])
+    for (const text of [
+      '5,000',
+      '20,000',
+      '80%',
+      'queues/pricing',
+      lang === 'ko' ? '예상 범위' : 'Conservative estimate',
+    ])
       assert.ok(page('security').includes(text), text);
+    assert.doesNotMatch(page('security'), /100,000 messages|10만 통|100,000통|5,460|2,857/u);
+    assert.ok(page('approval').includes(lang === 'ko' ? '정리 중지' : 'Stop sorting'));
   }
 });

@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "npx --yes pnpm@12.11.2 install --frozen-lockfile",
+  "installCommand": "npx --yes pnpm@12.11.2 install --frozen-lockfile --prod=false",
   "buildCommand": "node scripts/build.mjs",
   "outputDirectory": "web",
   "functions": {
@@ -9,6 +9,17 @@
       "maxDuration": 45
     },
     "api/token.js": { "maxDuration": 45 },
+    "api/sort-worker.js": {
+      "maxDuration": 240,
+      "experimentalTriggers": [
+        {
+          "type": "queue/v2beta",
+          "topic": "nmail-sort-v1",
+          "maxConcurrency": 1,
+          "retryAfterSeconds": 60
+        }
+      ]
+    },
     "api/owner.js": {
       "maxDuration": 60
     }

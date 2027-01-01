@@ -455,6 +455,13 @@ test('실제 MCP SDK의 자동 등록, PKCE, 토큰 교환과 갱신 후 권한�
       assert.equal(page?.annotations.destructiveHint, false);
       assert.ok(page._meta.securitySchemes[0].scopes.includes('mail:read'));
       assert.equal(Boolean(batch), prepare);
+      const plan = tools.find((tool) => tool.name === 'prepare_sort');
+      assert.equal(Boolean(plan), prepare);
+      if (plan) {
+        assert.equal(plan.annotations.readOnlyHint, false);
+        assert.equal(plan.inputSchema.properties.autoApprove, undefined);
+        assert.ok(plan._meta.securitySchemes[0].scopes.includes('mail:prepare'));
+      }
       if (prepare) {
         assert.equal(batch.annotations.readOnlyHint, false);
         assert.ok(batch._meta.securitySchemes[0].scopes.includes('mail:prepare'));

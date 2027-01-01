@@ -211,6 +211,7 @@ async function enroll(ctx: Context, session: string, value: unknown, send: typeo
     };
     state.grants = {};
     delete state.scans;
+    delete state.sort;
     if (state.automation) state.automation.policies = {};
     return reserveNotice(state, owner.active ? 'recovered' : 'installed');
   });

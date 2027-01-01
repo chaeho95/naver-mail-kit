@@ -1,3 +1,4 @@
+import { prepareSort, manageSort, type Enqueue } from './sort-plan.ts';
 import { accessMonitor } from './notices.ts';
 import { checkAction } from './actions.ts';
 import {
@@ -71,6 +72,11 @@ async function execute(account: Account, a: Job['action'], services: typeof live
 export function webWorkflow(ctx: Context, grant: string, scopes: string[], services = live) {
   return {
     prepare: scopes.includes('mail:prepare'),
+    async plan(input: Parameters<typeof prepareSort>[2]) {
+      if (!scopes.includes('mail:prepare') || !scopes.includes('mail:read'))
+        throw new Fault(403, 'unauthorized');
+      return prepareSort(ctx, grant, input);
+    },
     async page(input: Parameters<typeof organize>[2]) {
       if (!scopes.includes('mail:read')) throw new Fault(403, 'unauthorized');
       return organize(ctx, grant, input);
@@ -279,6 +285,7 @@ export function webHandler(
   ctx = configuration(env),
   owner = handleOwner,
   notify?: Parameters<typeof manage>[5],
+  enqueue?: Enqueue,
 ) {
   const rejected = accessMonitor(ctx, notify);
   let minute = 0,
@@ -345,7 +352,11 @@ export function webHandler(
         !/^[A-Za-z0-9_-]{43}$/.test(session)
       )
         throw new Fault(401, 'unauthorized');
-      if (['consent', 'allow', 'deny', 'connections', 'disconnect', 'policy'].includes(action))
+      if (['sortApprove', 'sortCancel', 'sortResume'].includes(action))
+        return json(await manageSort(ctx, action, data, session, enqueue));
+      if (action === 'connections')
+        return json({ ...(await manage(ctx, action, data, session)), sortingAvailable: !!enqueue });
+      if (['consent', 'allow', 'deny', 'disconnect', 'policy'].includes(action))
         return json(
           await manage(ctx, action, data, session, cookie(request, '__Host-nmail-flow'), notify),
         );

@@ -12,6 +12,7 @@ import type { Grants } from './grants.ts';
 import type { Action } from './approval.ts';
 import type { Automation } from './automation.ts';
 import type { Checkpoint } from './organize.ts';
+import type { SortRun } from './sort-plan.ts';
 import type { Batch } from './imap-actions.ts';
 
 export class Fault extends Error {
@@ -28,6 +29,8 @@ export const digest = (value: string) => createHash('sha256').update(value).dige
 export const equal = (a: string, b: string) =>
   timingSafeEqual(Buffer.from(digest(a)), Buffer.from(digest(b)));
 export type State = {
+  sort?: SortRun;
+  sortBudget?: { month: string; bytes: number; ticks: number; notices: number };
   owner: Owner;
   grants: Grants;
   security?: SecurityLog;
@@ -46,6 +49,28 @@ const capacity = 10;
 const utcMonth = () => new Date(Date.now()).toISOString().slice(0, 7);
 const failure = () => new Fault(503, 'storage');
 const fresh = (): State => ({ owner: {}, grants: {} });
+
+// Only the latest counters remain for the owner. Expiry is enforced at read
+// time even if no worker runs, and the next successful update removes the
+// obsolete plan from the encrypted state.
+function compactSort(s: State) {
+  const r = s.sort;
+  if (!r) return;
+  if (['pending', 'running', 'paused'].includes(r.state)) {
+    if (r.expires > Date.now()) return;
+    if (r.writing) r.unconfirmed += r.groups[0]?.uids.length ?? 0;
+    r.state = 'expired';
+    r.reason = 'expired';
+  }
+  r.sources = [];
+  r.rules = [];
+  r.destinations = {};
+  r.groups = [];
+  delete r.writing;
+  delete r.arming;
+  delete r.lease;
+  delete r.dispatch;
+}
 
 // Side effects such as SMTP happen only after successful compare-and-swap.
 // The in-memory implementation is injected by tests, never used as a fallback.
@@ -73,6 +98,7 @@ export function memoryVault(): Vault {
     if (!stored) count(1);
 
     if (state.owner.pending && state.owner.pending.end <= Date.now()) delete state.owner.pending;
+    compactSort(state);
     return structuredClone(state);
   }
   return {
@@ -88,6 +114,7 @@ export function memoryVault(): Vault {
       const result = fn(next);
       count((next.owner.pending || state.owner.pending ? 5 : 4) + (stored ? 0 : 1));
       stored = true;
+      compactSort(next);
       state = structuredClone(next);
       return result;
     },
@@ -253,6 +280,7 @@ export function redisVault(origin: string, key: Buffer, execute: Execute): Vault
       if (pending.end > Date.now()) state.owner.pending = pending;
     }
     delete state.pendingHash;
+    compactSort(state);
     return { state, raw: r as string[] };
   }
   async function transact<T>(fn: (s: State, j: Job[]) => T, review: boolean) {
@@ -290,6 +318,7 @@ export function redisVault(origin: string, key: Buffer, execute: Execute): Vault
         } else return result;
       } else {
         result = fn(state, []);
+        compactSort(state);
         // Keep quota timestamps on the primary. Only the expiring key may contain
         // credentials for an incomplete setup. Resends never renew its deadline.
         const { pending, ...owner } = state.owner;

@@ -9,7 +9,7 @@
 
 **Organize Naver Mail with ChatGPT, Claude or Gemini on the web.**
 
-> Sort the last ten subjects in my inbox into work, deliveries and promotions. Set aside anything you’re unsure about. Don’t move anything yet.
+> Make one plan to sort all my existing mail. Move clear matches into my existing Work, Delivery and Promotions folders. Leave everything else in place. Wait for my approval.
 
 Deploy in your own Vercel account to get the HTTPS address you’ll give your AI. This project does not provide a hosted MCP server. GitHub Pages hosts the guide only.
 
@@ -25,7 +25,7 @@ Click the name of your AI for instructions. Before setting up your server, check
 
 ## 2. Connect Naver Mail
 
-1. [Deploy your server on Vercel](https://chaeho95.github.io/naver-mail-mcp/#en/vercel). Select the Free plan of Upstash for Redis to store your settings.
+1. [Deploy your server on Vercel](https://chaeho95.github.io/naver-mail-mcp/#en/vercel). Choose your own GitHub account in Git Scope. Vercel creates a copy for you. Choose Upstash for Redis Free for storage.
 2. [Create a Naver app password and connect your mailbox](https://chaeho95.github.io/naver-mail-mcp/#en/naver). Once you verify your email and register a passkey, your server sends an installation confirmation.
 3. On “My AI connections”, click “Copy MCP URL”. Paste the address into your AI and [choose permissions](https://chaeho95.github.io/naver-mail-mcp/#en/oauth).
 
@@ -35,15 +35,17 @@ Ask your AI to [check your folders](https://chaeho95.github.io/naver-mail-mcp/#e
 
 Your AI receives the subjects or text it reads. Moving mail, changing read status and sending require request permission. By default, [review and approve each request within 15 minutes](https://chaeho95.github.io/naver-mail-mcp/#en/approval). Your server alerts your Naver address about repeated sign-in failures and reused OAuth credentials.
 
-## 4. Work through older mail
+## 4. Approve once, then close the chat
 
-> Group the latest 100 messages without opening bodies. Show me the groups first. Leave unclear messages for me.
+1. Use the prompt above with the names of your existing folders. Enable requests for this AI.
+2. On your own server, open “Background mail sorting”. Check the folders, rules and message count. Click “Approve and start” within 15 minutes.
+3. Once you see “Running”, close the chat and browser. [Check progress](https://chaeho95.github.io/naver-mail-mcp/#en/practice) on your server. It sends a report to your own Naver address after processing.
 
-[Continue through your inbox](https://chaeho95.github.io/naver-mail-mcp/#en/practice) up to 100 messages at a time. To resume within seven days, ask the same AI connection to reopen your last page. Optional automatic approval is off by default. Set exact folders or recipients, a duration and an action limit for each connection. Leave recipients blank to keep sending under manual review.
+This one-time plan only moves existing messages. Automatic approval can stay off. New arrivals, sensitive or unclear matches and special folders such as Trash stay out of the run.
 
-## What does it cost?
+## How much can I plan for?
 
-For personal, non-commercial use, Vercel Hobby includes one million function invocations and Upstash Redis Free includes 500,000 commands per month. Moving 10,100 simulated messages to one folder with manual approval took about 1.1% of that Redis allowance. The number of groups, other usage, provider limits and AI fees vary.
+**Conservative estimate for one person using Vercel Hobby and Upstash Redis Free — 5,000 to 20,000 messages per month.** This assumes a dedicated project with most of its allowance unused, one source folder and batches of 100. Actual usage varies. This is an estimate with headroom, never a guaranteed free allowance. Your AI plan is separate.
 
 [Free limits and alerts](https://chaeho95.github.io/naver-mail-mcp/#en/security) | [Disconnect or recover](https://chaeho95.github.io/naver-mail-mcp/#en/help) | [Verification](VERIFICATION.md)
 
