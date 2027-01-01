@@ -23,8 +23,6 @@ const launcher = '/mail test/개인용/cli.js';
 const tools = [
   'get_message',
   'list_folders',
-  'make_calendar_file',
-  'make_map_link',
   'prepare_move',
   'prepare_read',
   'prepare_send',
@@ -50,9 +48,7 @@ test('모드별로 Node 실행 명령과 필요한 도구만 설정하며 로그
       assert.deepEqual(clientEntry(launcher, real, write), {
         command: process.execPath,
         args,
-        enabledTools: write
-          ? tools
-          : ['list_folders', 'make_calendar_file', 'make_map_link', 'recent_messages'],
+        enabledTools: write ? tools : ['list_folders', 'recent_messages'],
       });
     }
   }

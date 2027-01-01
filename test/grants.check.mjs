@@ -449,32 +449,24 @@ test('실제 MCP SDK의 자동 등록, PKCE, 토큰 교환과 갱신 후 권한�
         }),
       );
       const { tools } = await client.listTools();
-      const folders = tools.find((tool) => tool.name === 'list_folders');
-      assert.ok(folders);
-      for (const name of ['make_calendar_file', 'make_map_link']) {
-        const helper = tools.find((tool) => tool.name === name);
-        assert.ok(helper);
-        assert.equal(helper.annotations.readOnlyHint, true);
-        assert.equal(helper.annotations.destructiveHint, false);
-        assert.equal(helper.annotations.openWorldHint, false);
-        assert.deepEqual(helper._meta.securitySchemes, folders._meta.securitySchemes);
-      }
-      const link = await client.callTool({ name: 'make_map_link', arguments: { query: '서울역' } });
-      assert.ok(!link.isError);
-      assert.ok(
-        link.content[0].text.includes('nmap://search?query=' + encodeURIComponent('서울역')),
+      const readTools = [
+        'get_message',
+        'list_folders',
+        'organize_page',
+        'recent_messages',
+        'select_messages',
+      ];
+      const prepareTools = [
+        'prepare_batch',
+        'prepare_move',
+        'prepare_read',
+        'prepare_send',
+        'prepare_sort',
+      ];
+      assert.deepEqual(
+        tools.map((tool) => tool.name).sort(),
+        prepare ? [...readTools, ...prepareTools].sort() : readTools,
       );
-      const draft = await client.callTool({
-        name: 'make_calendar_file',
-        arguments: {
-          title: '회의',
-          start: '2027-01-12T14:00:00+09:00',
-          end: '2027-01-12T15:00:00+09:00',
-        },
-      });
-      assert.ok(!draft.isError);
-      assert.equal(draft.content[1].resource.mimeType, 'text/calendar');
-      assert.match(draft.content[1].resource.text, /DTSTART:20270112T050000Z/);
       const page = tools.find((tool) => tool.name === 'organize_page');
       const batch = tools.find((tool) => tool.name === 'prepare_batch');
       assert.equal(page?.annotations.destructiveHint, false);

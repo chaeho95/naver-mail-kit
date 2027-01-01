@@ -9,7 +9,7 @@ const digest = '__INSTALLER_SHA256__';
 const personal = '__MAIL_MODE__' === 'personal';
 const root = join(homedir(), '.nmail-mcp-app');
 const installation = join(root, digest);
-const entry = join(installation, 'node_modules', 'naver-agent-kit', 'dist', 'cli.js');
+const entry = join(installation, 'node_modules', 'naver-mail-kit', 'dist', 'cli.js');
 try {
   for (const dir of [root, installation]) {
     const stat = lstatSync(dir);

@@ -22,12 +22,12 @@ function checkGuides(files) {
     if (['package/README.md', 'package/README.en.md'].includes(entry)) {
       assert.ok(
         guide.includes(
-          'npm install --global ' + pkg.name + '@' + pkg.version + '\nnaver-agent-kit start',
+          'npm install --global ' + pkg.name + '@' + pkg.version + '\nnmail-mcp start',
         ),
       );
       assert.ok(
         guide.includes(
-          'https://raw.githubusercontent.com/chaeho95/naver-agent-kit/main/docs/assets/mail.svg',
+          'https://raw.githubusercontent.com/chaeho95/naver-mail-mcp/main/docs/assets/mail.svg',
         ),
       );
     }
@@ -94,7 +94,6 @@ try {
         'imap-actions',
         'mail',
         'mcp',
-        'planning',
         'smtp',
         'state',
         'tls',
@@ -111,9 +110,10 @@ try {
   );
   const manifest = JSON.parse(run('tar', ['-xOzf', file, 'package/package.json']));
   assert.equal(manifest.private, undefined);
-  assert.equal(manifest.name, 'naver-agent-kit');
+  assert.equal(manifest.name, 'naver-mail-kit');
+  assert.equal(manifest.name, pkg.name);
   assert.equal(manifest.version, pkg.version);
-  assert.deepEqual(manifest.bin, { 'naver-agent-kit': 'dist/cli.js', 'nmail-mcp': 'dist/cli.js' });
+  assert.deepEqual(manifest.bin, { 'naver-mail-kit': 'dist/cli.js', 'nmail-mcp': 'dist/cli.js' });
   assert.deepEqual(manifest.publishConfig, {
     access: 'public',
     tag: 'preview',
@@ -175,28 +175,11 @@ try {
         cwd,
       }),
     );
-    assert.equal(client.getServerVersion().name, pkg.name);
+    assert.equal(client.getServerVersion().name, 'naver-mail-mcp');
     assert.equal(client.getServerVersion().version, pkg.version);
     assert.deepEqual(
       (await client.listTools()).tools.map((t) => t.name).sort(),
       config.enabledTools,
-    );
-    const fileResult = await client.callTool({
-      name: 'make_calendar_file',
-      arguments: {
-        title: 'Meeting',
-        start: '2027-03-01T10:00:00+09:00',
-        end: '2027-03-01T11:00:00+09:00',
-      },
-    });
-    assert.equal(fileResult.content[1].resource.mimeType, 'text/calendar');
-    assert.match(fileResult.content[1].resource.text, /DTSTART:20270301T010000Z/u);
-    const mapResult = await client.callTool({
-      name: 'make_map_link',
-      arguments: { query: '서울역' },
-    });
-    assert.ok(
-      mapResult.content[0].text.includes('nmap://search?query=' + encodeURIComponent('서울역')),
     );
     const output = await client.callTool({ name: 'recent_messages', arguments: { limit: 1 } });
     assert.equal(JSON.parse(output.content[0].text).mode, 'demo');

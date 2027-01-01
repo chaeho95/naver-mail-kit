@@ -1,12 +1,12 @@
 {
-  "name": "naver-agent-kit",
-  "version": "0.4.0-preview.0",
+  "name": "naver-mail-kit",
+  "version": "0.4.0-preview.1",
   "type": "module",
   "private": true,
-  "description": "AI로 네이버 메일을 정리하고 일정 파일과 지도 링크를 만드는 개인용 MCP 서버입니다. Self-hosted MCP for Naver Mail, calendar files and map links.",
+  "description": "AI로 네이버 메일을 읽고 분류하고, 승인한 메일을 옮기거나 보내는 개인용 MCP 서버입니다. Self-hosted MCP server for Naver Mail.",
   "license": "MIT",
   "bin": {
-    "naver-agent-kit": "dist/cli.js",
+    "naver-mail-kit": "dist/cli.js",
     "nmail-mcp": "dist/cli.js"
   },
   "scripts": {
@@ -80,11 +80,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/chaeho95/naver-agent-kit.git"
+    "url": "git+https://github.com/chaeho95/naver-mail-mcp.git"
   },
-  "homepage": "https://chaeho95.github.io/naver-agent-kit/",
+  "homepage": "https://chaeho95.github.io/naver-mail-mcp/",
   "bugs": {
-    "url": "https://github.com/chaeho95/naver-agent-kit/issues"
+    "url": "https://github.com/chaeho95/naver-mail-mcp/issues"
   },
   "keywords": [
     "naver",
@@ -99,16 +99,9 @@
     "imap",
     "smtp",
     "email-automation",
-    "icalendar",
-    "ics",
-    "calendar-export",
-    "naver-map",
-    "deep-linking",
     "self-hosted",
     "네이버",
     "네이버메일",
-    "네이버캘린더",
-    "네이버지도",
     "메일정리"
   ]
 }

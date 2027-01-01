@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   install:
-    if: github.repository == 'chaeho95/naver-agent-kit' && github.ref == 'refs/heads/main'
+    if: github.repository == 'chaeho95/naver-mail-mcp' && github.ref == 'refs/heads/main'
     runs-on: macos-latest
     timeout-minutes: 20
     env:
@@ -25,13 +25,13 @@ jobs:
       - name: Add the public repository as a tap
         run: |
           brew --version
-          brew tap chaeho95/naver-agent-kit https://github.com/chaeho95/naver-agent-kit.git
-          tap=$(brew --repository chaeho95/naver-agent-kit)
+          brew tap chaeho95/naver-mail-mcp https://github.com/chaeho95/naver-mail-mcp.git
+          tap=$(brew --repository chaeho95/naver-mail-mcp)
           test "$(git -C "$tap" rev-parse HEAD)" = "$GITHUB_SHA"
           ruby -c "$tap/Formula/naver-mail-mcp.rb"
       - name: Install with Homebrew and test the practice mailbox
         run: |
-          brew install chaeho95/naver-agent-kit/naver-mail-mcp
+          brew install chaeho95/naver-mail-mcp/naver-mail-mcp
           nmail-mcp check
           nmail-mcp config --write
-          brew test chaeho95/naver-agent-kit/naver-mail-mcp
+          brew test chaeho95/naver-mail-mcp/naver-mail-mcp

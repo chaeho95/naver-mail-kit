@@ -290,7 +290,7 @@ export function registerActions(
           status: 'pending_owner_approval',
           id: approvals(flow.state, flow.owner).propose(action),
           instructions:
-            '아직 실행되지 않았습니다. 15분 안에 서버 컴퓨터의 Naver Agent Kit 창에서 해당 메일함을 열고 ‘승인 대기 및 되돌리기’를 선택하세요. Nothing has been executed. Within 15 minutes, open the same mailbox in Naver Agent Kit on the server computer and select “Review requests and undo”.',
+            '아직 실행되지 않았습니다. 15분 안에 서버 컴퓨터의 Naver Mail MCP 창에서 해당 메일함을 열고 ‘승인 대기 및 되돌리기’를 선택하세요. Nothing has been executed. Within 15 minutes, open the same mailbox in Naver Mail MCP on the server computer and select “Review requests and undo”.',
         };
   }
   function tool<T extends z.ZodRawShape>(

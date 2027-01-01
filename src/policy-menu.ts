@@ -48,8 +48,8 @@ export async function policyMenu(state: State, ask: Ask, language: 'ko' | 'en'):
   const live = mode === '2';
   if (live && state.read('account.json') === undefined) {
     say(
-      'Naver Agent Kit 첫 화면에서 먼저 ‘네이버 메일 연결’을 선택해 계정을 등록하세요.',
-      'First select “Connect Naver Mail” in the Naver Agent Kit main menu to link your Naver account.',
+      'Naver Mail MCP 첫 화면에서 먼저 ‘네이버 메일 연결’을 선택해 계정을 등록하세요.',
+      'First select “Connect Naver Mail” in the Naver Mail MCP main menu to link your Naver account.',
     );
     return;
   }
@@ -206,8 +206,8 @@ export async function policyMenu(state: State, ask: Ask, language: 'ko' | 'en'):
         !isDeepStrictEqual(readPolicy(state, owner), saved)
       ) {
         say(
-          '계정이나 규칙이 바뀌어 저장하지 않았습니다. Naver Agent Kit 첫 화면에서 ‘AI 자동 승인 범위 설정’을 다시 열어 확인하세요.',
-          'The account or rules changed. Nothing was saved. Reopen “Set AI auto-approval rules” in the Naver Agent Kit main menu.',
+          '계정이나 규칙이 바뀌어 저장하지 않았습니다. Naver Mail MCP 첫 화면에서 ‘AI 자동 승인 범위 설정’을 다시 열어 확인하세요.',
+          'The account or rules changed. Nothing was saved. Reopen “Set AI auto-approval rules” in the Naver Mail MCP main menu.',
         );
         return;
       }

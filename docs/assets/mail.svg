@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1150" height="246" viewBox="0 0 1150 246" role="img" aria-labelledby="title">
-<title id="title">Naver Agent Kit</title>
+<title id="title">Naver Mail MCP</title>
 <defs>
   <linearGradient id="background" x2="1" y2="1"><stop stop-color="#072f32"/><stop offset="1" stop-color="#07574a"/></linearGradient>
   <linearGradient id="flap" x2="0" y2="1"><stop stop-color="#9affbe"/><stop offset="1" stop-color="#43d88c"/></linearGradient>
@@ -9,8 +9,8 @@
 <rect width="540" height="246" x="600" fill="url(#dots)"/>
 <g font-family="system-ui, sans-serif">
 <g transform="translate(57 54)" fill="none" stroke="#89f6b6" stroke-width="3.5" stroke-linecap="round"><path d="M1 3h29v20H1zM2 5l13.5 10L29 5" stroke-linejoin="round"/></g>
-<text x="104" y="74" font-size="17" font-weight="600" letter-spacing="3" fill="#a2edc8">MCP  /  MAIL  /  CALENDAR  /  MAPS</text>
-<text x="51" y="159" font-size="72" letter-spacing="-2.5" font-weight="730" fill="#f9fcf5">Naver Agent Kit</text>
+<text x="104" y="74" font-size="17" font-weight="600" letter-spacing="3" fill="#a2edc8">AI AGENTS  /  INBOX ORGANIZATION</text>
+<text x="51" y="159" font-size="72" letter-spacing="-2.5" font-weight="730" fill="#f9fcf5">Naver Mail MCP</text>
 <text x="57" y="204" font-size="18" letter-spacing="1" fill="#bee5dc">ChatGPT   /   Claude   /   Gemini</text>
 </g>
 <g fill="none" stroke="#98ebc4" stroke-linecap="round">

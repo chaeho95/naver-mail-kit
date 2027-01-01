@@ -51,7 +51,7 @@ test(
     const cli = (...args) => JSON.parse(run(process.execPath, [entry, ...args]));
     const config = cli('config', '--write').mcpServers['naver-mail'];
     assert.deepEqual(config.args, [entry, 'stdio', '--write']);
-    assert.equal(config.enabledTools.length, 9);
+    assert.equal(config.enabledTools.length, 7);
 
     // Import the installed package only. Home 7 starts a separate stdio process for tools/list.
     const installed = (file) => import(new URL(file, pathToFileURL(entry)));
@@ -76,7 +76,7 @@ test(
     await menu('6', '1', '2', '0', '0');
     assert.ok(output.some((line) => line.includes('"mcpServers"') && !line.includes('wsl.exe')));
 
-    assert.match(output.join('\n'), /Local check passed.*9 tools.*practice inbox/);
+    assert.match(output.join('\n'), /Local check passed.*7 tools.*practice inbox/);
     const rows = async (folder) => (await selectMessages(null, store(), folder, 10)).messages;
     const [first] = await rows('INBOX');
     await menu('1', '1', '1', '2', '1', '', '0', '0');

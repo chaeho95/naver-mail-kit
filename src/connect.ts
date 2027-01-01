@@ -15,7 +15,6 @@ import { homedir } from 'node:os';
 import { isAbsolute, join, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { writeTools } from './actions.ts';
-import { planningTools } from './planning.ts';
 import { Usage } from './state.ts';
 import { checkPrivatePath, ensurePrivateDirectory } from '../starter/windows-access.mjs';
 const windows = process.platform === 'win32';
@@ -24,12 +23,7 @@ export function clientEntry(launcher: string, real: boolean, write: boolean) {
   return {
     command: process.execPath,
     args: [launcher, 'stdio', ...(real ? ['--naver'] : []), ...(write ? ['--write'] : [])],
-    enabledTools: [
-      'list_folders',
-      'recent_messages',
-      ...planningTools,
-      ...(write ? writeTools : []),
-    ].sort(),
+    enabledTools: ['list_folders', 'recent_messages', ...(write ? writeTools : [])].sort(),
   };
 }
 

@@ -63,19 +63,19 @@ export function packInstaller(destination) {
     cpSync(join(root, 'starter/windows-access.mjs'), join(stage, 'starter/windows-access.mjs'));
     for (const name of guides) cpSync(join(root, name), join(stage, name));
     // npm renders its own README. Keep registry installs pinned and links independent of the checkout.
-    if (pkg.name === 'naver-agent-kit') {
+    if (pkg.name === 'naver-mail-kit') {
       for (const file of ['README.md', 'README.en.md']) {
         const path = join(stage, file);
-        const repo = 'https://github.com/chaeho95/naver-agent-kit';
+        const repo = 'https://github.com/chaeho95/naver-mail-mcp';
         const readme = readFileSync(path, 'utf8')
           .replace(
-            repo + '/releases/download/v' + pkg.version + '/naver-agent-kit.tgz',
+            repo + '/releases/download/v' + pkg.version + '/naver-mail-mcp.tgz',
             pkg.name + '@' + pkg.version,
           )
           .replaceAll('](./README.', '](' + repo + '/blob/main/README.')
           .replaceAll(
             '](docs/assets/mail.svg)',
-            '](https://raw.githubusercontent.com/chaeho95/naver-agent-kit/main/docs/assets/mail.svg)',
+            '](https://raw.githubusercontent.com/chaeho95/naver-mail-mcp/main/docs/assets/mail.svg)',
           )
           .replaceAll('](LICENSE)', '](' + repo + '/blob/main/LICENSE)')
           .replaceAll('](VERIFICATION.md)', '](' + repo + '/blob/main/VERIFICATION.md)');

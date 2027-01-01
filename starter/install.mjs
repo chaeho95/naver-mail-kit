@@ -16,7 +16,7 @@ import { dirname, isAbsolute, join } from 'node:path';
 
 const windows = process.platform === 'win32';
 const npmCli = join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
-const launcher = ['node_modules', 'naver-agent-kit', 'dist', 'cli.js'];
+const launcher = ['node_modules', 'naver-mail-kit', 'dist', 'cli.js'];
 const [digest, action] = process.argv.slice(2);
 const source = digest === '--source';
 

@@ -8,9 +8,9 @@
 
 ### 1. Vercel에서 내 서버 만들기
 
-[Vercel에서 새 프로젝트 만들기](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fchaeho95%2Fnaver-agent-kit)를 여세요. 로그인 화면이 나오면 ‘Continue with GitHub’를 누르고 본인 GitHub 계정으로 로그인하세요.
+[Vercel에서 새 프로젝트 만들기](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fchaeho95%2Fnaver-mail-mcp)를 여세요. 로그인 화면이 나오면 ‘Continue with GitHub’를 누르고 본인 GitHub 계정으로 로그인하세요.
 
-‘cloning from GitHub’ 아래의 `chaeho95/naver-agent-kit`는 복사할 원본입니다. Vercel이 이 코드를 내 GitHub 계정에 복사해 줍니다. GitHub에서 미리 저장소를 만들 필요는 없습니다.
+‘cloning from GitHub’ 아래의 `chaeho95/naver-mail-mcp`는 복사할 원본입니다. Vercel이 이 코드를 내 GitHub 계정에 복사해 줍니다. GitHub에서 미리 저장소를 만들 필요는 없습니다.
 
 | 화면에 보이는 항목      | 선택하거나 입력할 내용                                                                                                                               |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -91,7 +91,7 @@
 
 재시도 여유를 두고 100통마다 함수 호출 2회, 호출마다 대기열 작업 10회, CPU 사용 5초, 메모리 2GB 할당 60초를 가정한 예상치입니다. Redis 명령은 6개 폴더로 이동한 모의 시험값의 약 두 배로 잡았습니다. 설치, 일반 조회, 다른 트래픽은 제외했습니다. 데이터 전송량은 별도로 확인하세요.
 
-[Vercel Hobby 제공량](https://vercel.com/docs/plans/hobby) | [대기열 요금](https://vercel.com/docs/queues/pricing) | [Upstash Redis Free](https://upstash.com/pricing/redis) | [검증 조건](https://github.com/chaeho95/naver-agent-kit/blob/main/VERIFICATION.md)
+[Vercel Hobby 제공량](https://vercel.com/docs/plans/hobby) | [대기열 요금](https://vercel.com/docs/queues/pricing) | [Upstash Redis Free](https://upstash.com/pricing/redis) | [검증 조건](https://github.com/chaeho95/naver-mail-mcp/blob/main/VERIFICATION.md)
 
 ### 대량 정리 전에 남은 한도 확인하기
 

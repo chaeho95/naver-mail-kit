@@ -18,7 +18,7 @@ test(
       else process.env.HOME = before;
       rmSync(home, { recursive: true, force: true });
     });
-    const app = join(home, '메일 설치', 'lib/node_modules/naver-agent-kit');
+    const app = join(home, '메일 설치', 'lib/node_modules/naver-mail-kit');
     mkdirSync(join(app, 'plugins'), { recursive: true });
     makeNpmPlugins(join(home, 'first'), (name, bytes) => writeFileSync(join(app, name), bytes));
     makeNpmPlugins(join(home, 'second'), (name, bytes) => {

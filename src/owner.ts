@@ -125,7 +125,7 @@ async function confirmAddress(
     checking = false;
     await send(account, {
       to: account.login + '@naver.com',
-      subject: 'Naver Agent Kit 이메일 인증',
+      subject: 'Naver Mail MCP 이메일 인증',
       text:
         '인증번호 ' +
         code +
@@ -306,7 +306,7 @@ export async function handleOwner(
     case 'enrollOptions': {
       const body = await generateRegistrationOptions({
         rpID,
-        rpName: 'Naver Agent Kit',
+        rpName: 'Naver Mail MCP',
         // 복구할 때에도 동일한 계정으로 표시하되 메일 주소는 인증기에 전달하지 않는다.
         userID: Buffer.from(ctx.sign('webauthn-user:' + ctx.origin), 'base64url'),
         userName: 'Naver Mail',

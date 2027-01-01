@@ -166,12 +166,7 @@ test('승인한 Auth0 클라이언트와 계정으로 읽기 전용 MCP에 연�
       const { tools } = await client.listTools();
       for (const tool of tools)
         assert.deepEqual(tool._meta?.securitySchemes, [{ type: 'oauth2', scopes: ['mail:read'] }]);
-      assert.deepEqual(tools.map((tool) => tool.name).sort(), [
-        'list_folders',
-        'make_calendar_file',
-        'make_map_link',
-        'recent_messages',
-      ]);
+      assert.deepEqual(tools.map((tool) => tool.name).sort(), ['list_folders', 'recent_messages']);
       const data = await client.callTool({ name: 'recent_messages', arguments: { limit: 1 } });
       assert.equal(JSON.parse(data.content[0].text).mode, 'demo');
     });
@@ -203,7 +198,7 @@ test('쓰기는 두 범위와 연결한 검토 기기가 필요하고 서버에�
   const access = await sign({ scope: 'mail:prepare mail:read' });
   await session(handle, access, async (client) => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 9);
+    assert.equal(tools.length, 7);
     for (const tool of tools)
       assert.deepEqual(tool._meta?.securitySchemes, [
         { type: 'oauth2', scopes: ['mail:read', 'mail:prepare'] },
@@ -309,12 +304,7 @@ test('잘못된 설정, 다른 계정·기한의 검토 키와 인증 방식 혼
   assert.equal((await cloudHandler(legacy)(request(await sign()))).status, 401);
   await session(cloudHandler(legacy), fixed.token, async (client) => {
     const { tools } = await client.listTools();
-    assert.deepEqual(tools.map((tool) => tool.name).sort(), [
-      'list_folders',
-      'make_calendar_file',
-      'make_map_link',
-      'recent_messages',
-    ]);
+    assert.deepEqual(tools.map((tool) => tool.name).sort(), ['list_folders', 'recent_messages']);
     for (const tool of tools) assert.equal(tool._meta?.securitySchemes, undefined);
   });
   assert.equal(network.callCount(), 0);

@@ -120,13 +120,11 @@ async function checkPlugin(params, refusal) {
       return;
     }
     await client.connect(transport);
-    assert.equal(client.getServerVersion().name, pkg.name);
+    assert.equal(client.getServerVersion().name, 'naver-mail-mcp');
     assert.equal(client.getServerVersion().version, pkg.version);
     assert.deepEqual((await client.listTools()).tools.map((t) => t.name).sort(), [
       'get_message',
       'list_folders',
-      'make_calendar_file',
-      'make_map_link',
       'prepare_move',
       'prepare_read',
       'prepare_send',
@@ -189,7 +187,7 @@ try {
   await checkPlugin(npmPersonal, /먼저 account/);
   await checkPlugin(npmPractice);
   console.log(
-    'npm 및 기존 설치용 플러그인 검증 성공 · 연습 도구 9개, 제목 분류, 이동 승인 대기, 미등록 실계정 차단',
+    'npm 및 기존 설치용 플러그인 검증 성공 · 연습 도구 7개, 제목 분류, 이동 승인 대기, 미등록 실계정 차단',
   );
 } finally {
   rmSync(home, { recursive: true, force: true });

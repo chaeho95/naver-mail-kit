@@ -12,7 +12,7 @@
       name="description"
       content="ChatGPT, Claude, Gemini 웹에서 네이버 메일을 연결하고 정리하세요. Connect Naver Mail to your AI on the web."
     />
-    <title>Naver Agent Kit | 사용 가이드</title>
+    <title>Naver Mail MCP | 사용 가이드</title>
     <style>
       :root {
         --ink: #142d2b;
@@ -651,9 +651,9 @@
             <rect width="36" height="36" rx="10" fill="#08644e" />
             <path d="M6 10h24v16H6z" fill="#b5f5cf" />
             <path d="m6 11 12 9 12-9" fill="none" stroke="#08644e" stroke-width="2" /></svg
-          >Naver Agent Kit</a
+          >Naver Mail MCP</a
         >
-        <a class="repo" href="https://github.com/chaeho95/naver-agent-kit">GitHub ↗</a>
+        <a class="repo" href="https://github.com/chaeho95/naver-mail-mcp">GitHub ↗</a>
         <a id="setup-link" href="#ko/vercel">Vercel</a>
         <a class="lang" href="#en/overview">English</a>
         <button id="menu" aria-expanded="false" aria-controls="nav">목차</button>
@@ -664,7 +664,7 @@
       <main id="main" tabindex="-1">
         <noscript
           >이 안내서는 JavaScript를 사용합니다.
-          <a href="https://github.com/chaeho95/naver-agent-kit/tree/main/docs"
+          <a href="https://github.com/chaeho95/naver-mail-mcp/tree/main/docs"
             >GitHub에서 읽기 / View guides on GitHub</a
           ></noscript
         >
@@ -754,11 +754,6 @@
             ' and approve it on your server. Once you see “Running”, you can close the window. ',
           ) +
           link('security', t('무료 사용 예상 범위 확인', 'See conservative usage estimates')) +
-          '</p><h2>' +
-          t('약속 메일을 받았다면', 'When an invitation arrives') +
-          '</h2><p>' +
-          link('planning', t('일정 파일과 지도 링크 만들기', 'Make a calendar file and map link')) +
-          t('에는 네이버 클라우드 가입이 필요 없습니다.', ' without a NAVER Cloud account.') +
           '</p><div class="notice"><span>' +
           t(
             '이 프로젝트는 공용 MCP 서버나 접속 주소를 제공하지 않습니다. GitHub Pages에는 사용 방법만 안내합니다. 기본 설정에서는 이동, 읽음 변경, 발송 요청을 15분 안에 ',
@@ -819,7 +814,7 @@
         pages = data[lang];
         page = byId(id) || pages[0];
         document.documentElement.lang = lang;
-        document.title = page.title + ' | Naver Agent Kit';
+        document.title = page.title + ' | Naver Mail MCP';
         $('.brand').href = '#' + lang + '/overview';
         $('#setup-link').href = '#' + lang + '/vercel';
         $('.lang').href = '#' + t('en', 'ko') + '/' + page.id;
@@ -867,8 +862,8 @@
             '안내 전용 페이지입니다. 비밀번호나 인증 키를 공유하지 마세요.',
             'Guide only. Never share passwords or keys.',
           ) +
-          ' &nbsp; <a href="https://github.com/chaeho95/naver-agent-kit">GitHub ↗</a> &nbsp; ' +
-          '<a href="https://github.com/chaeho95/naver-agent-kit/blob/main/LICENSE">' +
+          ' &nbsp; <a href="https://github.com/chaeho95/naver-mail-mcp">GitHub ↗</a> &nbsp; ' +
+          '<a href="https://github.com/chaeho95/naver-mail-mcp/blob/main/LICENSE">' +
           t('MIT 라이선스', 'MIT license') +
           '</a> &nbsp; ' +
           link('help', t('도움말', 'Help')) +
@@ -908,7 +903,7 @@
           copy(
             $('#share'),
             location.protocol === 'file:'
-              ? 'https://chaeho95.github.io/naver-agent-kit/#' + lang + '/' + page.id
+              ? 'https://chaeho95.github.io/naver-mail-mcp/#' + lang + '/' + page.id
               : location.origin + location.pathname + '#' + lang + '/' + page.id,
           );
         window.scrollTo(0, 0);
