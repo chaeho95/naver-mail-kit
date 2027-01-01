@@ -1,4 +1,4 @@
-name: Publish GitHub preview
+name: Publish GitHub release
 
 on:
   workflow_dispatch:
@@ -6,12 +6,12 @@ on:
 permissions: {}
 
 concurrency:
-  group: github-preview-v0.4.0-preview.2
+  group: github-release-v0.4.0
   cancel-in-progress: false
 
 env:
-  TAG: v0.4.0-preview.2
-  PACKAGE: naver-mail-kit-0.4.0-preview.2.tgz
+  TAG: v0.4.0
+  PACKAGE: naver-mail-kit-0.4.0.tgz
   ASSET: naver-mail-kit.tgz
 
 jobs:
@@ -41,6 +41,7 @@ jobs:
           repo="repos/$GITHUB_REPOSITORY"
           test "$(gh api "$repo/git/ref/heads/main" --jq '.object.sha')" = "$GITHUB_SHA"
           version=$(gh api "$repo/contents/package.json?ref=$GITHUB_SHA" --jq '.content' | base64 -d | jq -er '.version')
+          [[ "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
           test "v$version" = "$TAG"
           test "naver-mail-kit-$version.tgz" = "$PACKAGE"
 
@@ -86,7 +87,7 @@ jobs:
           run-id: ${{ needs.verify.outputs.run }}
           github-token: ${{ github.token }}
           digest-mismatch: error
-      - name: Check the digest and publish a new prerelease
+      - name: Check the digest and publish a stable release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -101,7 +102,7 @@ jobs:
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
           네이버 메일 전용 버전입니다. 설치 후 `nmail-mcp start`를 실행하세요.
 
-          This preview supports Naver Mail only. Run `nmail-mcp start --lang en` after installation.
+          This release supports Naver Mail only. Run `nmail-mcp start --lang en` after installation.
 
           **한국어** — [ChatGPT, Claude, Gemini 웹 연결 안내](https://chaeho95.github.io/naver-mail-kit/#ko/overview)
 
@@ -115,4 +116,4 @@ jobs:
           gh release create "$TAG" "$ASSET" SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Naver Mail MCP $TAG" --notes-file "$RUNNER_TEMP/notes.md" \
-            --prerelease --latest=false
+            --latest

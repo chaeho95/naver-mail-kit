@@ -3,7 +3,8 @@
 [![Naver Mail MCP](docs/assets/mail.svg)](https://chaeho95.github.io/naver-mail-kit/#ko/overview)
 
 [![MIT](https://img.shields.io/badge/license-MIT-116b59)](LICENSE)
-[![Version 0.4.0-preview.2](https://img.shields.io/badge/version-0.4.0--preview.2-116b59)](https://github.com/chaeho95/naver-mail-kit/releases/tag/v0.4.0-preview.2)
+[![Version 0.4.0](https://img.shields.io/badge/version-0.4.0-116b59)](https://github.com/chaeho95/naver-mail-kit/releases/tag/v0.4.0)
+[![npm](https://img.shields.io/badge/npm-naver--mail--kit-CB3837)](https://www.npmjs.com/package/naver-mail-kit)
 [![Verify](https://github.com/chaeho95/naver-mail-kit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/chaeho95/naver-mail-kit/actions/workflows/ci.yml)
 [![Pages](https://github.com/chaeho95/naver-mail-kit/actions/workflows/pages.yml/badge.svg?branch=main)](https://chaeho95.github.io/naver-mail-kit/#ko/overview)
 
@@ -21,7 +22,7 @@
 | 내 컴퓨터에서 MCP 서버를 실행하는 AI | [Node.js](https://nodejs.org/en/download) 24.24.0 이상인 24.x 또는 26.15.1 이상인 26.x를 설치하고 아래 두 줄을 한 줄씩 실행하세요. |
 
 ```sh
-npm install --global https://github.com/chaeho95/naver-mail-kit/releases/download/v0.4.0-preview.2/naver-mail-kit.tgz
+npm install --global naver-mail-kit
 nmail-mcp start
 ```
 

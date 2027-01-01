@@ -20,11 +20,7 @@ function checkGuides(files) {
   for (const entry of files.filter((name) => name.endsWith('.md'))) {
     const guide = readFileSync(join(root, entry.slice('package/'.length)), 'utf8');
     if (['package/README.md', 'package/README.en.md'].includes(entry)) {
-      assert.ok(
-        guide.includes(
-          'npm install --global ' + pkg.name + '@' + pkg.version + '\nnmail-mcp start',
-        ),
-      );
+      assert.ok(guide.includes('npm install --global ' + pkg.name + '\nnmail-mcp start'));
       assert.ok(
         guide.includes(
           'https://raw.githubusercontent.com/chaeho95/naver-mail-kit/main/docs/assets/mail.svg',
@@ -116,7 +112,7 @@ try {
   assert.deepEqual(manifest.bin, { 'naver-mail-kit': 'dist/cli.js', 'nmail-mcp': 'dist/cli.js' });
   assert.deepEqual(manifest.publishConfig, {
     access: 'public',
-    tag: 'preview',
+    tag: 'latest',
     registry: 'https://registry.npmjs.org/',
   });
   assert.equal(manifest.license, 'MIT');

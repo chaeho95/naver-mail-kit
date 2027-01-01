@@ -3,7 +3,8 @@
 [![Naver Mail MCP](docs/assets/mail.svg)](https://chaeho95.github.io/naver-mail-kit/#en/overview)
 
 [![MIT](https://img.shields.io/badge/license-MIT-116b59)](LICENSE)
-[![Version 0.4.0-preview.2](https://img.shields.io/badge/version-0.4.0--preview.2-116b59)](https://github.com/chaeho95/naver-mail-kit/releases/tag/v0.4.0-preview.2)
+[![Version 0.4.0](https://img.shields.io/badge/version-0.4.0-116b59)](https://github.com/chaeho95/naver-mail-kit/releases/tag/v0.4.0)
+[![npm](https://img.shields.io/badge/npm-naver--mail--kit-CB3837)](https://www.npmjs.com/package/naver-mail-kit)
 [![Verify](https://github.com/chaeho95/naver-mail-kit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/chaeho95/naver-mail-kit/actions/workflows/ci.yml)
 [![Pages](https://github.com/chaeho95/naver-mail-kit/actions/workflows/pages.yml/badge.svg?branch=main)](https://chaeho95.github.io/naver-mail-kit/#en/overview)
 
@@ -21,7 +22,7 @@ Deploy in your own Vercel account to get the HTTPS address you’ll give your AI
 | An AI that runs MCP servers on your computer | Install [Node.js](https://nodejs.org/en/download) 24.24.0+ (24.x) or 26.15.1+ (26.x), then run these commands one at a time. |
 
 ```sh
-npm install --global https://github.com/chaeho95/naver-mail-kit/releases/download/v0.4.0-preview.2/naver-mail-kit.tgz
+npm install --global naver-mail-kit
 nmail-mcp start --lang en
 ```
 

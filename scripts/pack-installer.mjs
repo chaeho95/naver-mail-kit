@@ -55,23 +55,19 @@ export function packInstaller(destination) {
       manifest[name] = pkg[name];
     manifest.publishConfig = {
       access: 'public',
-      tag: 'preview',
+      tag: 'latest',
       registry: 'https://registry.npmjs.org/',
     };
     manifest.scripts = { start: 'node dist/cli.js' };
     writeFileSync(join(stage, 'package.json'), JSON.stringify(manifest, null, 2) + '\n');
     cpSync(join(root, 'starter/windows-access.mjs'), join(stage, 'starter/windows-access.mjs'));
     for (const name of guides) cpSync(join(root, name), join(stage, name));
-    // npm renders its own README. Keep registry installs pinned and links independent of the checkout.
+    // npm renders its own README. Keep its links independent of the checkout.
     if (pkg.name === 'naver-mail-kit') {
       for (const file of ['README.md', 'README.en.md']) {
         const path = join(stage, file);
         const repo = 'https://github.com/chaeho95/naver-mail-kit';
         const readme = readFileSync(path, 'utf8')
-          .replace(
-            repo + '/releases/download/v' + pkg.version + '/naver-mail-kit.tgz',
-            pkg.name + '@' + pkg.version,
-          )
           .replaceAll('](./README.', '](' + repo + '/blob/main/README.')
           .replaceAll(
             '](docs/assets/mail.svg)',

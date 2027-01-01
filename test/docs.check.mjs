@@ -22,7 +22,7 @@ const routes = [
 ];
 const noOtherGuides =
   /Desktop|Codex CLI|Antigravity|Claude Code|\bWSL\b|start\.(?:html|cmd|sh)|시작 파일|NaverMail-Start|Download ZIP|installer\.tgz|naver-mail-(?:mcp|kit)-guide|(?:[\w-]+\.)+vercel\.app/iu;
-test('README는 GitHub 릴리스 설치와 한영 웹 연결을 구분하고 실제 서비스 주소를 예시로 쓰지 않는다', () => {
+test('README는 npm 정식 설치와 한영 웹 연결을 구분하고 실제 서비스 주소를 예시로 쓰지 않는다', () => {
   assert.equal(pkg.private, true);
   assert.equal(pkg.license, 'MIT');
   assert.equal(pkg.engines.node, '>=24.24.0 <25 || >=26.15.1 <27');
@@ -48,7 +48,9 @@ test('README는 GitHub 릴리스 설치와 한영 웹 연결을 구분하고 실
     assert.ok(main.includes('](LICENSE)') && main.includes('docs/assets/mail.svg'));
     const releases = 'https://github.com/chaeho95/naver-mail-kit/releases';
     assert.ok(main.includes('](' + releases + '/tag/v' + pkg.version + ')'));
-    const target = releases + '/download/v' + pkg.version + '/naver-mail-kit.tgz';
+    assert.match(pkg.version, /^\d+\.\d+\.\d+$/u);
+    assert.ok(main.includes('](https://www.npmjs.com/package/' + pkg.name + ')'));
+    const target = pkg.name;
     const start = lang === 'ko' ? 'nmail-mcp start' : 'nmail-mcp start --lang en';
     assert.deepEqual(main.match(/^npm (?:install|i)\b.*$/gmu), ['npm install --global ' + target]);
     assert.ok(main.includes('npm install --global ' + target + '\n' + start + '\n'));

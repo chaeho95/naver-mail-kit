@@ -2,9 +2,9 @@
 
 GitHub 저장소는 `chaeho95/naver-mail-kit`, npm 패키지는 `naver-mail-kit`입니다. 설치 후 `nmail-mcp`와 `naver-mail-kit` 명령을 모두 확인하세요.
 
-소스 루트는 `private: true`를 유지합니다. 배포할 파일은 별도의 공개용 설정으로 만드는 `naver-mail-kit-0.4.0-preview.2.tgz`입니다. 이 버전에는 `preview` 태그를 사용합니다. 검증 후에도 프로젝트 폴더 전체를 게시하지 마세요.
+소스 루트는 `private: true`를 유지합니다. 배포할 파일은 별도의 공개용 설정으로 만드는 `naver-mail-kit-0.4.0.tgz`입니다. 이 버전에는 `latest` 태그를 사용합니다. 검증 후에도 프로젝트 폴더 전체를 게시하지 마세요.
 
-The GitHub repository and npm package share the name `naver-mail-kit`. Check both the `nmail-mcp` and `naver-mail-kit` commands after installation. The source manifest keeps `private: true`. Only the verified distribution archive is eligible for the public npm registry under the `preview` tag. Use the same bytes for every check and the actual publish.
+The GitHub repository and npm package share the name `naver-mail-kit`. Check both the `nmail-mcp` and `naver-mail-kit` commands after installation. The source manifest keeps `private: true`. Only the verified distribution archive is eligible for the public npm registry under the `latest` tag. Use the same bytes for every check and the actual publish.
 
 ## Build and verify / 빌드와 검증
 
@@ -13,7 +13,7 @@ pnpm install --frozen-lockfile
 pnpm run check
 pnpm audit --prod
 pnpm run starter
-npm publish ./naver-mail-kit-0.4.0-preview.2.tgz --dry-run --ignore-scripts --access public --tag preview
+npm publish ./naver-mail-kit-0.4.0.tgz --dry-run --ignore-scripts --access public --tag latest
 ```
 
 - Use the pinned Node.js and pnpm versions, Git, npm, OpenSSL 3, tar, zip and unzip. Publish only the verified npm archive as `naver-mail-kit.tgz` with `SHA256SUMS` on GitHub Releases. Keep the legacy launcher bundle internal to compatibility tests. The archive includes the compiled app, guides, license and plugins without development dependencies.
@@ -27,7 +27,7 @@ Verify preapproval with practice data. Test missing rules, exact matches, mode i
 
 연습용 데이터로 사전 허용을 검사합니다. 규칙 없음, 정확히 일치, 연습과 실계정 분리, 15분 중복 판정, Vercel 본인 승인과 연결별 자동 승인을 확인하세요.
 
-## npm 미리보기 게시 / Publish the npm preview
+## npm 정식 배포 / Publish to npm
 
 GitHub Actions에서 같은 커밋의 Verify, Windows, macOS Homebrew, Pages 결과를 확인하세요. 검증한 파일의 SHA-512 무결성 값과 게시 결과를 대조하세요. 게시 권한이 있는 계정으로 본인 인증 후 아래 명령을 실행합니다. npm 비밀번호나 토큰을 저장소, 명령 인자, 이슈 또는 로그에 남기지 마세요.
 
@@ -35,9 +35,9 @@ Check the same commit in Verify, Windows, macOS Homebrew and Pages. Verify the p
 
 ```sh
 npm whoami --registry=https://registry.npmjs.org/
-npm publish ./naver-mail-kit-0.4.0-preview.2.tgz --ignore-scripts --access public --tag preview --registry=https://registry.npmjs.org/
-npm view naver-mail-kit@preview version dist.integrity
-npx naver-mail-kit@0.4.0-preview.2 check
+npm publish ./naver-mail-kit-0.4.0.tgz --ignore-scripts --access public --tag latest --registry=https://registry.npmjs.org/
+npm view naver-mail-kit@latest version dist.integrity
+npx naver-mail-kit@0.4.0 check
 ```
 
 [npm package settings](https://docs.npmjs.com/cli/v11/configuring-npm/package-json) · [npm publishing options](https://docs.npmjs.com/cli/v11/commands/npm-publish)

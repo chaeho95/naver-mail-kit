@@ -3,7 +3,7 @@
 ## 사용자 흐름
 
 - 이 프로젝트는 사용자가 직접 실행하는 1인용 네이버 메일 MCP 서버다. 사용자는 AI에서 메일을 정리한다. 메뉴는 연결, 권한 설정과 직접 검토를 지원한다. GitHub Pages에는 가이드만 게시한다.
-- 한국어 기본 README.md와 README.en.md를 함께 관리한다. docs/CONNECT.ko.md와 docs/CONNECT.md, 웹 연결 안내와 사이트를 대조한다. README에서는 GitHub Releases의 고정 버전 파일을 npm으로 설치하는 방법과 ChatGPT, Claude, Gemini 웹 연결을 구분한다. 저장소와 npm 패키지 이름은 naver-mail-kit으로 통일한다. GitHub README의 설치 명령은 검증한 릴리스 파일을 가리킨다. 별도 AI별 명령줄 가이드와 운영체제별 설치 가이드는 제외한다. Vercel 웹은 내장 OAuth, 설치용 값 생성, 패스키와 웹 승인을 기본으로 안내한다. 기존 프로그램 기능은 유지한다.
+- 한국어 기본 README.md와 README.en.md를 함께 관리한다. docs/CONNECT.ko.md와 docs/CONNECT.md, 웹 연결 안내와 사이트를 대조한다. README에서는 npm으로 설치하는 방법과 ChatGPT, Claude, Gemini 웹 연결을 구분한다. 저장소와 npm 패키지 이름은 naver-mail-kit으로 통일한다. README에는 npm 정식 패키지 설치 명령과 GitHub 릴리스 링크를 제공한다. 별도 AI별 명령줄 가이드와 운영체제별 설치 가이드는 제외한다. Vercel 웹은 내장 OAuth, 설치용 값 생성, 패스키와 웹 승인을 기본으로 안내한다. 기존 프로그램 기능은 유지한다.
 - 사용자가 어떤 프로그램 창을 열고 무엇을 선택할지 화면에 보이는 메뉴명으로 안내한다. 번호는 메뉴명 옆에 보조로만 붙인다. Naver Mail MCP 첫 화면에는 ‘이 컴퓨터에서 연결 검사’, ‘AI 에이전트 연결하기’, ‘AI 자동 승인 범위 설정’이 있다. 실제 연결은 AI에서 list_folders를 호출하고 예상 모드와 INBOX를 확인해야 한다. 자동 검사와 실제 기기 검증 기록을 구분한다.
 
 ## 권한과 개인정보
