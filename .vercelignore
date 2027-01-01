@@ -1,0 +1,15 @@
+.nmail-keys/
+.nmail-ip/
+.nmail-mcp-app/
+.env*
+*.key
+*.pem
+*.crt
+*.sqlite*
+*.db
+*.log
+*.tgz
+*.zip
+node_modules/
+dist/
+coverage/

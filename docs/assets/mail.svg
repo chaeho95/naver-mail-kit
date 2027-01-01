@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1150" height="246" viewBox="0 0 1150 246" role="img" aria-labelledby="title">
+<title id="title">Naver Mail MCP</title>
+<defs>
+  <linearGradient id="background" x2="1" y2="1"><stop stop-color="#072f32"/><stop offset="1" stop-color="#07574a"/></linearGradient>
+  <linearGradient id="flap" x2="0" y2="1"><stop stop-color="#9affbe"/><stop offset="1" stop-color="#43d88c"/></linearGradient>
+  <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#b2ffdd" opacity=".19"/></pattern>
+</defs>
+<rect width="1150" height="246" rx="23" fill="url(#background)"/>
+<rect width="540" height="246" x="600" fill="url(#dots)"/>
+<g font-family="system-ui, sans-serif">
+<g transform="translate(57 54)" fill="none" stroke="#89f6b6" stroke-width="3.5" stroke-linecap="round"><path d="M1 3h29v20H1zM2 5l13.5 10L29 5" stroke-linejoin="round"/></g>
+<text x="104" y="74" font-size="17" font-weight="600" letter-spacing="3" fill="#a2edc8">AI AGENTS  /  INBOX ORGANIZATION</text>
+<text x="51" y="159" font-size="72" letter-spacing="-2.5" font-weight="730" fill="#f9fcf5">Naver Mail MCP</text>
+<text x="57" y="204" font-size="18" letter-spacing="1" fill="#bee5dc">ChatGPT   /   Claude   /   Gemini   /   Antigravity</text>
+</g>
+<g fill="none" stroke="#98ebc4" stroke-linecap="round">
+<path d="M615 197C706 178 734 150 737 121C741 79 680 83 687 123C695 168 815 91 860 93M960 152Q1080 174 1150 42" stroke-width="2.6" stroke-dasharray="4 9"/>
+<circle cx="917" cy="127" r="158" opacity=".19"/><circle cx="917" cy="127" r="138" opacity=".19"/>
+</g>
+<g transform="translate(812 39) rotate(-8 101 81)">
+<rect x="6" y="68" width="212" height="120" rx="14" fill="#031f25" opacity=".34"/>
+<path d="M0 63 95 0q10-7 21 0l96 63v98H0Z" fill="#1db777"/>
+<rect x="24" y="17" width="164" height="134" rx="11" fill="#f4f9e7"/>
+<path d="M47 48h67m-67 17h114M47 81h90" stroke="#86bbaa" stroke-width="7" stroke-linecap="round"/>
+<path d="M0 61l106 66L212 61v101q0 14-15 14H16Q0 176 0 162Z" fill="#55dd9f"/>
+<path d="m0 167 93-61q12-8 25 0l93 61q-3 9-13 9H14q-11 0-14-9" fill="url(#flap)"/>
+<circle cx="192" cy="147" r="32" fill="#fdd57b" stroke="#07483c" stroke-width="6"/>
+<path d="m179 148 9 9 18-21" stroke="#124337" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</g></svg>

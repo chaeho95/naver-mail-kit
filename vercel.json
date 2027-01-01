@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npx --yes pnpm@12.11.2 install --frozen-lockfile",
+  "buildCommand": "node scripts/build.mjs && node scripts/site.mjs",
+  "outputDirectory": "public",
+  "functions": {
+    "api/agent-mcp.js": {
+      "maxDuration": 45
+    }
+  },
+  "regions": ["icn1"],
+  "rewrites": [
+    {
+      "source": "/.well-known/oauth-protected-resource/api/agent-mcp",
+      "destination": "/api/resource"
+    },
+    {
+      "source": "/.well-known/oauth-protected-resource",
+      "destination": "/api/resource"
+    }
+  ]
+}

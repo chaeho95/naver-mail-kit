@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-SCRIPT_HASH'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="네이버 메일을 내 AI에 연결하는 설치 가이드. Connect Naver Mail to ChatGPT, Claude, Gemini Web or Antigravity."
+    />
+    <title>Naver Mail MCP | 사용 가이드</title>
+    <style>
+      :root {
+        --ink: #142d2b;
+        --text: #344946;
+        --green: #00654b;
+        --light: #e2f6eb;
+        --line: #dae6e1;
+        --muted: #536960;
+        --max: 1240px;
+        --top: 68px;
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          16px/1.75 system-ui,
+          'Apple SD Gothic Neo',
+          'Malgun Gothic',
+          sans-serif;
+        color: var(--text);
+        overflow-wrap: anywhere;
+        background: #fff;
+        word-break: keep-all;
+      }
+      a {
+        color: var(--green);
+        text-underline-offset: 0.2em;
+        text-decoration-thickness: 1px;
+      }
+      a:hover {
+        color: #008459;
+      }
+      a,
+      button {
+        touch-action: manipulation;
+      }
+      button {
+        color: inherit;
+        cursor: pointer;
+        background: none;
+        border: 0;
+        font: inherit;
+      }
+      :is(a, button):focus-visible {
+        outline: 3px solid #eb9c28;
+        outline-offset: 3px;
+      }
+      .skip {
+        position: absolute;
+        top: -100px;
+        z-index: 8;
+        background: white;
+        padding: 12px;
+      }
+      .skip:focus {
+        top: 0;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+      }
+      .bar,
+      .frame {
+        margin: auto;
+        max-width: var(--max);
+        padding: 0 30px;
+      }
+      .bar {
+        height: var(--top);
+        display: flex;
+        align-items: center;
+        gap: 22px;
+      }
+      .bar a,
+      nav a,
+      .pick a,
+      .trails a,
+      .jump a {
+        text-decoration: none;
+      }
+      .bar a,
+      .bar button {
+        font-size: 14px;
+        font-weight: 640;
+      }
+      .bar .brand {
+        margin-right: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        letter-spacing: -0.045em;
+        font-size: 20px;
+        font-weight: 780;
+        color: var(--ink);
+      }
+      .brand svg {
+        width: 35px;
+      }
+      .lang {
+        padding: 5px 13px;
+        border: 1px solid #bdd1c7;
+        border-radius: 8px;
+      }
+      #menu {
+        display: none;
+      }
+      .frame {
+        display: grid;
+        grid-template-columns: 238px minmax(0, 1fr);
+        gap: clamp(32px, 5.3vw, 82px);
+      }
+      nav {
+        position: sticky;
+        top: calc(var(--top) + 1px);
+        align-self: start;
+        height: calc(100dvh - var(--top) - 1px);
+        overflow-y: auto;
+        border-right: 1px solid var(--line);
+        padding: 25px 17px 45px 0;
+        scrollbar-width: thin;
+      }
+      nav h2 {
+        font-size: 12px;
+        letter-spacing: 0.03em;
+        color: var(--muted);
+        font-weight: 750;
+        margin: 23px 10px 6px;
+      }
+      nav h2:first-child {
+        margin-top: 0;
+      }
+      nav a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text);
+        font-size: 14px;
+        line-height: 1.4;
+        border-radius: 8px;
+        padding: 9px 10px;
+        margin: 1px 0;
+      }
+      nav a:hover {
+        background: #f4f8f6;
+      }
+      nav a[aria-current] {
+        background: var(--light);
+        font-weight: 750;
+        color: var(--green);
+      }
+      nav b {
+        font:
+          11px ui-monospace,
+          monospace;
+        opacity: 0.75;
+      }
+      main {
+        width: 100%;
+        max-width: 840px;
+        margin: 0 auto;
+        padding: 34px 0 30px;
+        min-width: 0;
+        outline: 0;
+      }
+      .crumb {
+        font-size: 13px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0 0 20px;
+        gap: 14px;
+      }
+      .crumb button {
+        font-weight: 650;
+        color: var(--green);
+      }
+      h1,
+      h2,
+      h3,
+      strong {
+        color: var(--ink);
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.4;
+        letter-spacing: -0.047em;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(28px, 3.1vw, 40px);
+        margin: 0 0 24px;
+      }
+      h2 {
+        font-size: 24px;
+        margin: 36px 0 13px;
+      }
+      h3 {
+        font-size: 20px;
+        margin: 32px 0 10px;
+      }
+      p {
+        margin: 0 0 18px;
+      }
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding: clamp(23px, 3vw, 34px);
+        border-radius: 22px;
+        color: #d5ebe4;
+        background: radial-gradient(circle at 100% 0, #086552, transparent 50%), #073c35;
+      }
+      .hero:before {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 34%;
+        height: 100%;
+        background: radial-gradient(#a7eeca45 1px, transparent 1px) 0 0/17px 17px;
+        mask-image: linear-gradient(to right, transparent, #000);
+      }
+      .hero > * {
+        position: relative;
+      }
+      .hero h1 {
+        color: white;
+        font-size: clamp(28px, 3.2vw, 39px);
+        margin: 0 0 12px;
+      }
+      .hero p {
+        margin: 0;
+        font-size: 16px;
+      }
+      .jump {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .notice {
+        margin: 18px 0 26px;
+        display: flex;
+        gap: 12px;
+        align-items: baseline;
+        font-size: 14px;
+        color: #455950;
+        line-height: 1.65;
+        background: #f2f7f4;
+        border-radius: 12px;
+        padding: 15px 18px;
+      }
+      .pick {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .pick section {
+        padding: 20px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        min-width: 0;
+      }
+      .jump a:hover,
+      .pick a:hover,
+      .trails a:hover {
+        background: #effaf3;
+        border-color: #58aa8a;
+      }
+      .minor {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .pick a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+      }
+      .pick h3 {
+        font-size: 18px;
+        margin: 0 0 12px;
+        letter-spacing: -0.03em;
+      }
+      .pick section > div {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+      .pick a,
+      .jump a {
+        background: #f5faf7;
+        padding: 6px 12px;
+        font-size: 14px;
+        border-radius: 7px;
+        font-weight: 650;
+        border: 1px solid #d6ece2;
+      }
+      .jump {
+        margin: 20px 0;
+      }
+      article {
+        max-width: 770px;
+      }
+      article ol,
+      article ul {
+        padding-left: 25px;
+      }
+      article li {
+        padding-left: 4px;
+        margin-bottom: 12px;
+      }
+      article li::marker {
+        color: var(--green);
+        font-weight: 700;
+      }
+      blockquote {
+        margin: 22px 0;
+        padding: 17px 20px;
+        border-left: 4px solid #20ad80;
+        border-radius: 0 12px 12px 0;
+        background: #f0faf5;
+      }
+      blockquote button {
+        color: var(--green);
+        font-size: 14px;
+        font-weight: 650;
+        border: 1px solid #badacc;
+        border-radius: 7px;
+        padding: 5px 12px;
+        margin-top: 10px;
+      }
+      blockquote p:only-of-type,
+      blockquote p:last-child {
+        margin-bottom: 0;
+      }
+      code {
+        font:
+          0.9em/1.65 ui-monospace,
+          SFMono-Regular,
+          Consolas,
+          monospace;
+        color: #06573c;
+        background: #ecf4ef;
+        border-radius: 5px;
+        padding: 2px 5px;
+        word-break: break-word;
+      }
+      pre {
+        margin: 15px 0 24px;
+        background: #102e2d;
+        border-radius: 12px;
+        color: #edfff9;
+        overflow: auto;
+        max-width: 100%;
+        position: relative;
+        padding: 19px;
+      }
+      pre code {
+        color: inherit;
+        background: none;
+        padding: 0;
+        display: block;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      pre button {
+        display: block;
+        margin: 0 0 10px auto;
+        border: 1px solid #63827a;
+        font-size: 13px;
+        border-radius: 6px;
+        padding: 4px 10px;
+      }
+      .table {
+        overflow: auto;
+        margin: 20px 0;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      table {
+        font-size: 14px;
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+      }
+      td,
+      th {
+        border-bottom: 1px solid var(--line);
+        padding: 12px;
+        min-width: 106px;
+        vertical-align: top;
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      th {
+        background: #f3f8f5;
+        color: var(--ink);
+      }
+      .shot {
+        display: block;
+        width: 100%;
+        padding: 14px;
+        margin: 14px 0 24px;
+        border: 1px solid var(--line);
+        background: #f5f8f7;
+        border-radius: 12px;
+        cursor: zoom-in;
+      }
+      .shot img {
+        display: block;
+        margin: auto;
+        max-width: 100%;
+        max-height: 410px;
+        object-fit: contain;
+        border-radius: 7px;
+      }
+      .shot span,
+      dialog span {
+        display: block;
+        font-size: 13px;
+        margin-top: 10px;
+        color: var(--muted);
+      }
+      dialog {
+        padding: 16px;
+        border: 0;
+        border-radius: 16px;
+        max-width: 96vw;
+        max-height: 94dvh;
+      }
+      dialog::backdrop {
+        background: #051f1fc9;
+      }
+      dialog button {
+        display: block;
+        margin: 0 0 8px auto;
+        font-size: 14px;
+        font-weight: 700;
+      }
+      dialog img {
+        max-width: calc(96vw - 32px);
+        max-height: 74dvh;
+        display: block;
+        object-fit: contain;
+      }
+      .trails {
+        display: flex;
+        align-items: stretch;
+        gap: 12px;
+        margin: 42px 0 30px;
+      }
+      .trails a {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        font-size: 15px;
+        font-weight: 650;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px 16px;
+      }
+      .trails a:last-child {
+        text-align: right;
+      }
+      .trails small {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      footer {
+        padding-top: 17px;
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+        color: var(--muted);
+      }
+      @media (max-width: 850px) {
+        :root {
+          --top: 58px;
+        }
+        .bar,
+        .frame {
+          padding: 0 18px;
+        }
+        .bar {
+          gap: 12px;
+        }
+        .bar .brand {
+          font-size: 17px;
+          gap: 7px;
+        }
+        .brand svg {
+          width: 29px;
+        }
+        .bar .repo {
+          display: none;
+        }
+        #menu {
+          display: block;
+          padding: 6px 0;
+        }
+        .lang {
+          padding: 5px 8px;
+        }
+        .frame {
+          display: block;
+        }
+        nav {
+          display: none;
+          position: fixed;
+          left: 0;
+          top: calc(var(--top) + 1px);
+          width: 100%;
+          z-index: 4;
+          background: white;
+          padding: 20px;
+        }
+        nav.open {
+          display: block;
+        }
+        nav a {
+          min-height: 43px;
+        }
+        main {
+          padding-top: 21px;
+        }
+        .crumb {
+          margin-bottom: 14px;
+        }
+      }
+      @media (max-width: 550px) {
+        .bar,
+        .frame {
+          padding: 0 14px;
+        }
+        .pick {
+          gap: 8px;
+        }
+        .pick section {
+          padding: 13px 12px;
+        }
+        .pick a {
+          padding: 6px 8px;
+          flex: auto;
+        }
+        .pick h3 {
+          font-size: 16px;
+          margin-bottom: 8px;
+        }
+        .hero {
+          padding: 22px 18px;
+          border-radius: 16px;
+        }
+        .hero h1 {
+          font-size: 26px;
+        }
+        .hero p,
+        article {
+          font-size: 15px;
+        }
+        .notice {
+          display: block;
+          padding: 14px;
+        }
+        .trails a {
+          padding: 11px;
+        }
+        .shot {
+          padding: 8px;
+        }
+        h2 {
+          font-size: 21px;
+        }
+        .brand svg {
+          display: none;
+        }
+        .bar {
+          gap: 10px;
+        }
+        .bar a,
+        .bar button {
+          font-size: 13px;
+        }
+      }
+      @media (max-width: 350px) {
+        .pick {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">본문으로 / Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="#ko/overview"
+          ><svg viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="36" rx="10" fill="#08644e" />
+            <path d="M6 10h24v16H6z" fill="#b5f5cf" />
+            <path d="m6 11 12 9 12-9" fill="none" stroke="#08644e" stroke-width="2" /></svg
+          >Naver Mail MCP</a
+        >
+        <a class="repo" href="https://github.com/chaeho95/naver-mail-mcp">GitHub ↗</a>
+        <a id="npm" href="#ko/npm">npm</a>
+        <a class="lang" href="#en/overview">English</a>
+        <button id="menu" aria-expanded="false" aria-controls="nav">목차</button>
+      </div>
+    </header>
+    <div class="frame">
+      <nav id="nav" aria-label="목차"></nav>
+      <main id="main" tabindex="-1">
+        <noscript
+          >이 안내서는 JavaScript를 사용합니다.
+          <a href="https://github.com/chaeho95/naver-mail-mcp/tree/main/docs"
+            >GitHub에서 읽기 / View guides on GitHub</a
+          ></noscript
+        >
+      </main>
+    </div>
+    <dialog aria-labelledby="caption">
+      <button>닫기</button><img alt="" /><span id="caption"></span>
+    </dialog>
+    <script>
+      const data = {};
+      const $ = (s) => document.querySelector(s),
+        main = $('main'),
+        nav = $('nav'),
+        menu = $('#menu'),
+        zoom = $('dialog');
+      let lang, pages, page;
+      const t = (ko, en) => (lang === 'ko' ? ko : en);
+      const link = (id, text, label) =>
+        '<a href="#' +
+        lang +
+        '/' +
+        id +
+        '"' +
+        (label ? ' aria-label="' + label + '"' : '') +
+        '>' +
+        text +
+        '</a>';
+      const byId = (id) => pages.find((p) => p.id === id);
+      function cards() {
+        return (
+          '<div class="pick">' +
+          [
+            [
+              'ChatGPT',
+              ['chatgpt-desktop', 'Desktop'],
+              ['chatgpt-web', t('웹 플러그인', 'Web plugin')],
+            ],
+            [
+              'Claude',
+              ['claude-desktop', 'Desktop'],
+              ['claude-web', t('웹 커넥터', 'Web connector')],
+            ],
+            ['Gemini', ['gemini-web', t('웹 맞춤 커넥터', 'Custom web connector')]],
+            ['Antigravity', ['antigravity-app', t('앱', 'App')], ['antigravity-cli', 'CLI']],
+          ]
+            .map(
+              ([name, ...items]) =>
+                '<section><h3>' +
+                name +
+                '</h3><div>' +
+                items.map(([id, label]) => link(id, label, name + ' ' + label)).join('') +
+                '</div></section>',
+            )
+            .join('') +
+          '</div>'
+        );
+      }
+      function jump(ids) {
+        return (
+          '<div class="jump">' +
+          ids.map((id) => link(id, byId(id).title + ' →')).join('') +
+          '</div>'
+        );
+      }
+      function overview() {
+        return (
+          '<div class="hero"><h1>' +
+          page.title +
+          '</h1><p>' +
+          t(
+            '“최근 메일 10건을 제목만 보고 분류해 줘.” 쓰고 있는 AI에 내 메일함을 연결하고 이렇게 요청해 보세요.',
+            '“Group my last 10 emails by subject.” Connect your mailbox to the AI you use and try asking in your own words.',
+          ) +
+          '</p></div><h2>' +
+          t('어떤 AI를 쓰시나요?', 'Which AI do you use?') +
+          '</h2><p class="minor">' +
+          t(
+            '앱 이름 아래에서 연결할 방식을 고르세요. 웹에서는 본인이 운영하는 HTTPS 서버가 필요합니다.',
+            'Choose a setup under your app. Web connections require your own HTTPS server.',
+          ) +
+          '</p>' +
+          cards() +
+          '<div class="notice"><span>' +
+          t(
+            '내 PC나 본인 계정에서 직접 실행합니다. 이 프로젝트는 공용 MCP 서버나 접속 주소를 제공하지 않습니다. 이 안내 페이지의 주소를 AI에 입력하지 마세요.',
+            'Run the server on your computer or deploy it to your own account. This project does not provide a hosted MCP server. Keep this guide URL out of your AI settings.',
+          ) +
+          '</span></div><h2>' +
+          t('내 컴퓨터에서 시작하기', 'Start on your computer') +
+          '</h2><p>' +
+          t(
+            '연습용 메일함으로 먼저 연결하세요. 네이버 계정이나 도메인 없이 시작할 수 있습니다.',
+            'Start with a practice mailbox. You can try it without a Naver account or a domain.',
+          ) +
+          '</p>' +
+          jump(['install', 'windows', 'mac', 'linux', 'npm']) +
+          '<h2>' +
+          t('연결을 마쳤다면', 'After setup') +
+          '</h2><p>' +
+          t(
+            'AI 대화창에서 연습 메일을 확인하세요. 기본은 직접 승인입니다. 홈 8에서 원하는 폴더와 받는 주소만 미리 허용할 수 있습니다. Vercel은 직접 승인만 지원합니다.',
+            'Test the practice mailbox in AI chat. Review requests yourself by default or preapprove specific folders and recipients under Home 8. Vercel always needs manual review.',
+          ) +
+          '</p>' +
+          jump(['verify', 'review', 'naver', 'help'])
+        );
+      }
+      function notice(html) {
+        return '<div class="notice"><span>' + html + '</span></div>';
+      }
+      function article() {
+        const id = page.id;
+        let before = '',
+          after = '';
+        if (id === 'install') {
+          before = notice(
+            t(
+              'npm 미게시 버전입니다. GitHub에 로그인한 뒤 아래에서 시작 파일을 준비하세요.',
+              'This preview is unpublished on npm. Sign in to GitHub to get the starter files below.',
+            ),
+          );
+          after = jump(['windows', 'mac', 'linux', 'npm']);
+        }
+        if (['windows', 'mac', 'linux'].includes(id))
+          before = notice(
+            t('시작 파일이 없다면 ', 'If you need the starter files, ') +
+              link('install', t('설치 파일 준비', 'get the installer')) +
+              t('부터 진행하세요.', ' first.'),
+          );
+        if (id === 'windows-app') before = jump(['windows']);
+        if (id === 'connect') after = jump(['web', 'windows-app']);
+        if (id === 'verify') after = jump(['review', 'help']);
+        if (id.endsWith('-web'))
+          before = notice(
+            t(
+              '준비물은 본인의 HTTPS 주소와 앱에서 지원하는 인증 방식입니다. ',
+              'You need your own HTTPS URL and a supported authentication method. ',
+            ) + link('web', t('서버 준비부터 보기 →', 'Prepare your server →')),
+          );
+        if (
+          ['chatgpt-desktop', 'claude-desktop', 'antigravity-cli', 'antigravity-app'].includes(id)
+        )
+          before = notice(
+            link('install', t('설치 파일 받기', 'Get the installer')) +
+              t(
+                ' → 내 컴퓨터에서 실행 → 홈 7로 검사 → 홈 6 → 1을 차례로 누르세요. 연습 메일함 안에서는 5를 누릅니다. ',
+                ' → Start on your computer → Check with Home 7 → Choose Home 6, then 1. Inside the practice mailbox choose 5. ',
+              ) +
+              link('check', t('설정 순서 보기', 'Setup steps')),
+          );
+        if (id === 'web') after = jump(['hosting', 'oauth', 'bearer']);
+        if (id === 'hosting') after = jump(['vercel', 'ip']);
+        if (id === 'vercel') after = jump(['oauth', 'bearer']);
+        if (id === 'practice') after = jump(['manual']);
+        if (id === 'check') after = cards() + jump(['help']);
+        if (id === 'windows') after = jump(['windows-app']);
+        if (id === 'live' || id === 'naver') after = jump(['local-storage', 'disconnect']);
+        return (
+          '<h1>' + page.title + '</h1>' + before + '<article>' + page.html + '</article>' + after
+        );
+      }
+      function expandMenu(show) {
+        nav.classList.toggle('open', show);
+        menu.setAttribute('aria-expanded', String(show));
+        menu.textContent = show ? t('닫기', 'Close') : t('목차', 'Menu');
+        if (show) nav.querySelector('[aria-current]').focus();
+      }
+      function render() {
+        const [, language, id] = location.hash.match(/^#(ko|en)\/([a-z-]+)$/) || [];
+        lang = language || 'ko';
+        pages = data[lang];
+        page = byId(id) || pages[0];
+        document.documentElement.lang = lang;
+        document.title = page.title + ' | Naver Mail MCP';
+        if (zoom.open) zoom.close();
+        $('.brand').href = '#' + lang + '/overview';
+        $('#npm').href = '#' + lang + '/npm';
+        $('.lang').href = '#' + t('en', 'ko') + '/' + page.id;
+        $('.lang').textContent = t('English', '한국어');
+        nav.setAttribute('aria-label', t('목차', 'Contents'));
+        expandMenu(false);
+        nav.innerHTML = pages
+          .map(
+            (p, i) =>
+              (p.group === pages[i - 1]?.group ? '' : '<h2>' + p.group + '</h2>') +
+              link(p.id, '<b>' + String(i + 1).padStart(2, '0') + '</b>' + p.title),
+          )
+          .join('');
+        const current = nav.querySelectorAll('a')[pages.indexOf(page)];
+        current.setAttribute('aria-current', 'page');
+        if (
+          current.offsetTop < nav.scrollTop ||
+          current.offsetTop + 48 > nav.scrollTop + nav.clientHeight
+        )
+          nav.scrollTop = Math.max(0, current.offsetTop - 95);
+        const back =
+          {
+            windows: 'install',
+            linux: 'install',
+            mac: 'install',
+            npm: 'install',
+            check: 'install',
+            connect: 'overview',
+            install: 'connect',
+            'windows-app': 'windows',
+            review: 'verify',
+            live: 'naver',
+            approve: 'practice',
+            naver: 'approve',
+            practice: 'verify',
+            oauth: 'vercel',
+            bearer: 'hosting',
+            ip: 'hosting',
+            vercel: 'hosting',
+            hosting: 'web',
+          }[page.id] ||
+          (['AI 연결', 'Connect your AI'].includes(page.group) ? 'connect' : 'overview');
+        const crumb =
+          '<div class="crumb"><span>' +
+          page.group +
+          ' &nbsp; / &nbsp; ' +
+          data.version +
+          '</span><button id="share">' +
+          t('링크 복사', 'Copy link') +
+          '</button></div>';
+        const trails =
+          '<div class="trails">' +
+          link(back, '<small>← ' + t('돌아가기', 'Back to') + '</small>' + byId(back).title) +
+          link(page.next, '<small>' + t('다음', 'Next') + ' →</small>' + byId(page.next).title) +
+          '</div>';
+        main.innerHTML =
+          crumb +
+          (page.id === 'overview' ? overview() : article() + trails) +
+          '<footer>' +
+          t(
+            '안내 전용 페이지입니다. 비밀번호나 인증 키를 공유하지 마세요.',
+            'Guide only. Never share passwords or keys.',
+          ) +
+          ' &nbsp; <a href="https://github.com/chaeho95/naver-mail-mcp">GitHub ↗</a> &nbsp; ' +
+          link('help', t('도움말', 'Help')) +
+          '</footer>';
+        for (const btn of main.querySelectorAll('.shot')) {
+          const img = btn.querySelector('img');
+          img.src = data.images[btn.dataset.shot];
+          btn.onclick = () => {
+            $('dialog img').src = img.src;
+            $('#caption').textContent = img.alt;
+            $('dialog button').textContent = t('닫기 ×', 'Close ×');
+            zoom.showModal();
+          };
+        }
+        for (const table of main.querySelectorAll('table')) {
+          const div = document.createElement('div');
+          div.className = 'table';
+          div.tabIndex = 0;
+          table.replaceWith(div);
+          div.append(table);
+        }
+        if (['verify', 'practice', 'approve', 'live', 'check'].includes(page.id)) {
+          for (const prompt of main.querySelectorAll('blockquote p:only-child')) {
+            const str = prompt.textContent.trim();
+            const btn = document.createElement('button');
+            btn.textContent = t('요청 문장 복사', 'Copy prompt');
+            btn.onclick = () => copy(btn, str);
+            prompt.after(btn);
+          }
+        }
+        for (const code of main.querySelectorAll('pre code')) {
+          const str = code.textContent.trim();
+          if (
+            !code.matches('.language-sh,.language-bash,.language-powershell,.language-cmd') ||
+            str.startsWith('# npm ') ||
+            str.includes('VERSION')
+          )
+            continue;
+          const btn = document.createElement('button');
+          btn.textContent = t('명령 복사', 'Copy command');
+          btn.onclick = () => copy(btn, str);
+          code.before(btn);
+        }
+        $('#share').onclick = () =>
+          copy(
+            $('#share'),
+            location.protocol === 'file:'
+              ? 'https://chaeho95.github.io/naver-mail-mcp/#' + lang + '/' + page.id
+              : location.origin + location.pathname + '#' + lang + '/' + page.id,
+          );
+        window.scrollTo(0, 0);
+        main.focus({ preventScroll: true });
+      }
+      async function copy(btn, str) {
+        const label = btn.textContent;
+        try {
+          await navigator.clipboard.writeText(str);
+          btn.textContent = t('복사됨', 'Copied');
+        } catch {
+          btn.textContent = t('직접 선택해 복사하세요', 'Select and copy manually');
+        }
+        setTimeout(() => (btn.textContent = label), 2000);
+      }
+      $('dialog button').onclick = () => zoom.close();
+      menu.onclick = () => expandMenu(!nav.classList.contains('open'));
+      nav.onclick = (e) => {
+        if (e.target.closest('a')) expandMenu(false);
+      };
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && nav.classList.contains('open')) {
+          expandMenu(false);
+          menu.focus();
+        }
+      });
+      $('.skip').onclick = (e) => {
+        e.preventDefault();
+        expandMenu(false);
+        main.focus();
+      };
+      window.addEventListener('hashchange', render);
+      render();
+    </script>
+  </body>
+</html>

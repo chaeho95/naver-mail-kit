@@ -1,0 +1,100 @@
+{
+  "name": "@chaeho95/naver-mail-mcp",
+  "version": "0.3.0-preview.6",
+  "type": "module",
+  "private": true,
+  "description": "내 AI에 네이버 메일을 연결해 분류하고, 허용한 범위에서 이동, 읽음 변경, 발송을 처리하는 개인용 MCP 서버. Self-hosted Naver Mail MCP with optional scoped approval.",
+  "license": "UNLICENSED",
+  "bin": {
+    "nmail-mcp": "./dist/cli.js"
+  },
+  "scripts": {
+    "start": "node src/cli.ts",
+    "site": "node scripts/site.mjs",
+    "prepare": "node scripts/prepare.mjs",
+    "lint": "eslint . --max-warnings=0",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.check.mjs",
+    "bench": "node bench.mjs",
+    "check": "pnpm run lint && pnpm run format:check && pnpm run typecheck && pnpm run test && pnpm run build && pnpm run bench",
+    "prepack": "node scripts/build.mjs",
+    "test:pack": "pnpm run build && node scripts/verify-package.mjs",
+    "starter": "pnpm run test:pack && node scripts/starter.mjs && node scripts/verify-plugins.mjs"
+  },
+  "engines": {
+    "node": ">=24.24.0 <25"
+  },
+  "os": [
+    "win32",
+    "darwin",
+    "linux"
+  ],
+  "files": [
+    "dist",
+    "starter/windows-access.mjs",
+    "README.md",
+    "README.en.md",
+    "README.ko.md",
+    "docs",
+    "VERIFICATION.md"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/node": "2.1.3",
+    "@modelcontextprotocol/server": "2.6.0",
+    "acme-client": "5.4.0",
+    "imapflow": "2.15.3",
+    "jose": "6.3.1",
+    "nodemailer": "11.4.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@eslint/js": "10.0.1",
+    "@modelcontextprotocol/client": "2.6.0",
+    "@types/node": "24.19.5",
+    "@types/nodemailer": "8.0.2",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "globals": "17.15.1",
+    "husky": "9.1.7",
+    "lint-staged": "17.7.1",
+    "marked": "18.4.5",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.79.0"
+  },
+  "packageManager": "pnpm@12.11.2",
+  "lint-staged": {
+    "*.{js,mjs,ts}": [
+      "eslint --fix --max-warnings=0",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": "prettier --write"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chaeho95/naver-mail-mcp.git"
+  },
+  "homepage": "https://chaeho95.github.io/naver-mail-mcp/",
+  "bugs": {
+    "url": "https://github.com/chaeho95/naver-mail-mcp/issues"
+  },
+  "keywords": [
+    "naver",
+    "mail",
+    "imap",
+    "smtp",
+    "mcp",
+    "antigravity",
+    "chatgpt",
+    "claude",
+    "gemini",
+    "mail-organization",
+    "네이버",
+    "메일"
+  ]
+}
