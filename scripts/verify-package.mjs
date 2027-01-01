@@ -27,7 +27,7 @@ function checkGuides(files) {
       );
       assert.ok(
         guide.includes(
-          'https://raw.githubusercontent.com/chaeho95/naver-mail-mcp/main/docs/assets/mail.svg',
+          'https://raw.githubusercontent.com/chaeho95/naver-mail-kit/main/docs/assets/mail.svg',
         ),
       );
     }

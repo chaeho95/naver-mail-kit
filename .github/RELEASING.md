@@ -1,10 +1,10 @@
 # Release checklist / 배포 전 검토표
 
-GitHub 저장소 이름은 `naver-mail-mcp`이고 npm 패키지 이름은 `naver-mail-kit`입니다. 설치 명령에 GitHub 저장소 이름만 넣으면 다른 패키지를 받게 됩니다.
+GitHub 저장소는 `chaeho95/naver-mail-kit`, npm 패키지는 `naver-mail-kit`입니다. 설치 후 `nmail-mcp`와 `naver-mail-kit` 명령을 모두 확인하세요.
 
-소스 루트는 `private: true`를 유지합니다. 배포할 파일은 별도의 공개용 설정으로 만드는 `naver-mail-kit-0.4.0-preview.1.tgz`입니다. 이 버전에는 `preview` 태그를 사용합니다. 검증 후에도 프로젝트 폴더 전체를 게시하지 마세요.
+소스 루트는 `private: true`를 유지합니다. 배포할 파일은 별도의 공개용 설정으로 만드는 `naver-mail-kit-0.4.0-preview.2.tgz`입니다. 이 버전에는 `preview` 태그를 사용합니다. 검증 후에도 프로젝트 폴더 전체를 게시하지 마세요.
 
-Use `naver-mail-kit` on npm. The GitHub repository name belongs to a different package on the registry. The source manifest keeps `private: true`. Only the verified distribution archive is eligible for the public npm registry under the `preview` tag. Use the same bytes for every check and the actual publish.
+The GitHub repository and npm package share the name `naver-mail-kit`. Check both the `nmail-mcp` and `naver-mail-kit` commands after installation. The source manifest keeps `private: true`. Only the verified distribution archive is eligible for the public npm registry under the `preview` tag. Use the same bytes for every check and the actual publish.
 
 ## Build and verify / 빌드와 검증
 
@@ -13,11 +13,11 @@ pnpm install --frozen-lockfile
 pnpm run check
 pnpm audit --prod
 pnpm run starter
-npm publish ./naver-mail-kit-0.4.0-preview.1.tgz --dry-run --ignore-scripts --access public --tag preview
+npm publish ./naver-mail-kit-0.4.0-preview.2.tgz --dry-run --ignore-scripts --access public --tag preview
 ```
 
-- Use the pinned Node.js and pnpm versions, Git, npm, OpenSSL 3, tar, zip and unzip. Publish only the verified npm archive as `naver-mail-mcp.tgz` with `SHA256SUMS` on GitHub Releases. Keep the legacy launcher bundle internal to compatibility tests. The archive includes the compiled app, guides, license and plugins without development dependencies.
-- 저장소에 지정된 Node.js와 pnpm, Git, npm, OpenSSL 3, tar, zip, unzip이 필요합니다. GitHub Releases에는 검증을 통과한 패키지를 `naver-mail-mcp.tgz`로 올리고 `SHA256SUMS`를 함께 제공합니다. 기존 실행 도구 묶음은 호환성 검사에만 사용합니다. 패키지에는 앱, 안내서, 라이선스와 플러그인이 들어갑니다.
+- Use the pinned Node.js and pnpm versions, Git, npm, OpenSSL 3, tar, zip and unzip. Publish only the verified npm archive as `naver-mail-kit.tgz` with `SHA256SUMS` on GitHub Releases. Keep the legacy launcher bundle internal to compatibility tests. The archive includes the compiled app, guides, license and plugins without development dependencies.
+- 저장소에 지정된 Node.js와 pnpm, Git, npm, OpenSSL 3, tar, zip, unzip이 필요합니다. GitHub Releases에는 검증을 통과한 패키지를 `naver-mail-kit.tgz`로 올리고 `SHA256SUMS`를 함께 제공합니다. 기존 실행 도구 묶음은 호환성 검사에만 사용합니다. 패키지에는 앱, 안내서, 라이선스와 플러그인이 들어갑니다.
 
 Check both local ChatGPT plugins in the Linux npm package and standard macOS Homebrew installation. Verify the practice plugin first using the path displayed in the menu. Windows does not support this local plugin. Check OAuth callback, audience, scopes and owner. Keep credentials out of all artifacts.
 
@@ -35,9 +35,9 @@ Check the same commit in Verify, Windows, macOS Homebrew and Pages. Verify the p
 
 ```sh
 npm whoami --registry=https://registry.npmjs.org/
-npm publish ./naver-mail-kit-0.4.0-preview.1.tgz --ignore-scripts --access public --tag preview --registry=https://registry.npmjs.org/
+npm publish ./naver-mail-kit-0.4.0-preview.2.tgz --ignore-scripts --access public --tag preview --registry=https://registry.npmjs.org/
 npm view naver-mail-kit@preview version dist.integrity
-npx naver-mail-kit@0.4.0-preview.1 check
+npx naver-mail-kit@0.4.0-preview.2 check
 ```
 
 [npm package settings](https://docs.npmjs.com/cli/v11/configuring-npm/package-json) · [npm publishing options](https://docs.npmjs.com/cli/v11/commands/npm-publish)

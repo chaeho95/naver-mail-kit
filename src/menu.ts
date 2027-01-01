@@ -543,13 +543,13 @@ async function mailbox(
     if (type === 3) {
       say(
         t(
-          'Gemini 웹에서 맞춤설정 → 커넥터 → + 맞춤(영어 화면은 Customize → Connectors → + Custom)이 보이면 선택하세요. Antigravity 앱은 Plugins → Installed → MCP Servers → Add MCP Server → + Custom입니다. 자신의 HTTPS 서버 주소를 입력하세요. ChatGPT와 Gemini는 사전 등록한 OAuth, Claude와 Antigravity는 지원되는 경우 개인용 Bearer 키도 쓸 수 있습니다.',
-          'In Gemini web, use Customize → Connectors → + Custom if shown. In the Antigravity app use Plugins → Installed → MCP Servers → Add MCP Server → + Custom. Enter your own HTTPS endpoint. Use pre-registered OAuth for ChatGPT and Gemini. Claude and Antigravity can also use a personal Bearer key where supported.',
+          'Gemini 웹에서 맞춤설정 → 커넥터 → + 맞춤(영어 화면은 Customize → Connectors → + Custom)이 보이면 선택하세요. Antigravity 앱은 Plugins → Installed → MCP Servers → Add MCP Server → + Custom입니다. 본인 서버의 HTTPS 주소를 입력하세요. Vercel에 배포했다면 ‘내 AI 연결’에서 MCP 주소를 복사하고 아래 안내에 따라 OAuth로 연결하세요.',
+          'In Gemini web, use Customize → Connectors → + Custom if shown. In the Antigravity app use Plugins → Installed → MCP Servers → Add MCP Server → + Custom. Use your own HTTPS endpoint. For a Vercel deployment, copy the MCP address from your server and follow the OAuth steps in the guide below.',
         ),
       );
 
       say(
-        'https://github.com/chaeho95/naver-mail-mcp/blob/main/docs/' +
+        'https://github.com/chaeho95/naver-mail-kit/blob/main/docs/' +
           t('CONNECT.ko.md', 'CONNECT.md'),
       );
       const receive =
@@ -560,10 +560,10 @@ async function mailbox(
         t(
           'Vercel에서 requires_local_import가 나오면 15분 안에 키를 만든 컴퓨터에서 직접 승인하세요. 터미널에서 ' +
             receive +
-            '를 실행해 전달 코드를 가져오세요. Vercel은 자동 승인을 지원하지 않습니다.',
+            '를 실행해 전달 코드를 가져오세요.',
           'For requires_local_import on Vercel, open a terminal on the computer that generated the key. Run ' +
             receive +
-            ' to import the code. Review and approve within 15 minutes of issue. Vercel always requires manual approval.',
+            ' to import the code. Review and approve within 15 minutes of issue.',
         ),
       );
     }

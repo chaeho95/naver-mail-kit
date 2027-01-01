@@ -8,9 +8,9 @@ First, [check that your AI lets you add a connection](CONNECT.md). You’ll need
 
 ### 1. Create your server on Vercel
 
-Open [New Project on Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fchaeho95%2Fnaver-mail-mcp). If asked to sign in, choose “Continue with GitHub” and use your own account.
+Open [New Project on Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fchaeho95%2Fnaver-mail-kit). If asked to sign in, choose “Continue with GitHub” and use your own account.
 
-The name `chaeho95/naver-mail-mcp` under “cloning from GitHub” identifies the source code. Vercel will copy it to your GitHub account. You can start here without creating a repository first.
+The name `chaeho95/naver-mail-kit` under “cloning from GitHub” identifies the source code. Vercel will copy it to your GitHub account. You can start here without creating a repository first.
 
 | Field                   | What to choose                                                                                                                          |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -91,7 +91,7 @@ This estimate assumes personal, non-commercial use, a dedicated project and data
 
 These are planning estimates with room for retries. We allowed two deliveries per batch, ten queue operations per delivery, five active CPU seconds and 60 seconds at 2 GB per invocation. Redis estimates roughly double the simulated six-folder workload. This excludes setup, normal browsing and other traffic. Check actual transfer volumes separately.
 
-[Vercel Hobby allowances](https://vercel.com/docs/plans/hobby) | [Queue pricing](https://vercel.com/docs/queues/pricing) | [Upstash Redis Free](https://upstash.com/pricing/redis) | [Test conditions](https://github.com/chaeho95/naver-mail-mcp/blob/main/VERIFICATION.md)
+[Vercel Hobby allowances](https://vercel.com/docs/plans/hobby) | [Queue pricing](https://vercel.com/docs/queues/pricing) | [Upstash Redis Free](https://upstash.com/pricing/redis) | [Test conditions](https://github.com/chaeho95/naver-mail-kit/blob/main/VERIFICATION.md)
 
 ### Check your allowance before a large job
 

@@ -22,7 +22,7 @@ goto wait
 echo 실행에 필요한 파일이 없습니다. 원래 설치한 폴더를 확인하세요.
 echo Required files are missing. Check the original installation directory.
 :wait
-echo https://github.com/chaeho95/naver-mail-mcp
+echo https://github.com/chaeho95/naver-mail-kit
 if "%NMAIL_ACTION%"=="--check" exit /b 1
 pause
 exit /b 1

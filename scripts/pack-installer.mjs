@@ -66,16 +66,16 @@ export function packInstaller(destination) {
     if (pkg.name === 'naver-mail-kit') {
       for (const file of ['README.md', 'README.en.md']) {
         const path = join(stage, file);
-        const repo = 'https://github.com/chaeho95/naver-mail-mcp';
+        const repo = 'https://github.com/chaeho95/naver-mail-kit';
         const readme = readFileSync(path, 'utf8')
           .replace(
-            repo + '/releases/download/v' + pkg.version + '/naver-mail-mcp.tgz',
+            repo + '/releases/download/v' + pkg.version + '/naver-mail-kit.tgz',
             pkg.name + '@' + pkg.version,
           )
           .replaceAll('](./README.', '](' + repo + '/blob/main/README.')
           .replaceAll(
             '](docs/assets/mail.svg)',
-            '](https://raw.githubusercontent.com/chaeho95/naver-mail-mcp/main/docs/assets/mail.svg)',
+            '](https://raw.githubusercontent.com/chaeho95/naver-mail-kit/main/docs/assets/mail.svg)',
           )
           .replaceAll('](LICENSE)', '](' + repo + '/blob/main/LICENSE)')
           .replaceAll('](VERIFICATION.md)', '](' + repo + '/blob/main/VERIFICATION.md)');

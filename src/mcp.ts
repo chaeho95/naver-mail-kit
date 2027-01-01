@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { readMail, type Credentials } from './mail.ts';
 
 export function mailServer(credentials: Credentials, flow?: Workflow, oauthScopes?: string[]) {
-  const mcp = new McpServer({ name: 'naver-mail-mcp', version: '0.4.0-preview.1' });
+  const mcp = new McpServer({ name: 'naver-mail-mcp', version: '0.4.0-preview.2' });
   const auth = oauthScopes
     ? { _meta: { securitySchemes: [{ type: 'oauth2', scopes: oauthScopes }] } }
     : {};

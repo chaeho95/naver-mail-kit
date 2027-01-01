@@ -1,6 +1,6 @@
 # 검증 범위 / Verification scope
 
-[한국어 연결 안내](docs/CONNECT.ko.md) · [English setup](docs/CONNECT.md) · [Verify](https://github.com/chaeho95/naver-mail-mcp/actions/workflows/ci.yml) · [Windows](https://github.com/chaeho95/naver-mail-mcp/actions/workflows/windows.yml) · [Mac Homebrew](https://github.com/chaeho95/naver-mail-mcp/actions/workflows/macos.yml)
+[한국어 연결 안내](docs/CONNECT.ko.md) · [English setup](docs/CONNECT.md) · [Verify](https://github.com/chaeho95/naver-mail-kit/actions/workflows/ci.yml) · [Windows](https://github.com/chaeho95/naver-mail-kit/actions/workflows/windows.yml) · [Mac Homebrew](https://github.com/chaeho95/naver-mail-kit/actions/workflows/macos.yml)
 
 ## 웹 연결 확인 / Verify your web connection
 

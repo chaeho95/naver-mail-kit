@@ -392,6 +392,8 @@ test('AI 연결에서 로컬 설정과 플러그인을 모드별로 분리하고
   assert.match(practice, /Claude Desktop/);
   assert.match(practice, /list_folders.*INBOX.*demo/u);
   assert.match(practice, /requires_local_import.*15분.*receive/u);
+  assert.match(practice, /내 AI 연결.*MCP 주소.*OAuth/u);
+  assert.doesNotMatch(practice, /사전 등록한 OAuth|Vercel은 자동 승인을 지원하지 않습니다/u);
   assert.match(
     practice,
     /pending_owner_approval.*Naver Mail MCP.*승인 대기 및 되돌리기.*AI 자동 승인 범위 설정.*autoApprove: true/su,
@@ -399,7 +401,7 @@ test('AI 연결에서 로컬 설정과 플러그인을 모드별로 분리하고
   assert.match(practice, /auto_executed.*duplicate_blocked.*result_unknown.*재시도하지/u);
   assert.match(practice, /맞춤설정 → 커넥터 → [+] 맞춤/u);
   assert.ok(
-    practice.includes('https://github.com/chaeho95/naver-mail-mcp/blob/main/docs/CONNECT.ko.md'),
+    practice.includes('https://github.com/chaeho95/naver-mail-kit/blob/main/docs/CONNECT.ko.md'),
   );
   assert.match(practice, /Connectors → [+] Custom/u);
   assert.match(practice, /MCP Servers → Add MCP Server/u);

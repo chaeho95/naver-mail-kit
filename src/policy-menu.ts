@@ -182,12 +182,12 @@ export async function policyMenu(state: State, ask: Ask, language: 'ko' | 'en'):
           );
       } else
         say(
-          '이 계정의 자동 승인을 모두 해제합니다.',
-          'This disables all auto-approval for this account.',
+          '이 계정의 로컬 및 공인 IP 서버 자동 승인을 해제합니다.',
+          'This disables auto-approval for local and public IP connections on this account.',
         );
       say(
-        '기존 승인 대기 요청에는 적용되지 않습니다. Vercel에서는 항상 직접 승인합니다.',
-        'Existing pending requests are unchanged. Vercel always requires manual approval.',
+        '기존 승인 대기 요청에는 적용되지 않습니다. Vercel의 자동 승인은 웹에서 AI 연결별로 설정하세요.',
+        'Existing pending requests are unchanged. Configure auto-approval separately for each AI connection on your Vercel site.',
       );
       const code = String(randomInt(1000, 10000));
       if (

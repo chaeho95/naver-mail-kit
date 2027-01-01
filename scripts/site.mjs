@@ -12,7 +12,7 @@ const escape = (str) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
 const roots = { CONNECT: 'overview', HOSTING: 'vercel', NAVER: 'naver', README: 'overview' };
-const repository = 'https://github.com/chaeho95/naver-mail-mcp';
+const repository = 'https://github.com/chaeho95/naver-mail-kit';
 function render(lang) {
   // A source checkout must be able to bootstrap before devDependencies exist.
   const { Marked } = createRequire(import.meta.url)('marked');

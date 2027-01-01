@@ -21,12 +21,13 @@ const routes = [
   'help',
 ];
 const noOtherGuides =
-  /Desktop|Codex CLI|Antigravity|Claude Code|\bWSL\b|start\.(?:html|cmd|sh)|시작 파일|NaverMail-Start|Download ZIP|installer\.tgz|naver-mail-mcp-guide|(?:[\w-]+\.)+vercel\.app/iu;
+  /Desktop|Codex CLI|Antigravity|Claude Code|\bWSL\b|start\.(?:html|cmd|sh)|시작 파일|NaverMail-Start|Download ZIP|installer\.tgz|naver-mail-(?:mcp|kit)-guide|(?:[\w-]+\.)+vercel\.app/iu;
 test('README는 GitHub 릴리스 설치와 한영 웹 연결을 구분하고 실제 서비스 주소를 예시로 쓰지 않는다', () => {
   assert.equal(pkg.private, true);
   assert.equal(pkg.license, 'MIT');
   assert.equal(pkg.engines.node, '>=24.24.0 <25 || >=26.15.1 <27');
-  assert.equal(pkg.homepage, 'https://chaeho95.github.io/naver-mail-mcp/');
+  assert.equal(pkg.name, 'naver-mail-kit');
+  assert.equal(pkg.homepage, 'https://chaeho95.github.io/naver-mail-kit/');
   assert.match(read('docs/assets/mail.svg'), />ChatGPT\s+[/]\s+Claude\s+[/]\s+Gemini<[/]text>/u);
   for (const [lang, filename, other] of [
     ['ko', 'README.md', 'README.en.md'],
@@ -45,10 +46,9 @@ test('README는 GitHub 릴리스 설치와 한영 웹 연결을 구분하고 실
       ),
     );
     assert.ok(main.includes('](LICENSE)') && main.includes('docs/assets/mail.svg'));
-    const target =
-      'https://github.com/chaeho95/naver-mail-mcp/releases/download/v' +
-      pkg.version +
-      '/naver-mail-mcp.tgz';
+    const releases = 'https://github.com/chaeho95/naver-mail-kit/releases';
+    assert.ok(main.includes('](' + releases + '/tag/v' + pkg.version + ')'));
+    const target = releases + '/download/v' + pkg.version + '/naver-mail-kit.tgz';
     const start = lang === 'ko' ? 'nmail-mcp start' : 'nmail-mcp start --lang en';
     assert.deepEqual(main.match(/^npm (?:install|i)\b.*$/gmu), ['npm install --global ' + target]);
     assert.ok(main.includes('npm install --global ' + target + '\n' + start + '\n'));
@@ -56,7 +56,7 @@ test('README는 GitHub 릴리스 설치와 한영 웹 연결을 구분하고 실
     const prefix = pkg.homepage + '#' + lang + '/';
     for (const id of ['overview', ...apps, 'vercel', 'practice', 'naver', 'approval', 'help'])
       assert.ok(main.includes(prefix + id + ')'), id);
-    for (const [, hash] of main.matchAll(/github\.io\/naver-mail-mcp\/#([^)]+)/gu))
+    for (const [, hash] of main.matchAll(/github\.io\/naver-mail-kit\/#([^)]+)/gu))
       assert.ok(
         routes.some((id) => hash === lang + '/' + id),
         hash,
@@ -166,7 +166,7 @@ test('한국어와 영어의 웹 가이드 목록과 링크가 모두 유효하�
     assert.ok(
       page('vercel').includes(
         'https://vercel.com/new/clone?repository-url=' +
-          encodeURIComponent('https://github.com/chaeho95/naver-mail-mcp'),
+          encodeURIComponent('https://github.com/chaeho95/naver-mail-kit'),
       ),
     );
     for (const key of [

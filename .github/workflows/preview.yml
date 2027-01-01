@@ -6,18 +6,18 @@ on:
 permissions: {}
 
 concurrency:
-  group: github-preview-v0.4.0-preview.1
+  group: github-preview-v0.4.0-preview.2
   cancel-in-progress: false
 
 env:
-  TAG: v0.4.0-preview.1
-  PACKAGE: naver-mail-kit-0.4.0-preview.1.tgz
-  ASSET: naver-mail-mcp.tgz
+  TAG: v0.4.0-preview.2
+  PACKAGE: naver-mail-kit-0.4.0-preview.2.tgz
+  ASSET: naver-mail-kit.tgz
 
 jobs:
   verify:
     if: >-
-      github.repository == 'chaeho95/naver-mail-mcp' &&
+      github.repository == 'chaeho95/naver-mail-kit' &&
       !github.event.repository.fork &&
       github.event.repository.visibility == 'public' &&
       github.ref == 'refs/heads/main'
@@ -103,9 +103,9 @@ jobs:
 
           This preview supports Naver Mail only. Run `nmail-mcp start --lang en` after installation.
 
-          **한국어** — [ChatGPT, Claude, Gemini 웹 연결 안내](https://chaeho95.github.io/naver-mail-mcp/#ko/overview)
+          **한국어** — [ChatGPT, Claude, Gemini 웹 연결 안내](https://chaeho95.github.io/naver-mail-kit/#ko/overview)
 
-          **English** — [Connect ChatGPT, Claude or Gemini on the web](https://chaeho95.github.io/naver-mail-mcp/#en/overview)
+          **English** — [Connect ChatGPT, Claude or Gemini on the web](https://chaeho95.github.io/naver-mail-kit/#en/overview)
           NOTES
 
           repo="repos/$GITHUB_REPOSITORY"

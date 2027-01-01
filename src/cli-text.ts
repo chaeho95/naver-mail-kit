@@ -3,7 +3,7 @@ import { Usage } from './state.ts';
 export type Language = 'ko' | 'en';
 
 const title =
-  'nmail-mcp 0.4.0-preview.1 | Node.js 24.24.0+ (24.x) / 26.15.1+ (26.x) | Windows, macOS, Linux';
+  'nmail-mcp 0.4.0-preview.2 | Node.js 24.24.0+ (24.x) / 26.15.1+ (26.x) | Windows, macOS, Linux';
 export const help = {
   ko:
     title +
