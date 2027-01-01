@@ -2,8 +2,8 @@ class NaverMailMcp < Formula
   desc "Connect your AI to a self-hosted Naver Mail MCP server"
   homepage "https://github.com/chaeho95/naver-mail-kit"
   url "https://github.com/chaeho95/naver-mail-kit.git",
-      revision: "b251ef76997912f8a1a4d2e1d084ac4b0b5aa33f"
-  version "0.4.0"
+      revision: "31dff6a61298693ad25a633c857ba28002c079db"
+  version "0.4.1"
   license "MIT"
 
   depends_on "node@24"
