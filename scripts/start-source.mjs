@@ -44,7 +44,6 @@ function fingerprint() {
     'scripts/pack-installer.mjs',
     'scripts/site.mjs',
     'scripts/guide.template.html',
-    'scripts/screenshots.mjs',
     'scripts/make-plugins.mjs',
     ...guides,
     ...readdirSync(path('src'))

@@ -99,9 +99,9 @@ jobs:
           printf '%s  %s\n' "${EXPECTED#sha256:}" "$ASSET" > SHA256SUMS
           sha256sum --check --strict SHA256SUMS
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
-          **한국어** — Windows와 Linux는 Node.js와 npm으로 설치하세요. [설치와 AI 연결](https://chaeho95.github.io/naver-mail-mcp/#ko/install) · [Mac Homebrew](https://chaeho95.github.io/naver-mail-mcp/#ko/mac)
+          **한국어** — [ChatGPT, Claude, Gemini 웹 연결 안내](https://chaeho95.github.io/naver-mail-mcp/#ko/overview)
 
-          **English** — Install with Node.js and npm on Windows or Linux. [Install and connect your AI](https://chaeho95.github.io/naver-mail-mcp/#en/install) · [Homebrew on Mac](https://chaeho95.github.io/naver-mail-mcp/#en/mac)
+          **English** — [Connect ChatGPT, Claude or Gemini on the web](https://chaeho95.github.io/naver-mail-mcp/#en/overview)
           NOTES
 
           repo="repos/$GITHUB_REPOSITORY"

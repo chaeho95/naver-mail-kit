@@ -19,11 +19,10 @@ echo Install Node.js for Windows with npm and reopen this launcher. Use 26.15.1 
 echo https://nodejs.org/en/download
 goto wait
 :missing
-echo GitHub의 Actions - Verify에서 시작용 ZIP을 받아 모두 풀고 그 안의 start.cmd를 여세요.
-echo Get the starter ZIP from GitHub Actions - Verify, extract it and open start.cmd inside.
-echo https://github.com/chaeho95/naver-mail-mcp/actions/workflows/ci.yml
+echo 실행에 필요한 파일이 없습니다. 원래 설치한 폴더를 확인하세요.
+echo Required files are missing. Check the original installation directory.
 :wait
-echo docs\WINDOWS.ko.md / docs\WINDOWS.md
+echo https://github.com/chaeho95/naver-mail-mcp
 if "%NMAIL_ACTION%"=="--check" exit /b 1
 pause
 exit /b 1

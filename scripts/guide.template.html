@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-SCRIPT_HASH'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-SCRIPT_HASH'; base-uri 'none'; form-action 'none'"
     />
     <meta name="referrer" content="no-referrer" />
     <meta
       name="description"
-      content="네이버 메일을 내 AI에 연결하는 설치 가이드. Connect Naver Mail to ChatGPT, Claude, Gemini Web or Antigravity."
+      content="ChatGPT, Claude, Gemini 웹에서 네이버 메일을 연결하고 정리하세요. Connect Naver Mail to your AI on the web."
     />
     <title>Naver Mail MCP | 사용 가이드</title>
     <style>
@@ -94,7 +94,6 @@
       }
       .bar a,
       nav a,
-      .pick a,
       .trails a,
       .jump a {
         text-decoration: none;
@@ -271,7 +270,7 @@
         background: radial-gradient(circle at 100% 0, #086552, transparent 50%), #073c35;
       }
       .hero + h2,
-      .pick + h2 {
+      .systems + h2 {
         margin-top: 24px;
         margin-bottom: 10px;
       }
@@ -315,66 +314,74 @@
         border-radius: 12px;
         padding: 15px 18px;
       }
-      .pick {
-        display: grid;
-        gap: 10px;
-      }
-      .pick section {
-        display: grid;
-        grid-template-columns: minmax(90px, 0.65fr) minmax(0, 3fr);
-        align-items: center;
-        gap: 12px;
-        padding: 12px 16px;
-        border: 1px solid var(--line);
-        border-radius: 14px;
-        min-width: 0;
-      }
-      .pick section:focus-within {
-        border-color: var(--green);
-      }
       .jump a:hover,
-      .pick a:hover,
       .trails a:hover {
         background: #effaf3;
         border-color: #58aa8a;
       }
-      .minor {
-        color: var(--muted);
-        font-size: 14px;
+      .jump {
+        margin: 18px 0;
       }
-      .pick a,
       .jump a {
         display: inline-flex;
         align-items: center;
-        justify-content: center;
         min-height: 44px;
-      }
-      .pick h3 {
-        font-size: 18px;
-        margin: 0;
-        letter-spacing: -0.03em;
-      }
-      .pick section > div {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 7px;
-      }
-      .pick a {
-        text-align: center;
-        line-height: 1.35;
-        overflow-wrap: anywhere;
-      }
-      .pick a,
-      .jump a {
         background: #f5faf7;
-        padding: 6px 9px;
+        padding: 7px 12px;
         font-size: 14px;
-        border-radius: 7px;
+        border-radius: 9px;
         font-weight: 650;
         border: 1px solid #d6ece2;
       }
-      .jump {
-        margin: 20px 0;
+      .minor {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .value-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 10px 12px;
+        margin: 8px 0;
+        border-radius: 12px;
+        background: #f0f8f4;
+      }
+      .value-row b {
+        font-size: 14px;
+      }
+      .value-row code {
+        flex: 1 1 220px;
+        min-width: 0;
+        background: none;
+        user-select: all;
+      }
+      .value-row button {
+        font-weight: 700;
+        font-size: 14px;
+        color: var(--green);
+        padding: 6px 12px;
+        background: white;
+        border: 1px solid #c7dbd1;
+        border-radius: 7px;
+      }
+      .value-row button:hover {
+        border-color: var(--green);
+      }
+      details {
+        background: #f7faf9;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin: 24px 0;
+      }
+      summary {
+        font-weight: 700;
+        cursor: pointer;
+        color: var(--green);
+      }
+      details[open] summary {
+        margin-bottom: 12px;
       }
       article {
         max-width: 770px;
@@ -475,53 +482,6 @@
         background: #f3f8f5;
         color: var(--ink);
       }
-      .shot {
-        display: block;
-        width: 100%;
-        padding: 14px;
-        margin: 14px 0 24px;
-        border: 1px solid var(--line);
-        background: #f5f8f7;
-        border-radius: 12px;
-        cursor: zoom-in;
-      }
-      .shot img {
-        display: block;
-        margin: auto;
-        max-width: 100%;
-        max-height: 410px;
-        object-fit: contain;
-        border-radius: 7px;
-      }
-      .shot span,
-      dialog span {
-        display: block;
-        font-size: 13px;
-        margin-top: 10px;
-        color: var(--muted);
-      }
-      dialog {
-        padding: 16px;
-        border: 0;
-        border-radius: 16px;
-        max-width: 96vw;
-        max-height: 94dvh;
-      }
-      dialog::backdrop {
-        background: #051f1fc9;
-      }
-      dialog button {
-        display: block;
-        margin: 0 0 8px auto;
-        font-size: 14px;
-        font-weight: 700;
-      }
-      dialog img {
-        max-width: calc(96vw - 32px);
-        max-height: 74dvh;
-        display: block;
-        object-fit: contain;
-      }
       .trails {
         display: flex;
         align-items: stretch;
@@ -616,19 +576,6 @@
         .frame {
           padding: 0 14px;
         }
-        .pick {
-          grid-template-columns: 1fr;
-          gap: 8px;
-        }
-        .pick section {
-          grid-template-columns: minmax(0, 1fr);
-          gap: 6px;
-          padding: 9px 12px;
-        }
-        .pick section > div {
-          grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.84fr) minmax(0, 1.15fr);
-          gap: 5px;
-        }
         #setup-link {
           padding: 0 9px;
         }
@@ -649,13 +596,6 @@
           grid-column: 2;
           line-height: 1.5;
         }
-        .pick a {
-          padding: 6px 2px;
-          font-size: 13px;
-        }
-        .pick h3 {
-          font-size: 16px;
-        }
         .hero {
           padding: 22px 18px;
           border-radius: 16px;
@@ -673,9 +613,6 @@
         }
         .trails a {
           padding: 11px;
-        }
-        .shot {
-          padding: 8px;
         }
         h2 {
           font-size: 21px;
@@ -702,9 +639,6 @@
         #setup-link {
           padding-inline: 6px;
         }
-        .pick section {
-          padding-inline: 9px;
-        }
       }
     </style>
   </head>
@@ -720,7 +654,7 @@
           >Naver Mail MCP</a
         >
         <a class="repo" href="https://github.com/chaeho95/naver-mail-mcp">GitHub ↗</a>
-        <a id="setup-link" href="#ko/install">설치</a>
+        <a id="setup-link" href="#ko/vercel">Vercel</a>
         <a class="lang" href="#en/overview">English</a>
         <button id="menu" aria-expanded="false" aria-controls="nav">목차</button>
       </div>
@@ -736,16 +670,12 @@
         >
       </main>
     </div>
-    <dialog aria-labelledby="caption">
-      <button>닫기</button><img alt="" /><span id="caption"></span>
-    </dialog>
     <script>
       const data = {};
       const $ = (s) => document.querySelector(s),
         main = $('main'),
         nav = $('nav'),
-        menu = $('#menu'),
-        zoom = $('dialog');
+        menu = $('#menu');
       let lang, pages, page;
       const t = (ko, en) => (lang === 'ko' ? ko : en);
       const link = (id, text, label) =>
@@ -759,34 +689,6 @@
         text +
         '</a>';
       const byId = (id) => pages.find((p) => p.id === id);
-      function cards() {
-        const labels = {
-          'chatgpt-desktop': 'Desktop',
-          'chatgpt-web': t('웹 플러그인', 'Web plugin'),
-          'claude-desktop': 'Desktop',
-          'claude-web': t('웹', 'Web'),
-          'gemini-web': t('웹', 'Web'),
-        };
-        return (
-          '<div class="pick">' +
-          ['ChatGPT', 'Claude', 'Gemini']
-            .map(
-              (name) =>
-                '<section><h3>' +
-                name +
-                '</h3><div>' +
-                pages
-                  .filter((p) => p.group === name)
-                  .map(({ id, title }) =>
-                    link(id, labels[id] ?? title, labels[id] ? name + ' ' + labels[id] : title),
-                  )
-                  .join('') +
-                '</div></section>',
-            )
-            .join('') +
-          '</div>'
-        );
-      }
       function jump(ids) {
         return (
           '<div class="jump">' +
@@ -794,126 +696,120 @@
           '</div>'
         );
       }
-      function setup() {
-        const systems = [
-          ['mac', 'Mac', t('Homebrew로 설치', 'Install with Homebrew')],
-          ['windows', 'Windows', t('Node.js와 npm으로 설치', 'Use Node.js and npm')],
-          ['linux', 'Linux', t('Node.js와 npm으로 설치', 'Use Node.js and npm')],
-        ];
-        return (
-          '<div class="systems">' +
-          systems
-            .map(([id, name, detail]) => link(id, '<b>' + name + '</b><span>' + detail + '</span>'))
-            .join('') +
-          '</div>'
-        );
-      }
       function overview() {
+        const apps = pages.filter((p) => p.id.endsWith('-web'));
         return (
           '<div class="hero"><h1>' +
           page.title +
           '</h1><p>' +
           t(
-            '“최근 메일 10건을 제목만 보고 분류해 줘.” 쓰고 있는 AI에 내 메일함을 연결하고 이렇게 요청해 보세요.',
-            '“Group my last 10 emails by subject.” Connect your mailbox to the AI you use and try asking in your own words.',
+            '“최근 메일을 업무, 배송, 광고로 나눠 줘.” 평소 쓰는 AI에 이렇게 요청해 보세요.',
+            '“Group recent emails into work, deliveries and promotions.” Try asking the AI you already use.',
           ) +
           '</p></div><h2>' +
           t('어떤 AI를 쓰시나요?', 'Which AI do you use?') +
-          '</h2><p class="minor">' +
-          t(
-            '사용 중인 앱에서 연결하는 방법을 확인하세요. 웹에서는 ',
-            'Choose the app you use. Web apps require ',
-          ) +
-          link('web', t('내 HTTPS 서버', 'your own HTTPS server')) +
-          t('가 필요합니다.', '.') +
-          '</p>' +
-          cards() +
-          '<h2>' +
-          t('내 컴퓨터에 설치하기', 'Install on your computer') +
           '</h2>' +
-          setup() +
-          '<p class="minor">' +
-          link('npm', t('npm 설치 안내', 'Install with npm')) +
-          ' &nbsp; · &nbsp; ' +
-          link('install', t('설치 방법 비교', 'Compare setup options')) +
-          '</p>' +
-          notice(
-            t(
-              '이 프로젝트는 공용 MCP 서버나 접속 주소를 제공하지 않습니다. 이 안내 페이지의 주소를 AI에 입력하지 마세요.',
-              'This project does not provide a hosted MCP server. Do not enter this guide’s URL in your AI app.',
-            ),
-          ) +
+          '<div class="systems">' +
+          apps
+            .map(({ id, title }) =>
+              link(
+                id,
+                '<b>' +
+                  title +
+                  '</b><span>' +
+                  (id === 'claude-web'
+                    ? t('고정 키 또는 OAuth', 'Key or OAuth')
+                    : t('OAuth 로그인', 'OAuth sign-in')) +
+                  '</span>',
+                title,
+              ),
+            )
+            .join('') +
+          '</div>' +
           '<h2>' +
-          t('연결을 마쳤다면', 'After setup') +
-          '</h2><p>' +
+          t('처음 연결한다면', 'First connection') +
+          '</h2><ol><li>' +
           t(
-            'AI 대화창에서 연습 메일을 확인하세요. 기본은 직접 승인입니다. 메일 프로그램 첫 화면의 ‘AI 자동 승인 범위 설정’에서 원하는 폴더와 받는 주소를 미리 허용할 수 있습니다. Vercel은 직접 승인만 지원합니다.',
-            'Test the practice mailbox in AI chat. Review requests yourself by default or preapprove specific folders and recipients under “Set AI auto-approval rules” in the mail program. Vercel always needs manual review.',
+            '위에서 내 AI를 선택해 계정에 연결 메뉴가 있는지 확인하세요.',
+            'Choose your AI above and check that your account can add a connector.',
           ) +
-          '</p>' +
-          jump(['verify', 'review', 'naver', 'help'])
+          '</li><li>' +
+          link('vercel', t('내 Vercel에 서버를 만들고', 'Deploy to your Vercel account')) +
+          t(' 받은 주소를 AI에 등록하세요.', ', then add your own server address to the AI.') +
+          '</li><li>' +
+          link('practice', t('연습 메일', 'Check sample mail')) +
+          t('로 확인한 다음 ', ', then ') +
+          link('naver', t('네이버 계정', 'connect your Naver account')) +
+          t('을 연결하세요.', '.') +
+          '</li></ol><div class="notice"><span>' +
+          t(
+            '이 프로젝트는 공용 MCP 서버나 접속 주소를 제공하지 않습니다. GitHub Pages는 안내 전용입니다. Vercel에서 이동, 읽음 변경, 발송은 15분 안에 ',
+            'This project does not provide a hosted MCP server. GitHub Pages only hosts this guide. On Vercel, moves, read status changes and sending need ',
+          ) +
+          link('approval', t('PC에서 직접 승인', 'your approval on a computer')) +
+          t('해야 합니다.', ' within 15 minutes.') +
+          '</span></div>'
         );
-      }
-      function notice(html) {
-        return '<div class="notice"><span>' + html + '</span></div>';
       }
       function article() {
-        const id = page.id;
-        let before = '',
-          after = '';
-        if (id === 'install') {
-          before = setup();
-          after = jump(['npm', 'check']);
-        }
-        if (id === 'windows-app') before = jump(['windows']);
-        if (id === 'connect') after = jump(['web', 'windows-app', 'cli']);
-        if (id === 'verify') after = jump(['review', 'help']);
-        if (id.endsWith('-web'))
-          before = notice(
-            t(
-              '준비물은 본인의 HTTPS 주소와 앱에서 지원하는 인증 방식입니다. ',
-              'You need your own HTTPS URL and a supported authentication method. ',
-            ) + link('web', t('서버 준비부터 보기 →', 'Prepare your server →')),
-          );
-        if (id === 'chatgpt-desktop')
-          before = notice(
-            link('mac', t('Mac에서 Homebrew로 설치', 'Homebrew on Mac')) +
-              t(
-                ' · 기본 설치 경로에서는 연습용과 실계정용 플러그인이 모두 포함됩니다. 처음에는 NaverMail-Practice.zip만 가져오세요. ',
-                ' · A standard installation includes both the practice and personal plugins. Import only NaverMail-Practice.zip to start. ',
-              ) +
-              link('linux', t('Linux 설치 방법', 'Linux setup')),
-          );
-        if (id === 'antigravity-app')
-          before = notice(
-            link(
-              'web',
-              t(
-                '원격 연결을 위한 내 HTTPS 서버 준비하기',
-                'Prepare your HTTPS server for a remote connection',
-              ),
-            ),
-          );
-        if (['chatgpt-desktop', 'claude-desktop', 'antigravity-app'].includes(id))
-          before += notice(
-            link('install', t('내 컴퓨터에 설치하기', 'Install on your computer')) +
-              t(
-                ' · 메일 프로그램을 여세요. 터미널에서 ‘AI 에이전트 연결하기’ 옆의 번호를 입력하고 Enter를 누르세요. 다음 화면에서 ‘연습 메일로 연결’을 같은 방법으로 고르세요. ',
-                ' · Open the mail program. In the terminal, type the number beside “Connect an AI agent” and press Enter. Choose “Try sample mail” the same way on the next screen. ',
-              ) +
-              link('check', t('설정 순서 보기', 'Setup steps')),
-          );
-        if (id === 'web') after = jump(['hosting', 'oauth', 'bearer']);
-        if (id === 'hosting') after = jump(['vercel', 'ip']);
-        if (id === 'vercel') after = jump(['oauth', 'bearer']);
-        if (id === 'practice') after = jump(['manual']);
-        if (id === 'check') after = cards() + jump(['help']);
-        if (id === 'windows') after = jump(['windows-app']);
-        if (id === 'live' || id === 'naver') after = jump(['local-storage', 'disconnect']);
-        return (
-          '<h1>' + page.title + '</h1>' + before + '<article>' + page.html + '</article>' + after
-        );
+        return '<h1>' + page.title + '</h1><article>' + page.html + '</article>';
       }
+      function valueRow(label, value) {
+        const row = document.createElement('div');
+        row.className = 'value-row';
+        const title = document.createElement('b'),
+          code = document.createElement('code'),
+          button = document.createElement('button');
+        title.textContent = label;
+        code.textContent = value;
+        button.textContent = t('복사', 'Copy');
+        button.setAttribute('aria-label', label + t(' 복사', ' copy'));
+        button.onclick = () => copy(button, value);
+        row.append(title, code, button);
+        return row;
+      }
+      function setupTools() {
+        const article = main.querySelector('article');
+        if (!article) return;
+        const optional = [...article.querySelectorAll('h2')].find((el) =>
+          /^(선택 사항|Optional)/u.test(el.textContent),
+        );
+        if (optional) {
+          const extra = document.createElement('details'),
+            label = document.createElement('summary');
+          label.textContent = optional.textContent;
+          extra.append(label);
+          optional.replaceWith(extra);
+          while (extra.nextSibling) extra.append(extra.nextSibling);
+          extra.open = page.id === 'vercel' && /\/(?:bearer|approval)$/u.test(previous);
+        }
+        if (page.id === 'oauth') {
+          const key = [...article.querySelectorAll('tr')].find(
+            (row) => row.cells[0]?.textContent === 'NMAIL_EXPIRES',
+          );
+          if (key) {
+            const expires = new Date(Date.now() + 29 * 86400000).toISOString();
+            key.cells[1].append(valueRow(t('조회용 UTC', 'Read-only UTC'), expires));
+          }
+        }
+        if (
+          data.host &&
+          location.origin === 'https://' + data.host &&
+          (page.id === 'vercel' ||
+            page.id === 'oauth' ||
+            page.id.endsWith('-web') ||
+            page.id === 'bearer')
+        ) {
+          const target = page.id === 'vercel' ? article.querySelectorAll('h2')[1] : null;
+          const rows = [
+            valueRow(t('내 MCP 주소', 'My MCP URL'), location.origin + '/api/agent-mcp'),
+            valueRow('NMAIL_HOST', data.host),
+          ];
+          if (target) target.after(...rows);
+          else article.prepend(...rows);
+        }
+      }
+      let previous = '';
       function expandMenu(show) {
         nav.classList.toggle('open', show);
         menu.setAttribute('aria-expanded', String(show));
@@ -927,10 +823,8 @@
         page = byId(id) || pages[0];
         document.documentElement.lang = lang;
         document.title = page.title + ' | Naver Mail MCP';
-        if (zoom.open) zoom.close();
         $('.brand').href = '#' + lang + '/overview';
-        $('#setup-link').href = '#' + lang + '/install';
-        $('#setup-link').textContent = t('설치', 'Install');
+        $('#setup-link').href = '#' + lang + '/vercel';
         $('.lang').href = '#' + t('en', 'ko') + '/' + page.id;
         $('.lang').textContent = t('English', '한국어');
         nav.setAttribute('aria-label', t('목차', 'Contents'));
@@ -949,34 +843,7 @@
           current.offsetTop + 48 > nav.scrollTop + nav.clientHeight
         )
           nav.scrollTop = Math.max(0, current.offsetTop - 95);
-        const back =
-          {
-            windows: 'install',
-            linux: 'install',
-            mac: 'install',
-            npm: 'install',
-            check: 'install',
-            connect: 'overview',
-            cli: 'connect',
-            'claude-code': 'cli',
-            'antigravity-cli': 'cli',
-            'codex-cli': 'cli',
-            install: 'connect',
-            'windows-app': 'windows',
-            review: 'verify',
-            live: 'naver',
-            approve: 'practice',
-            naver: 'approve',
-            practice: 'verify',
-            oauth: 'vercel',
-            bearer: 'hosting',
-            ip: 'hosting',
-            vercel: 'hosting',
-            hosting: 'web',
-          }[page.id] ||
-          (['AI 연결', 'Connect your AI', 'ChatGPT', 'Claude', 'Gemini'].includes(page.group)
-            ? 'connect'
-            : 'overview');
+        const back = page.back;
         const crumb =
           '<div class="crumb"><span>' +
           page.group +
@@ -986,10 +853,15 @@
           t('링크 복사', 'Copy link') +
           '</button></div>';
         const trails =
-          '<div class="trails">' +
-          link(back, '<small>← ' + t('돌아가기', 'Back to') + '</small>' + byId(back).title) +
-          link(page.next, '<small>' + t('다음', 'Next') + ' →</small>' + byId(page.next).title) +
-          '</div>';
+          page.id === 'vercel'
+            ? jump(['oauth', 'bearer'])
+            : '<div class="trails">' +
+              link(back, '<small>← ' + t('돌아가기', 'Back to') + '</small>' + byId(back).title) +
+              link(
+                page.next,
+                '<small>' + t('다음', 'Next') + ' →</small>' + byId(page.next).title,
+              ) +
+              '</div>';
         main.innerHTML =
           crumb +
           (page.id === 'overview' ? overview() : article() + trails) +
@@ -1004,16 +876,8 @@
           '</a> &nbsp; ' +
           link('help', t('도움말', 'Help')) +
           '</footer>';
-        for (const btn of main.querySelectorAll('.shot')) {
-          const img = btn.querySelector('img');
-          img.src = data.images[btn.dataset.shot];
-          btn.onclick = () => {
-            $('dialog img').src = img.src;
-            $('#caption').textContent = img.alt;
-            $('dialog button').textContent = t('닫기 ×', 'Close ×');
-            zoom.showModal();
-          };
-        }
+        setupTools();
+        previous = location.hash;
         for (const table of main.querySelectorAll('table')) {
           const div = document.createElement('div');
           div.className = 'table';
@@ -1021,7 +885,7 @@
           table.replaceWith(div);
           div.append(table);
         }
-        if (['verify', 'practice', 'approve', 'live', 'check'].includes(page.id)) {
+        if (['practice', 'naver', 'approval'].includes(page.id)) {
           for (const prompt of main.querySelectorAll('blockquote p:only-child')) {
             const str = prompt.textContent.trim();
             const btn = document.createElement('button');
@@ -1064,7 +928,6 @@
         }
         setTimeout(() => (btn.textContent = label), 2000);
       }
-      $('dialog button').onclick = () => zoom.close();
       menu.onclick = () => expandMenu(!nav.classList.contains('open'));
       nav.onclick = (e) => {
         if (e.target.closest('a')) expandMenu(false);

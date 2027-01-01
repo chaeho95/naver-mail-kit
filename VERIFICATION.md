@@ -2,21 +2,13 @@
 
 [한국어 연결 안내](docs/CONNECT.ko.md) · [English setup](docs/CONNECT.md) · [Verify](https://github.com/chaeho95/naver-mail-mcp/actions/workflows/ci.yml) · [Windows](https://github.com/chaeho95/naver-mail-mcp/actions/workflows/windows.yml) · [Mac Homebrew](https://github.com/chaeho95/naver-mail-mcp/actions/workflows/macos.yml)
 
-## 내 AI에서 직접 확인하기
+## 웹 연결 확인 / Verify your web connection
 
-1. [설치 안내](docs/START.ko.md)를 따라 컴퓨터에서 **Naver Mail MCP**를 엽니다. 창에 언어 선택이 보이면 **한국어**를 고르세요. 각 메뉴 이름 앞의 숫자를 입력한 뒤 Enter를 누르면 됩니다.
-2. 첫 화면에서 **이 컴퓨터에서 연결 검사**를 선택합니다. 도구 7개와 연습용 받은메일함이 확인되면 다음 단계로 넘어갑니다.
-3. 같은 창에서 **AI 에이전트 연결하기**를 엽니다. **연습 메일로 연결**을 선택한 다음 [사용하는 AI 앱](docs/CONNECT.ko.md)에 맞게 설정하세요.
-4. **연결한 AI의 대화창**에 “`list_folders`로 mode와 폴더 이름만 보여 줘”라고 입력합니다. 실제 도구 호출 결과에서 `demo`와 `INBOX`를 확인하세요.
-5. [제목 분류와 이동](docs/CONNECT.ko.md#practice)을 연습합니다. 승인 대기 중이면 Naver Mail MCP의 **연습 메일함 열기**에서 **승인 대기 및 되돌리기**를 선택하세요. 자동 승인은 첫 화면의 **AI 자동 승인 범위 설정**에서 연습과 실계정에 따로 지정할 수 있습니다.
+1. [웹 가이드](https://chaeho95.github.io/naver-mail-mcp/#ko/overview)에서 쓰는 AI를 선택하고 본인 Vercel 프로젝트의 연습 서버를 연결합니다. [연습 요청](docs/CONNECT.ko.md#practice)에서 실제 도구 실행 결과에 `demo`와 `INBOX`가 있는지 확인합니다.
+2. 이동과 발송을 시험하려면 [승인 절차](docs/NAVER.md#approval)를 따릅니다. Vercel에서 전달 코드를 받는 것만으로는 실행되지 않습니다.
 
-## Check your AI connection
-
-1. Follow the [installation guide](docs/START.md) to open **Naver Mail MCP** on your computer. Choose **English** if prompted. Type the number beside each menu item and press Enter.
-2. Select **Test the local MCP server** in the main menu. Check that it finds seven tools and the practice inbox.
-3. In the same window, open **Connect an AI agent**. Select **Try sample mail**, then follow the [steps for your AI app](docs/CONNECT.md).
-4. In **your connected AI chat**, ask “Call `list_folders` and show only the mode and folder names.” Check the actual tool result for `demo` and `INBOX`.
-5. Try [sorting and moving practice mail](docs/CONNECT.md#practice). For pending requests, select **Open practice mailbox** in Naver Mail MCP, then **Review requests and undo**. You can also choose **Set AI auto-approval rules** in the main menu to configure practice and live mail separately.
+3. Choose your AI in the [web guide](https://chaeho95.github.io/naver-mail-mcp/#en/overview) and connect your Vercel deployment in practice mode. Check for `demo` and `INBOX` in the actual tool result using the [practice prompts](docs/CONNECT.md#practice).
+4. To try moving and sending, follow the [approval steps](docs/NAVER.en.md#approval). Receiving a Vercel handoff code alone does not execute an action.
 
 ## 자동 검사 / Automated checks
 

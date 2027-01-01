@@ -1,4 +1,3 @@
-import { screenshots } from './screenshots.mjs';
 import { site } from './site.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -27,25 +26,13 @@ function checkGuides(files) {
       const target = posix.join(posix.dirname(entry), decodeURIComponent(path));
       assert.ok(files.includes(target), entry + ' → ' + token.href);
     });
-    if (entry === 'package/docs/NPM.ko.md' || entry === 'package/docs/NPM.md') {
-      const lang = entry.endsWith('.ko.md') ? 'ko' : 'en';
+    if (/^package\/docs\/HOSTING(?:\.ko)?\.md$/u.test(entry)) {
+      assert.ok(guide.includes('https://vercel.com/new/clone?repository-url='), entry);
+      assert.ok(guide.includes('/api/agent-mcp'), entry);
       assert.ok(
-        guide.includes('](START' + (lang === 'ko' ? '.ko' : '') + '.md)') &&
-          guide.includes(pkg.version),
+        guide.includes('/releases/download/v' + pkg.version + '/naver-mail-mcp.tgz'),
         entry,
       );
-      assert.ok(guide.includes('nmail-mcp start --lang ' + lang), entry);
-      for (const tool of ['npm', 'npm.cmd']) {
-        assert.ok(
-          guide.includes(
-            tool +
-              ' install --global --ignore-scripts https://github.com/chaeho95/naver-mail-mcp/releases/download/v' +
-              pkg.version +
-              '/naver-mail-mcp.tgz',
-          ),
-          entry,
-        );
-      }
       assert.doesNotMatch(guide, /^\s*npm (?:install|exec|pack) .*@chaeho95\//mu);
     }
   }
@@ -68,22 +55,10 @@ try {
       'docs/README.md',
       'docs/HOSTING.ko.md',
       'docs/HOSTING.md',
-      'docs/NPM.ko.md',
-      'docs/NPM.md',
-      ...screenshots,
-      'docs/START.ko.md',
-      'docs/CLI.ko.md',
-      'docs/CLI.md',
       'docs/CONNECT.ko.md',
       'docs/CONNECT.md',
-      'docs/WINDOWS.ko.md',
-      'docs/WINDOWS.md',
-      'docs/START.md',
-      'docs/ADVANCED.md',
-      'docs/ADVANCED.ko.md',
       'docs/NAVER.md',
       'docs/NAVER.en.md',
-      'docs/RELEASE.md',
       'docs/assets/mail.svg',
       'starter/windows-access.mjs',
       'plugins/NaverMail-Practice.zip',

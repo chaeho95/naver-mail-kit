@@ -20,9 +20,9 @@ Check both local ChatGPT plugins in the Linux npm package and standard macOS Hom
 
 Linux의 npm 설치본과 Mac 기본 경로의 Homebrew 설치본에서 ChatGPT 로컬 플러그인 두 개를 확인합니다. 프로그램이 안내하는 경로에서 연습용을 먼저 검사합니다. Windows에서는 이 플러그인을 지원하지 않습니다. 외부 OAuth의 소유자와 권한, 콜백, 대상 API를 확인하고 인증 정보가 배포 파일에 들어가지 않도록 합니다.
 
-Verify [preapproval](ADVANCED.md#review) with practice data. Test missing rules, exact matches, mode isolation, the 15-minute duplicate check and manual Vercel review.
+Verify preapproval with practice data. Test missing rules, exact matches, mode isolation, the 15-minute duplicate check and manual Vercel review.
 
-연습용 데이터로 [사전 허용](ADVANCED.ko.md#review)을 검사합니다. 규칙 없음, 정확히 일치, 연습과 실계정 분리, 15분 중복 판정, Vercel 수동 승인을 확인하세요.
+연습용 데이터로 사전 허용을 검사합니다. 규칙 없음, 정확히 일치, 연습과 실계정 분리, 15분 중복 판정, Vercel 수동 승인을 확인하세요.
 
 ## Before publishing the package / 패키지 공개 전
 
@@ -45,14 +45,14 @@ Verify [preapproval](ADVANCED.md#review) with practice data. Test missing rules,
 **소스와 안내 사이트는 [하나의 저장소](../README.md)에서 관리합니다.** GitHub Pages에는 `public/index.html` 한 개만 배포합니다. 안내 사이트는 MCP 서버 주소를 제공하지 않습니다. 설치 파일 배포, npm 게시와 개인 Vercel 배포는 별도입니다.
 
 1. **공개 전 검사** · 저장소를 공개하면 소스와 Git 이력도 공개됩니다. 이력, 기존 워크플로 로그, 산출물, 문서와 화면에 실제 메일, 개인 주소, 비밀번호, 인증 키, 검토 코드, 로컬 경로가 없는지 확인하세요. 각 캡처의 공개 이용 조건과 출처도 점검합니다.
-2. **안내 파일 검증** · 의존성을 설치한 뒤 `pnpm run site`와 `node --test test/docs.check.mjs`를 실행합니다. `public/index.html`을 열어 두 언어와 그림, 링크를 확인합니다. 비공개일 때도 **Actions → Pages → Run workflow → main → Run workflow**로 빌드와 검증을 할 수 있습니다. 이때 파일을 업로드하거나 사이트에 게시하지 않습니다.
+2. **안내 파일 검증** · 의존성을 설치한 뒤 `pnpm run site`와 `node --test test/docs.check.mjs`를 실행합니다. `public/index.html`을 열어 두 언어의 웹 연결 단계와 링크를 확인합니다. 비공개일 때도 **Actions → Pages → Run workflow → main → Run workflow**로 빌드와 검증을 할 수 있습니다. 이때 파일을 업로드하거나 사이트에 게시하지 않습니다.
 3. **첫 배포** · 저장소가 공개된 뒤 **Settings → Pages → Build and deployment → Source → GitHub Actions**를 선택합니다. 공개 전환만으로 워크플로가 실행되지는 않습니다. 위와 같이 `main`에서 **Pages**를 수동 실행하고 `build`와 `deploy`가 모두 성공했는지 확인하세요.
 4. **이후 업데이트** · 공개 상태에서 `main`에 변경 사항을 올리거나 **Pages**를 수동 실행하면 `.github/workflows/pages.yml`이 안내를 다시 만들고 검사합니다. 검사를 통과한 `index.html`만 별도 폴더에서 배포합니다. 로그아웃한 창에서 배포 결과의 사이트 주소로 한국어와 영어 페이지를 열어 확인하세요.
 
 **The [project repository](../README.en.md) holds both the source and the guide.** Pages serves only `public/index.html`. The guide provides no MCP endpoint. Installer releases, npm publishing and personal Vercel deployments are separate.
 
 1. **Review before going public.** Making the repository public also exposes its source and Git history. Check history, workflow logs, artifacts, documentation and screenshots for real mail, personal addresses, passwords, keys, review codes and local paths. Verify screenshot permissions and credits.
-2. **Verify the guide.** After installing dependencies, run `pnpm run site` and `node --test test/docs.check.mjs`. Open `public/index.html` and check both languages, images and links. In a private repository, use **Actions → Pages → Run workflow → main → Run workflow** to build and test manually. The upload and deployment steps stay disabled.
+2. **Verify the guide.** After installing dependencies, run `pnpm run site` and `node --test test/docs.check.mjs`. Open `public/index.html` and check web instructions and links in both languages. In a private repository, use **Actions → Pages → Run workflow → main → Run workflow** to build and test manually. The upload and deployment steps stay disabled.
 3. **Deploy for the first time.** Once the repository is public, select **Settings → Pages → Build and deployment → Source → GitHub Actions**. Changing visibility alone does not trigger the workflow. Run **Pages** manually on `main` as above and confirm that both `build` and `deploy` succeed.
 4. **Publish updates.** While the repository is public, a push to `main` or a manual run on `main` rebuilds and tests the guide. The workflow stages only the verified `index.html` in a separate directory for deployment. Check both languages at the deployment URL in a signed-out window.
 

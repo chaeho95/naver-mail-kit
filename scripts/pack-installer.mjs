@@ -1,4 +1,3 @@
-import { screenshots } from './screenshots.mjs';
 import { site } from './site.mjs';
 import { makeNpmPlugins } from './make-plugins.mjs';
 import { execFileSync } from 'node:child_process';
@@ -25,23 +24,11 @@ export const guides = [
   'VERIFICATION.md',
   'docs/NAVER.md',
   'docs/NAVER.en.md',
-  'docs/START.md',
-  'docs/START.ko.md',
-  'docs/CLI.ko.md',
-  'docs/CLI.md',
   'docs/CONNECT.ko.md',
   'docs/CONNECT.md',
-  'docs/WINDOWS.ko.md',
-  'docs/WINDOWS.md',
-  'docs/RELEASE.md',
   'docs/HOSTING.ko.md',
   'docs/HOSTING.md',
-  'docs/NPM.ko.md',
-  'docs/NPM.md',
-  ...screenshots,
   'docs/README.md',
-  'docs/ADVANCED.ko.md',
-  'docs/ADVANCED.md',
   'docs/assets/mail.svg',
 ];
 
