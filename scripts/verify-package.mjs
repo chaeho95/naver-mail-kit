@@ -2,7 +2,7 @@ import { site } from './site.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, posix } from 'node:path';
 import { marked } from 'marked';
@@ -238,7 +238,9 @@ async function verifyInstall(file) {
   assert.throws(() => execFileSync(command, ['site'], { cwd, stdio: 'pipe' }));
   assert.equal(readFileSync(join(cwd, 'index.html'), 'utf8'), site());
   const config = JSON.parse(run(command, ['config', '--write'])).mcpServers['naver-mail'];
-  assert.ok(config.args[0].startsWith(cwd + '/'));
+  // macOS 임시 경로의 별칭을 해소하고 설치한 CLI 파일과 정확히 대조한다.
+  const expectedCli = join(realpathSync(cwd), 'node_modules', pkg.name, 'dist', 'cli.js');
+  assert.equal(config.args[0], expectedCli);
   const client = new Client({ name: 'installed-check', version: '1' });
   try {
     await client.connect(
