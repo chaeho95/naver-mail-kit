@@ -1,8 +1,12 @@
 import { Usage } from './state.ts';
+import { serverInfo } from './server-info.ts';
 
 export type Language = 'ko' | 'en';
 
-const title = 'nmail-mcp 0.4.0 | Node.js 24.24.0+ (24.x) / 26.15.1+ (26.x) | Windows, macOS, Linux';
+const title =
+  'nmail-mcp ' +
+  serverInfo.version +
+  ' | Node.js 24.24.0+ (24.x) / 26.15.1+ (26.x) | Windows, macOS, Linux';
 export const help = {
   ko:
     title +

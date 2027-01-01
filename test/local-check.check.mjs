@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { checkLocal } from '../src/local-check.ts';
 import { startMenu } from '../src/menu.ts';
 
+const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const launcher = resolve(import.meta.dirname, '../src/cli.ts');
 const sensitive = 'hidden-test-message';
 
@@ -89,10 +90,21 @@ for (const lang of ['ko', 'en']) {
   });
 }
 
-test('잘못된 도구 목록, 실계정 응답, 빈 메일함 목록, 응답 ID 불일치는 성공으로 처리하지 않는다', async (t) => {
+test('로컬 검사는 서버 이름과 버전, 도구 목록, 연습 메일함과 응답 ID를 확인한다', async (t) => {
   const base = setup(t);
   const entry = join(base, 'mock.mjs');
-  for (const issue of ['none', 'tool', 'incomplete', 'extra', 'live', 'missing', 'id', 'error']) {
+  for (const issue of [
+    'none',
+    'server',
+    'version',
+    'tool',
+    'incomplete',
+    'extra',
+    'live',
+    'missing',
+    'id',
+    'error',
+  ]) {
     writeFileSync(
       entry,
       `
@@ -100,6 +112,10 @@ test('잘못된 도구 목록, 실계정 응답, 빈 메일함 목록, 응답 ID
       if(process.env.NMAIL_LOCAL_TEST || process.env.HOME !== process.cwd() ||
          process.argv.slice(2).join(' ') !== 'stdio --write') process.exit(1);
       const problem=${JSON.stringify(issue)};
+      const serverInfo={
+        name:problem==='server'?'other':'naver-mail-mcp',
+        version:problem==='version'?'another-build':${JSON.stringify(version)}
+      };
       const names=['get_message','list_folders','prepare_move','prepare_read','prepare_send','recent_messages','select_messages'];
       if(problem==='tool') names[0]='other';
       if(problem==='incomplete') names.pop();
@@ -108,7 +124,7 @@ test('잘못된 도구 목록, 실계정 응답, 빈 메일함 목록, 응답 ID
         const {id,method,params}=JSON.parse(line);
         if(method==='notifications/initialized') continue;
         let result;
-        if(method==='initialize') result={protocolVersion:params.protocolVersion, serverInfo:{name:'naver-mail-mcp'}, capabilities:{tools:{}}};
+        if(method==='initialize') result={protocolVersion:params.protocolVersion, serverInfo, capabilities:{tools:{}}};
         else if(method==='tools/list')result={tools:names.map(name=>({name}))};
         else if(method==='tools/call' && params.name==='list_folders'){
           const mode=problem==='live'?'naver':'demo';

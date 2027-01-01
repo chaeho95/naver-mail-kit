@@ -3,14 +3,19 @@ import { NodeStreamableHTTPServerTransport } from '@modelcontextprotocol/node';
 import { createServer } from 'node:https';
 import { demoSummary, registerActions, type Workflow } from './actions.ts';
 import { z } from 'zod';
+import { readTools, serverInfo } from './server-info.ts';
 import { readMail, type Credentials } from './mail.ts';
 
 export function mailServer(credentials: Credentials, flow?: Workflow, oauthScopes?: string[]) {
-  const mcp = new McpServer({ name: 'naver-mail-mcp', version: '0.4.0' });
+  const mcp = new McpServer(serverInfo);
   const auth = oauthScopes
     ? { _meta: { securitySchemes: [{ type: 'oauth2', scopes: oauthScopes }] } }
     : {};
-  function tool(name: string, inputSchema: z.ZodObject, description: string) {
+  function tool(
+    name: (typeof readTools)[keyof typeof readTools],
+    inputSchema: z.ZodObject,
+    description: string,
+  ) {
     mcp.registerTool(
       name,
       {
@@ -49,12 +54,12 @@ export function mailServer(credentials: Credentials, flow?: Workflow, oauthScope
     );
   }
   tool(
-    'list_folders',
+    readTools.folders,
     z.strictObject({}),
     '선택 가능한 폴더 최대 100개의 이름과 전체 및 안 읽은 건수를 조회합니다. List up to 100 available folders with total and unread counts.',
   );
   tool(
-    'recent_messages',
+    readTools.recent,
     z.strictObject({ limit: z.number().int().min(1).max(10).optional() }),
     '받은메일함에서 최근 순번의 제목과 수신 시각을 조회합니다. 기본 5건, 최대 10건입니다. Get recent inbox subjects and dates. Default 5, maximum 10.',
   );

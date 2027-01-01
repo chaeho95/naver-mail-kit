@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -8,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 
+const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const cli = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
 const names = ['list_folders', 'recent_messages'];
 
@@ -63,6 +65,7 @@ test(
     try {
       await client.connect(transport);
       assert.equal(client.getServerVersion()?.name, 'naver-mail-mcp');
+      assert.equal(client.getServerVersion()?.version, version);
       assert.ok(client.getServerCapabilities()?.tools);
       const { tools } = await client.listTools();
       assert.deepEqual(tools.map((tool) => tool.name).sort(), enabledTools);

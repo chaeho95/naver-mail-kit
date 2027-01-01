@@ -15,10 +15,9 @@ const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url),
 const run = (cmd, args, where = cwd) =>
   execFileSync(cmd, args, { cwd: where, encoding: 'utf8', timeout: 120000 });
 
-function checkGuides(files) {
-  const root = join(cwd, 'node_modules', pkg.name);
+function checkGuides(file, files) {
   for (const entry of files.filter((name) => name.endsWith('.md'))) {
-    const guide = readFileSync(join(root, entry.slice('package/'.length)), 'utf8');
+    const guide = run('tar', ['-xOzf', file, entry]);
     if (['package/README.md', 'package/README.en.md'].includes(entry)) {
       assert.ok(guide.includes('npm install --global ' + pkg.name + '\nnmail-mcp start'));
       assert.ok(
@@ -43,7 +42,7 @@ function checkGuides(files) {
   }
 }
 
-try {
+function verifyArchive() {
   assert.equal(pkg.private, true);
   assert.equal(new URL(pkg.homepage).protocol, 'https:');
   const file = packInstaller(process.cwd());
@@ -90,6 +89,7 @@ try {
         'imap-actions',
         'mail',
         'mcp',
+        'server-info',
         'smtp',
         'state',
         'tls',
@@ -124,6 +124,18 @@ try {
   assert.deepEqual(manifest.dependencies, pkg.dependencies);
   assert.equal(manifest.devDependencies, undefined);
   assert.deepEqual(manifest.scripts, { start: 'node dist/cli.js' });
+  checkGuides(file, files);
+  assert.equal(run('tar', ['-xOzf', file, 'package/index.html']), site());
+  console.log(
+    '배포 파일 검사 성공',
+    files.length,
+    '파일',
+    createHash('sha256').update(readFileSync(file)).digest('hex'),
+  );
+  return file;
+}
+
+async function verifyInstall(file) {
   copyFileSync(file, join(cwd, 'installer.tgz'));
   run('npm', [
     'install',
@@ -134,7 +146,6 @@ try {
     '--no-save',
     './installer.tgz',
   ]);
-  checkGuides(files);
   const command = join(cwd, 'node_modules', '.bin', 'nmail-mcp');
   assert.match(
     run(join(cwd, 'node_modules', '.bin', pkg.name), ['check', '--lang', 'en']),
@@ -201,12 +212,15 @@ try {
     (await api.fetch(new Request('https://unconfigured.invalid/api/agent-mcp'))).status,
     503,
   );
-  console.log(
-    '새 폴더 설치 및 MCP 호출 성공',
-    files.length,
-    '파일',
-    createHash('sha256').update(readFileSync(file)).digest('hex'),
-  );
+  console.log('새 폴더 설치 및 MCP 호출 성공');
+}
+
+try {
+  const args = process.argv.slice(2);
+  if (args.length && (args.length !== 1 || args[0] !== '--archive-only'))
+    throw Error('Expected --archive-only or no arguments');
+  const file = verifyArchive();
+  if (!args.length) await verifyInstall(file);
 } finally {
   rmSync(cwd, { recursive: true, force: true });
 }

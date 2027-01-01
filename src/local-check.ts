@@ -5,12 +5,16 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { z } from 'zod';
 import { clientEntry } from './connect.ts';
+import { readTools, serverInfo } from './server-info.ts';
 
 const version = '2025-11-25';
 const response = z.strictObject({ jsonrpc: z.literal('2.0'), id: z.int(), result: z.unknown() });
 const initialized = z.object({
   protocolVersion: z.literal(version),
-  serverInfo: z.object({ name: z.literal('naver-mail-mcp') }),
+  serverInfo: z.object({
+    name: z.literal(serverInfo.name),
+    version: z.literal(serverInfo.version),
+  }),
   capabilities: z.object({ tools: z.object({}) }),
 });
 const listing = z.object({ tools: z.array(z.object({ name: z.string() })) });
@@ -78,7 +82,7 @@ async function probe(launcher: string, home: string, timeout: number) {
     if (names.length !== enabledTools.length || !names.every((name, i) => name === enabledTools[i]))
       return false;
     const result = content.parse(
-      await request(3, 'tools/call', { name: 'list_folders', arguments: {} }),
+      await request(3, 'tools/call', { name: readTools.folders, arguments: {} }),
     );
     const inbox = sample.parse(JSON.parse(result.content[0].text));
     return inbox.folders.some((folder) => folder.name === 'INBOX');

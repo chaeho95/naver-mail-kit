@@ -168,7 +168,10 @@ try {
   // verify-package.mjs already installed the package. Reuse the build and existing dependencies offline.
   const app = join(home, '.nmail-mcp-app', digest, 'node_modules', pkg.name);
   mkdirSync(app, { recursive: true, mode: 0o700 });
-  writeFileSync(join(app, 'package.json'), JSON.stringify({ type: pkg.type }));
+  writeFileSync(
+    join(app, 'package.json'),
+    JSON.stringify({ type: pkg.type, version: pkg.version }),
+  );
   cpSync(join(root, 'dist'), join(app, 'dist'), { recursive: true });
   cpSync(join(root, 'starter/windows-access.mjs'), join(app, 'starter/windows-access.mjs'));
   await checkPlugin(personal, /먼저 account/);
