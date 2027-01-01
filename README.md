@@ -68,6 +68,6 @@ AI가 읽은 제목이나 본문은 해당 AI 서비스에 전달됩니다. 메�
 
 **실수로 유료 플랜이나 추가 기능을 선택한 경우에도 외부 서비스 이용료는 원칙적으로 본인이 부담합니다.**
 
-[비용이 발생하는 경우와 보안 알림](https://chaeho95.github.io/naver-mail-kit/#ko/security) | [연결 해제와 복구](https://chaeho95.github.io/naver-mail-kit/#ko/help) | [검증 범위](VERIFICATION.md)
+[비용이 발생하는 경우와 보안 알림](https://chaeho95.github.io/naver-mail-kit/#ko/security) | [연결 해제와 복구](https://chaeho95.github.io/naver-mail-kit/#ko/help) | [코드 구조와 검증 범위](VERIFICATION.md)
 
 이 프로젝트는 네이버에서 제공하는 공식 앱이 아닙니다.

@@ -11,7 +11,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 import { makePlugins } from './make-plugins.mjs';
 import { packInstaller, guides } from './pack-installer.mjs';
 
@@ -43,13 +43,15 @@ function fingerprint() {
     'scripts/build.mjs',
     'scripts/pack-installer.mjs',
     'scripts/site.mjs',
-    'scripts/guide.template.html',
+    'scripts/guide/template.html',
+    'scripts/guide/style.css',
+    'scripts/guide/app.js',
     'scripts/make-plugins.mjs',
     ...guides,
-    ...readdirSync(path('src'))
-      .filter((name) => name.endsWith('.ts'))
-      .sort()
-      .map((name) => 'src/' + name),
+    ...readdirSync(path('src'), { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name.endsWith('.ts'))
+      .map((entry) => relative(root, join(entry.parentPath, entry.name)).split(sep).join('/'))
+      .sort(),
   ];
   return hash(JSON.stringify(files.map((name) => [name, hash(read(name))])));
 }

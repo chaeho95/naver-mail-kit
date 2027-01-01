@@ -9,16 +9,34 @@
 3. [Set up Production](docs/HOSTING.md#vercel) and [register a passkey](docs/NAVER.en.md#naver). [Check folders](docs/CONNECT.md#practice) and verify `naver` and `INBOX`. This reads your real mailbox.
 4. With requests enabled, review and **reject** one [proposed send](docs/NAVER.en.md#approval). Confirm no message was sent. Disconnect and verify that the former credentials cannot list folders.
 
+## 코드와 검사 위치 / Code and tests
+
+| 구역 / Area                                         | 구현 / Implementation                                                              | 검사 / Tests                                             |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| 터미널과 연결 검사 / Terminal and connection checks | `src/app/cli/`, `src/views/terminal/`, `src/features/connect-agent/`               | `tests/cli/`                                             |
+| MCP와 HTTPS / MCP and HTTPS                         | `src/app/mcp/`, `src/app/tls/`, `src/shared/api/acme.ts`                           | `tests/mcp/`                                             |
+| 메일 조회, 변경과 발송 / Mail operations            | `src/entities/mailbox/api/imap/`, `read.ts`, `smtp.ts`                             | `tests/mail/`                                            |
+| 기기 설정과 승인 / Local settings and approvals     | `src/features/local-mail/`                                                         | `tests/storage/`, `tests/access/auto-policy.check.mjs`   |
+| 웹 인증과 승인 / Web access and approvals           | `api/`, `src/app/http/`, `src/features/manage-access/`, `src/features/web-review/` | `tests/access/`, `tests/web/`                            |
+| 승인 상태와 진행 기록 / Approval state and progress | `src/entities/mailbox/model/`, `src/entities/mailbox/api/vault/`                   | `tests/storage/vault.check.mjs`                          |
+| 분류와 작업자 / Classification and worker           | `src/features/organize-mail/`, `scripts/sort-queue.mjs`                            | `tests/sorting/`, `tests/access/bulk-workflow.check.mjs` |
+| 소유자 화면 / Owner interface                       | `web/app.js`, `web/views/`, `web/widgets/`, `web/features/`                        | `tests/web/`                                             |
+| 안내서와 설치 파일 / Guide and installer            | `scripts/guide/`, `scripts/site.mjs`, `scripts/start-source.mjs`, `starter/`       | `tests/packaging/`                                       |
+
+`pnpm run lint`는 계층을 거스르는 참조와 다른 기능의 내부 파일 접근을 검사합니다. `node --test tests/architecture/boundaries.check.mjs`로 타입 가져오기, 동적 가져오기, 재내보내기, 순환 참조와 진입점에서 도달할 수 없는 모듈을 확인합니다.
+
+Run `pnpm run lint` to check layer direction and public entry points. The architecture tests cover type imports, dynamic imports, re-exports, cycles and unreachable modules.
+
 ## 자체 인증 검토 / Built-in authentication review
 
-| 검사 / Test             | 확인 내용 / Coverage                                                                                                                               |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `test/owner.check.mjs`  | 설치 소유자와 OTP, 가상 인증기의 서명 및 복구, 기한과 시도 제한. Setup binding, email confirmation, virtual passkeys, expiry and recovery.         |
-| `test/grants.check.mjs` | 실제 MCP SDK, 모의 AI 콜백, 자동 등록, PKCE, 동의, 재사용 차단, 권한 폐기. MCP SDK with simulated callbacks, DCR, S256, scope and token lifecycle. |
-| `test/vault.check.mjs`  | Redis 명령 모형으로 암호문 변경, 동시 갱신과 만료를 확인합니다. Redis command double for tampering, concurrent updates and expiry.                 |
-| `test/web.check.mjs`    | 출처, 쿠키, 미리보기 확인값, 중복 승인과 불명확한 발송 결과. Origin, cookies, review receipts, duplicate approval and uncertain outcomes.          |
+| 검사 / Test                     | 확인 내용 / Coverage                                                                                                                               |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tests/access/owner.check.mjs`  | 설치 소유자와 OTP, 가상 인증기의 서명 및 복구, 기한과 시도 제한. Setup binding, email confirmation, virtual passkeys, expiry and recovery.         |
+| `tests/access/sdk.check.mjs`    | 실제 MCP SDK, 모의 AI 콜백, 자동 등록, PKCE, 동의, 재사용 차단, 권한 폐기. MCP SDK with simulated callbacks, DCR, S256, scope and token lifecycle. |
+| `tests/storage/vault.check.mjs` | Redis 명령 모형으로 암호문 변경, 동시 갱신과 만료를 확인합니다. Redis command double for tampering, concurrent updates and expiry.                 |
+| `tests/web/web.check.mjs`       | 출처, 쿠키, 미리보기 확인값, 중복 승인과 불명확한 발송 결과. Origin, cookies, review receipts, duplicate approval and uncertain outcomes.          |
 
-**보안 알림 검증**은 `test/notices.check.mjs`, `test/owner.check.mjs`, `test/grants.check.mjs`에서 진행합니다. 본인 주소 고정, 확인 전 발송 차단, 인증 실패 합산, 토큰 재사용 차단, 중복 경보 억제와 SMTP 오류를 검사합니다. 보안 메일의 발송 서버 접수는 최종 도착을 보장하지 않습니다.
+**보안 알림 검증**은 `tests/access/notices.check.mjs`, `tests/access/owner.check.mjs`, `tests/access/token-replay.check.mjs`에서 진행합니다. 본인 주소 고정, 확인 전 발송 차단, 인증 실패 합산, 토큰 재사용 차단, 중복 경보 억제와 SMTP 오류를 검사합니다. 보안 메일의 발송 서버 접수는 최종 도착을 보장하지 않습니다.
 
 **Notification tests** cover recipient binding, verified enrollment, aggregated failures, replay revocation, duplicate suppression and SMTP errors. Mail server acceptance does not guarantee inbox delivery.
 
@@ -43,6 +61,7 @@ Additional offline checks used an isolated Redis 7.4.12 server and Chromium with
 ```sh
 pnpm install --frozen-lockfile
 pnpm run check
+pnpm run site
 pnpm run starter
 ```
 
@@ -75,7 +94,7 @@ These are local synthetic measurements. One source was sorted into six destinati
 
 ### 중단과 보안 / Recovery and security
 
-`node --test test/background-sort.check.mjs test/sort-bounds.check.mjs test/queue-transport.check.mjs`
+`node --test tests/sorting/background-sort.check.mjs tests/sorting/sort-bounds.check.mjs tests/sorting/queue-transport.check.mjs`
 
 - `prepare_sort`는 한 번에 계획 한 건만 만들고 최초 요청의 UIDNEXT, UIDVALIDITY와 폴더 이름을 기록합니다. 15분 안에 소유자가 승인해야 합니다. 실행 기한은 최초 승인 후 최대 7일입니다. 대화와 로그인은 종료해도 됩니다. 승인한 뒤 폴더 이름을 바꾸거나 같은 이름으로 다시 만들지 마세요.
 - 대기열에는 서명된 작업 번호만 전달합니다. 새 묶음마다 실행 권한을 한 작업자가 차지하고, 이동 직전에 취소와 만료를 다시 확인합니다. 진행 중인 작업자 종료, 큐 전달 중복, 조회 재시도, 연결 해제, 예상 사용량에 따른 중지, 패스키 재인증과 알림 중복 방지를 검사했습니다. 일시적인 메일 오류가 다섯 번 계속되면 직접 확인 후 재개해야 합니다.
@@ -105,10 +124,10 @@ The table spans the first scan through the last move. It excludes setup, SMTP al
 
 ### 회귀 검사 / Regression tests
 
-`node --test test/bulk-imap.check.mjs test/grants.check.mjs test/organize.check.mjs test/vault.check.mjs`
+`node --test tests/mail/bulk-imap.check.mjs tests/access/bulk-workflow.check.mjs tests/sorting/organize.check.mjs tests/storage/vault.check.mjs`
 
-- `test/bulk-imap.check.mjs`는 UID 누락, 새 메일 도착, UIDVALIDITY 변경과 부분 응답을 확인합니다. It checks UID gaps, new arrivals, UIDVALIDITY changes and partial results.
-- `test/grants.check.mjs`는 메모리 저장소와 MCP SDK로 1만 통 한도 초과 거절과 마지막 직접 승인을 재현합니다. The SDK test adds a denied action and an explicit finish call. It uses an in-memory vault and does not reproduce the separate Redis measurement.
-- `test/organize.check.mjs`와 `test/vault.check.mjs`는 권한, 만료, 중단 후 재개, 중복 방지, 암호화와 사용량을 확인합니다. They cover scope, expiry, resumption, duplicate handling, encryption and metering.
+- `tests/mail/bulk-imap.check.mjs`는 UID 누락, 새 메일 도착, UIDVALIDITY 변경과 부분 응답을 확인합니다. It checks UID gaps, new arrivals, UIDVALIDITY changes and partial results.
+- `tests/access/bulk-workflow.check.mjs`는 메모리 저장소와 MCP SDK로 1만 통 한도 초과 거절과 마지막 직접 승인을 재현합니다. The SDK test adds a denied action and an explicit finish call. It uses an in-memory vault and does not reproduce the separate Redis measurement.
+- `tests/sorting/organize.check.mjs`와 `tests/storage/vault.check.mjs`는 권한, 만료, 중단 후 재개, 중복 방지, 암호화와 사용량을 확인합니다. They cover scope, expiry, resumption, duplicate handling, encryption and metering.
 
 [Upstash 명령 집계 / Command billing](https://upstash.com/docs/redis/overall/billing) | [Vercel Hobby](https://vercel.com/docs/plans/hobby) | [IMAP MOVE](https://www.rfc-editor.org/rfc/rfc6851)

@@ -68,6 +68,6 @@ This assumes personal, non-commercial use of dedicated Vercel Hobby and Upstash 
 
 **You are generally responsible for third-party charges, even if you selected a paid plan or add-on by mistake.**
 
-[Possible charges and security alerts](https://chaeho95.github.io/naver-mail-kit/#en/security) | [Disconnect or recover](https://chaeho95.github.io/naver-mail-kit/#en/help) | [Verification](VERIFICATION.md)
+[Possible charges and security alerts](https://chaeho95.github.io/naver-mail-kit/#en/security) | [Disconnect or recover](https://chaeho95.github.io/naver-mail-kit/#en/help) | [Code layout and verification](VERIFICATION.md)
 
 This community project is independent of Naver.

@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import { boundaries } from './scripts/lint/boundaries.mjs';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
@@ -18,15 +19,17 @@ export default defineConfig([
   },
   {
     files: ['**/*.{ts,mjs,js}'],
-    ignores: ['web/**'],
+    ignores: ['web/**', 'scripts/guide/**'],
     languageOptions: { globals: globals.nodeBuiltin },
   },
   {
-    files: ['web/**/*.js'],
+    files: ['web/**/*.js', 'scripts/guide/*.js'],
     languageOptions: { globals: globals.browser },
-    rules: {
-      'no-restricted-imports': ['error', { patterns: ['node:*', '**/src/**', '**/api/**'] }],
-    },
+  },
+  {
+    files: ['src/**/*.ts', 'web/**/*.js', 'api/**/*.js'],
+    plugins: { project: { rules: { boundaries } } },
+    rules: { 'project/boundaries': 'error' },
   },
   {
     files: ['src/**/*.ts'],

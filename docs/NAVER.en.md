@@ -58,7 +58,7 @@ You can read and sort mail into suggested groups with read access alone. To move
 
 [Request a plan](CONNECT.md#practice) and review “Background mail sorting” on your server. Your passkey sign-in must be less than five minutes old. This approval covers one plan. The separate automatic approval settings below do not start a background run.
 
-- **Reject** discards an unapproved plan. **Stop sorting** prevents further operations. A move in progress may finish. Completed moves cannot be undone here.
+- **Reject sorting plan** discards an unapproved plan. **Stop sorting** prevents further operations. A move in progress may finish. Completed moves cannot be undone here.
 - Temporary read and delivery failures are retried automatically. If the server cannot confirm a move, it checks the original IDs and skips a repeat. Inspect uncertain results in Naver.
 - If five consecutive mail attempts fail, check your Naver connection and folders. If the queue appears stalled for 15 minutes, refresh. Click “Resume sorting” only after checking the reason. For a budget pause, check [the app’s monthly limits and both providers](HOSTING.md#security). After seven days from approval, request a new plan for the remaining mail.
 - Closing the chat, signing out or letting the access token expire leaves this owner-approved job running. To stop it, use “Stop sorting” on the server. Disconnecting the issuing AI there or recovering your passkey also stops future moves.

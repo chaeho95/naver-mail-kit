@@ -1,5 +1,0 @@
-import pkg from '../package.json' with { type: 'json' };
-
-// Keep the MCP identifier stable across repository or package renames.
-export const serverInfo = { name: 'naver-mail-mcp', version: pkg.version } as const;
-export const readTools = { folders: 'list_folders', recent: 'recent_messages' } as const;

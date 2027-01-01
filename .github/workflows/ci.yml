@@ -50,7 +50,7 @@ jobs:
             git cat-file -e "$HEAD_SHA^{commit}"
             pnpm exec commitlint --from "$BASE" --to "$HEAD_SHA"
             git diff --name-only "$BASE" "$HEAD_SHA" > "$RUNNER_TEMP/changes"
-            if grep -Eq '^(docs/((CONNECT|HOSTING)([.]ko)?|NAVER([.]en)?)[.]md|scripts/(site[.]mjs|guide[.]template[.]html)|LICENSE|package[.]json|pnpm-lock[.]yaml)$' "$RUNNER_TEMP/changes"; then
+            if grep -Eq '^(docs/((CONNECT|HOSTING)([.]ko)?|NAVER([.]en)?)[.]md|scripts/(site[.]mjs|guide/(template[.]html|style[.]css|app[.]js))|LICENSE|package[.]json|pnpm-lock[.]yaml)$' "$RUNNER_TEMP/changes"; then
               echo "guide=true" >> "$GITHUB_OUTPUT"
             fi
           fi

@@ -117,16 +117,24 @@ export function guideData(env = {}) {
 }
 
 export function site(env = {}) {
-  const template = read('scripts/guide.template.html');
+  const template = read('scripts/guide/template.html');
+  const style = read('scripts/guide/style.css');
+  const source = read('scripts/guide/app.js');
   const marker = 'const data = {};';
-  if (!template.includes(marker)) throw Error('Guide template marker missing');
-  const html = template.replace(
+  if (
+    !source.includes(marker) ||
+    !template.includes('<!-- GUIDE_STYLE -->') ||
+    !template.includes('<!-- GUIDE_SCRIPT -->')
+  )
+    throw Error('Guide template marker missing');
+  const script = source.replace(
     marker,
     () => 'const data = ' + JSON.stringify(guideData(env)).replaceAll('<', '\\u003c') + ';',
   );
-  const script = html.match(/<script>([\s\S]+?)<\/script>/u)[1];
   const hash = createHash('sha256').update(script).digest('base64');
-  return html
+  return template
+    .replace('<!-- GUIDE_STYLE -->', () => '<style>' + style + '</style>')
+    .replace('<!-- GUIDE_SCRIPT -->', () => '<script>' + script + '</script>')
     .replace('SCRIPT_HASH', hash)
     .replace('<head>', () => '<head>\n    <!--\n' + read('LICENSE') + '    -->');
 }
