@@ -1,6 +1,6 @@
 {
   "name": "naver-mail-kit",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "type": "module",
   "private": true,
   "description": "AI로 네이버 메일을 읽고 분류하고, 승인한 메일을 옮기거나 보내는 개인용 MCP 서버입니다. Self-hosted MCP server for Naver Mail.",
