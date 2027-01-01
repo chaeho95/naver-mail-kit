@@ -61,7 +61,7 @@ Additional offline checks used an isolated Redis 7.4.12 server and Chromium with
 | 로컬 설치 / Local install | `pnpm run starter`로 새 폴더 설치와 플러그인을 검증합니다. Windows 기본 설치와 Homebrew 검사는 별도 환경에서 실행하며 GitHub Actions에서 자동 실행하지 않습니다. Run installer checks locally. Windows and Homebrew need separate environments. |
 | 별도 확인 / Manual checks | 개인 기기의 설치와 AI 앱 로그인, 실제 네이버 IMAP/SMTP, 공인 IP 인증서 발급, Vercel과 OAuth 연결. Device setup, AI app sign-in, live Naver IMAP/SMTP, public IP certificate issuance, Vercel and OAuth sign-in require separate checks.         |
 
-**개발자용 재현 명령 / Developer commands** · Linux, Node.js `.nvmrc`, pnpm `package.json`
+**개발자용 재현 명령 / Developer commands** · macOS, Linux, Node.js `.nvmrc`, pnpm `package.json`
 
 ```sh
 pnpm install --frozen-lockfile
@@ -72,11 +72,17 @@ pnpm run starter
 
 실제 계정이나 비밀값을 테스트에 사용하지 마세요. Use synthetic data only. Keep credentials out of tests and logs.
 
+### 브라우저 검사 / Browser checks
+
+Chromium 161, Firefox 162, WebKit 27.2에서 모의 소유자 API와 로컬 안내서로 확인했습니다. 소유자 화면은 언어 전환과 요청 검토를 포함한 12개 상태를 14개 너비에서, 안내서는 11개 경로의 한국어와 영어 화면을 17개 너비에서 확인했습니다. 320~1920px 범위에서 가로 넘침은 없었습니다. 세션 만료 중 응답을 늦춰도 로그인 화면이 유지됐습니다. Firefox는 기본 아이콘 요청이 보안 정책에 의해 차단됐다는 경고를 표시했습니다.
+
+Headless checks covered 504 owner screen and 1,122 guide combinations across Chromium, Firefox and WebKit. Checks included keyboard navigation, language switching and delayed responses at session expiry. Firefox reported a blocked default favicon. These checks use simulated data. They do not validate device passkeys, assistive technology or a live AI connection.
+
 ## CLI 시작 비용 / CLI startup cost
 
-`pnpm run bench:cli`는 빌드 후 같은 컴퓨터에서 두 명령을 번갈아 실행합니다. 각 명령을 두 번 예열한 뒤 새 프로세스 20개를 측정한 결과입니다. macOS arm64와 Node.js 24.24.0에서 기준 커밋 `d73c542`과 명령별 모듈 로딩을 적용한 코드를 비교했습니다. 파일 캐시나 장비 부하에 따라 달라지므로 시간은 합격 기준으로 쓰지 않습니다.
+`pnpm run bench:cli`는 빌드 후 같은 컴퓨터에서 두 명령을 번갈아 실행합니다. 각 명령을 두 번 예열한 뒤 새 프로세스 20개를 측정한 결과입니다. macOS arm64와 Node.js 24.24.0에서 `a80effc`의 CLI 소스와 명령별 모듈 로딩을 적용한 `bb08151`의 CLI 소스를 비교했습니다. 파일 캐시나 장비 부하에 따라 달라지므로 시간은 합격 기준으로 쓰지 않습니다.
 
-`pnpm run bench:cli` alternates the commands after building. Results below compare `d73c542` with lazy loading on macOS arm64 and Node.js 24.24.0, with two warmups and 20 fresh processes per command. Elapsed time includes process startup and output. CPU time combines user and system time. The regression test in `tests/cli/cli.check.mjs` checks imports independently of machine speed.
+`pnpm run bench:cli` alternates the commands after building. Results below compare the CLI sources at `a80effc` and `bb08151` on macOS arm64 and Node.js 24.24.0, with two warmups and 20 fresh processes per command. Elapsed time includes process startup and output. CPU time combines user and system time. The regression test in `tests/cli/cli.check.mjs` checks imports independently of machine speed.
 
 | 명령 / Command   | 경과 중앙값 / Median ms |         p95 ms | CPU 중앙값 / Median ms | 최대 RSS 중앙값 / Median peak MiB |
 | ---------------- | ----------------------: | -------------: | ---------------------: | --------------------------------: |
