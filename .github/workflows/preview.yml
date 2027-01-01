@@ -1,0 +1,113 @@
+name: Publish GitHub preview
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: github-preview-v0.3.0-preview.6
+  cancel-in-progress: false
+
+env:
+  TAG: v0.3.0-preview.6
+  ZIP: NaverMail-Start-0.3.0-preview.6.zip
+
+jobs:
+  verify:
+    if: >-
+      github.repository == 'chaeho95/naver-mail-mcp' &&
+      !github.event.repository.fork &&
+      github.event.repository.visibility == 'public' &&
+      github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+      artifact: ${{ steps.check.outputs.artifact }}
+      digest: ${{ steps.check.outputs.digest }}
+    steps:
+      - name: Require passing checks on this exact main commit
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$repo/git/ref/heads/main" --jq '.object.sha')" = "$GITHUB_SHA"
+          version=$(gh api "$repo/contents/package.json?ref=$GITHUB_SHA" --jq '.content' | base64 -d | jq -er '.version')
+          test "v$version" = "$TAG"
+          test "NaverMail-Start-$version.zip" = "$ZIP"
+
+          for file in ci.yml windows.yml pages.yml macos.yml; do
+            runs=$(gh api "$repo/actions/workflows/$file/runs?branch=main&head_sha=$GITHUB_SHA&per_page=100")
+            run=$(jq -er --arg repo "$GITHUB_REPOSITORY" --arg sha "$GITHUB_SHA" '
+              [.workflow_runs[] | select(.head_repository.full_name == $repo and
+                .head_branch == "main" and .head_sha == $sha and
+                (.event == "push" or .event == "workflow_dispatch"))]
+              | max_by(.run_number)
+              | select(.status == "completed" and .conclusion == "success")
+              | .id' <<< "$runs") || {
+              echo "::error::The latest $file run for $GITHUB_SHA must pass first."
+              exit 1
+            }
+            echo "Passed $file run $run"
+            if [[ "$file" == ci.yml ]]; then verify_run="$run"; fi
+          done
+
+          artifact=$(gh api "$repo/actions/runs/$verify_run/artifacts?per_page=100" |
+            jq -ce --arg name "$ZIP" --arg sha "$GITHUB_SHA" '
+              [.artifacts[] | select(.name == $name and .expired == false and .workflow_run.head_sha == $sha)]
+              | select(length == 1) | .[0]')
+          id=$(jq -er '.id' <<< "$artifact")
+          digest=$(jq -er '.digest' <<< "$artifact")
+          [[ "$id" =~ ^[0-9]+$ && "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          printf 'run=%s\nartifact=%s\ndigest=%s\n' "$verify_run" "$id" "$digest" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Download the original unwrapped Verify artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: input
+          skip-decompress: true
+          artifact-ids: ${{ needs.verify.outputs.artifact }}
+          run-id: ${{ needs.verify.outputs.run }}
+          github-token: ${{ github.token }}
+          digest-mismatch: error
+      - name: Check the digest and publish a new prerelease
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ needs.verify.outputs.digest }}
+        run: |
+          set -euo pipefail
+          mapfile -d '' -t files < <(find input -type f -print0)
+          test "${#files[@]}" -eq 1
+          cp -- "${files[0]}" "$ZIP"
+          printf '%s  %s\n' "${EXPECTED#sha256:}" "$ZIP" > SHA256SUMS
+          sha256sum --check --strict SHA256SUMS
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          **한국어** — 아래 Assets에서 NaverMail-Start로 시작하는 ZIP을 받으세요. [설치와 AI 연결](https://chaeho95.github.io/naver-mail-mcp/#ko/install) · [Mac Homebrew](https://chaeho95.github.io/naver-mail-mcp/#ko/mac)
+
+          **English** — Download the NaverMail-Start ZIP under Assets. [Install and connect your AI](https://chaeho95.github.io/naver-mail-mcp/#en/install) · [Homebrew on Mac](https://chaeho95.github.io/naver-mail-mcp/#en/mac)
+          NOTES
+
+          repo="repos/$GITHUB_REPOSITORY"
+          refs=$(gh api "$repo/git/matching-refs/tags/$TAG")
+          jq -e --arg tag "refs/tags/$TAG" 'all(.[]; .ref != $tag)' <<< "$refs" >/dev/null
+          test "$(gh api "$repo/git/ref/heads/main" --jq '.object.sha')" = "$GITHUB_SHA"
+          gh release create "$TAG" "$ZIP" SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Naver Mail MCP $TAG" --notes-file "$RUNNER_TEMP/notes.md" \
+            --prerelease --latest=false
