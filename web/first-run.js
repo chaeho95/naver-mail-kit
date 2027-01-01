@@ -98,7 +98,7 @@ export function firstRun(parts) {
         'Open Deployments in Vercel. Click the three dots beside the Production deployment and select Redeploy. Once you see Ready, open the production URL under Domains and enter your setup code.',
       ),
     ),
-    link('security', t('비용 부담과 환불 절차', 'Charges and refund requests')),
+    link('security', t('비용과 사용 한도', 'Costs and limits')),
     link('vercel', t('설치 방법 보기', 'View setup guide')),
   );
 }

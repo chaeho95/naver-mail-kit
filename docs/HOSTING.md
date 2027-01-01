@@ -8,7 +8,7 @@ First, [check that your AI lets you add a connection](CONNECT.md). You’ll need
 
 **Check costs first.** Vercel Hobby is for personal or non-commercial use. To avoid charges, stop if you are asked to choose a paid plan or add a payment method.
 
-Selecting a paid plan by mistake can still result in charges. Check [who pays and how to request a refund](#security) first.
+Selecting a paid plan by mistake can still result in charges. Check [costs and limits](#security) first.
 
 ### 1. Create a private repository under your GitHub account
 
@@ -92,11 +92,7 @@ To avoid charges, stop before choosing a paid plan or adding a payment method. O
 
 ### Who pays if I choose a paid plan by mistake?
 
-**You are generally responsible for charges incurred when you select a paid plan or add-on or register a payment method on your account, including by mistake.** The maintainers do not pay or reimburse those charges unless required by law. This guidance does not limit any rights or liabilities that applicable law protects from exclusion.
-
-1. Click “Stop sorting” on your server. Closing the chat or stopping a job does not cancel subscriptions.
-2. Check your invoice to identify the billing provider. Review your plan, add-ons and next billing date with that provider. Request changes or cancellation for anything you did not intend to purchase.
-3. If you believe a charge is incorrect, ask the billing provider to review it and request a refund. Refunds depend on its policies and applicable law. Keep invoices, payment details and secret keys out of public GitHub issues.
+**You are generally responsible for charges incurred when you select a paid plan or add-on or register a payment method on your account, including by mistake.**
 
 ### How much mail can I plan for?
 
