@@ -6,31 +6,31 @@
 
 **0.3.0-preview.6 · Single user**. In your AI app’s custom connector or plugin settings, check whether **you can add your own MCP server**. Local and default remote connections work without buying a domain or signing up for Cloudflare.
 
-| What your app supports                                                                                      | Where to start                                                                                                                                                      |
-| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Local MCP or `stdio` with `command` and `args`                                                              | Choose **Connect an AI agent**, then **Show local MCP settings for Antigravity app, Claude Desktop and others**                                                     |
-| Remote MCP or Streamable HTTP with a bearer key                                                             | Set up a public IPv4 host in section 3 or Vercel in section 4, then follow the remote connection steps below                                                        |
-| [ChatGPT Desktop local MCP plugin](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) imports | Follow the [app guide](CONNECT.md). Start with `plugins/NaverMail-Practice.zip` in the installation folder. Reserve `plugins/NaverMail-Personal.zip` for live mail. |
-| Catalog-only plugins, a URL field alone or mandatory OAuth                                                  | Check [app compatibility](CONNECT.md). External OAuth is an option on Vercel only.                                                                                  |
+| What your app supports                                                                                      | Where to start                                                                                                                                     |
+| ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Local MCP or `stdio` with `command` and `args`                                                              | Choose **Connect an AI agent**, then **Show local MCP settings for Antigravity app, Claude Desktop and others**                                    |
+| Remote MCP or Streamable HTTP with a bearer key                                                             | Set up a public IPv4 host in section 3 or Vercel in section 4, then follow the remote connection steps below                                       |
+| [ChatGPT Desktop local MCP plugin](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) imports | Follow the [app guide](CONNECT.md). Choose `NaverMail-Practice.zip` at the path shown in the menu. Reserve `NaverMail-Personal.zip` for live mail. |
+| Catalog-only plugins, a URL field alone or mandatory OAuth                                                  | Check [app compatibility](CONNECT.md). External OAuth is an option on Vercel only.                                                                 |
 
 Use a [custom connector in Gemini web](CONNECT.md#gemini-web). In the [Antigravity app](CONNECT.md#antigravity-app), + Custom adds a remote server. Never put a Naver password or Bearer key into OAuth fields.
 
 ## 1. Connect an AI app on this computer
 
-If you have already installed the command-line tool, run `nmail-mcp start`. You can also use the [launcher](START.md). In the mail program, type the number next to **Open practice mailbox** and press Enter. Select **Connect an AI agent** the same way. Pick one of the two methods below. In both, the AI app launches the mail server over [stdio](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio). No public port or API key is needed. The AI service may receive subjects, message text and drafts.
+After [installation](START.md), run `nmail-mcp.cmd start --lang en` on Windows or `nmail-mcp start --lang en` on Mac and Linux. In the mail program, type the number next to **Open practice mailbox** and press Enter. Select **Connect an AI agent** the same way. Pick one of the two methods below. In both, the AI app launches the mail server over [stdio](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio). No public port or API key is needed. The AI service may receive subjects, message text and drafts.
 
 **Windows** users can follow the [setup guide](WINDOWS.md) to open **Command Prompt**. Use `nmail-mcp.cmd` for `nmail-mcp` in this guide. The user folder `~` means `%USERPROFILE%` on Windows.
 
 ### Connect the ChatGPT Desktop plugin
 
-1. This local plugin is unavailable on Windows. A [Homebrew](START.md#mac) installation in the standard location on Mac includes both plugin ZIPs. No extra download is needed.
-2. Select **How to install the ChatGPT Desktop plugin**. With Homebrew on Mac, press Command + Shift + G in Finder and paste the path shown. If you installed with the starter ZIP, open `plugins` in the extracted folder.
+1. This local plugin is unavailable on Windows. A standard [Homebrew](START.md#mac) installation on Mac and the [npm](NPM.md) installation on Linux include both plugins.
+2. Select **How to install the ChatGPT Desktop plugin**. On Mac or Linux, copy the path shown. On Mac, press Command + Shift + G in the file picker and paste the path.
 3. Follow the [ChatGPT guide](CONNECT.md#chatgpt-desktop) to add only `NaverMail-Practice.zip` in ChatGPT on the web. Select the practice plugin in ChatGPT Desktop on this computer.
 
 ### Connect the Antigravity app or Claude Desktop
 
 1. Choose **Show local MCP settings for Antigravity app, Claude Desktop and others** to display JSON for seven tools. On the same computer and OS account, add a local MCP server in the AI app and name it `naver-mail`.
-2. If the app accepts only `command` and `args`, copy just those two values from the displayed JSON. Use the Node executable path for `command`. For `args` enter the launcher path, `stdio` and `--write` as separate arguments in that order. A path containing spaces is still one argument. Omit `enabledTools` if unsupported.
+2. If the app accepts only `command` and `args`, copy just those two values from the displayed JSON. Use the Node executable path for `command`. For `args` enter the mail program path, `stdio` and `--write` as separate arguments in that order. A path containing spaces is still one argument. Omit `enabledTools` if unsupported.
 3. Save, reopen the app and look for seven tools under `naver-mail`. If the connection fails, compare the paths with freshly generated settings on this computer. The settings need no Naver password.
 
 ### Verify and disconnect
@@ -41,16 +41,11 @@ If you have already installed the command-line tool, run `nmail-mcp start`. You 
 
 ### Optional command line and read-only settings
 
-On a Mac with the Homebrew version installed, skip these installation commands. For a manual installation, [download the starter ZIP](https://github.com/chaeho95/naver-mail-mcp/releases/download/v0.3.0-preview.6/NaverMail-Start-0.3.0-preview.6.zip) and extract it. The launcher installs a copy under `~/.nmail-mcp-app` for your OS account. Skip the installation commands if you only use the menu or have already installed `nmail-mcp`. The starter does not add `nmail-mcp` to your terminal.
-
-**To use these commands**, open the folder containing `installer.tgz`. Follow the [npm guide](NPM.md) to set up [Node.js](https://nodejs.org/en/download) 26 LTS (26.15.1 or later in 26.x) or 24 LTS (24.24.0 or later in 24.x). Run the commands for your operating system one line at a time.
+Install once with [Homebrew](START.md#mac) on Mac or [npm](NPM.md) on Windows and Linux. Use the commands below to check your installation.
 
 **Windows Command Prompt**
 
 ```cmd
-dir installer.tgz
-node --version
-npm.cmd install --global --ignore-scripts ./installer.tgz
 set "NMAIL_LANG=en"
 nmail-mcp.cmd help --lang en
 nmail-mcp.cmd check
@@ -59,15 +54,12 @@ nmail-mcp.cmd check
 **Mac · Linux**
 
 ```sh
-ls ./installer.tgz
-node --version
-npm install --global --ignore-scripts ./installer.tgz
 export NMAIL_LANG=en
 nmail-mcp help --lang en
 nmail-mcp check
 ```
 
-Expect version **0.3.0-preview.6** and a successful practice folder check. If you received only the standalone archive, open its folder and use `./chaeho95-naver-mail-mcp-0.3.0-preview.6.tgz` in the file check and installation commands. Never run both installs. If installation needs administrator access, use the starter menu or a user-owned Node installation. For “command not found”, reopen the terminal and run `where nmail-mcp.cmd` on Windows or `command -v nmail-mcp` on Mac and Linux. The language export lasts only in this terminal. Append `--lang en` or `--lang ko` to any single command to override it.
+Expect version **0.3.0-preview.6** and a successful practice folder check. The language setting lasts only in this terminal. Append `--lang en` or `--lang ko` to any single command to override it.
 
 Reopen the menu with `nmail-mcp start --lang en`. Use `nmail-mcp config` for two read-only tools or `nmail-mcp config --write` for the same seven tools as the menu. If the app supports `mcpServers`, merge only the `naver-mail` entry under it. Preserve other settings. `check` tests mailbox access only. Verify the AI connection with the query above.
 
@@ -220,7 +212,7 @@ Mock data and loopback TLS tests do not verify network performance or live integ
 
 ## Storage and resuming on the same computer
 
-Use the same OS account. Run `nmail-mcp start` or open the launcher, then choose **Open my Naver Mail** or **Open practice mailbox**. Choose **Review requests and undo**, select your request and choose **Review details**. Check the details and expiry, then enter the four digits currently displayed. Each review gets a fresh prompt.
+Use the same OS account. Run `nmail-mcp start` (`nmail-mcp.cmd start` on Windows), then choose **Open my Naver Mail** or **Open practice mailbox**. Choose **Review requests and undo**, select your request and choose **Review details**. Check the details and expiry, then enter the four digits currently displayed. Each review gets a fresh prompt.
 
 | Item                       | What the app retains                                                                                                                                                              |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

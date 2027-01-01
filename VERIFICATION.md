@@ -26,7 +26,7 @@
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Verify · Ubuntu           | 로컬 MCP 클라이언트와 서버, 모의 메일, 승인과 재시작, 패키지, 플러그인. Local MCP client and server, simulated mail, approvals, restart, packaging and plugin tests.                                                                    |
 | Mac · Homebrew            | 공개 저장소에서 설치하고 도구 7개, 연습 메일, 플러그인과 가이드를 확인합니다. Install from the public tap and test practice mail, seven tools, plugins and guide export.                                                                |
-| Windows · windows-2025    | Windows Node.js와 npm으로 시작용 패키지 설치, 연습 메일과 파일 권한 확인. Native Windows installation, practice mail and file permissions.                                                                                              |
+| Windows · windows-2025    | Windows Node.js와 npm으로 전역 설치, 연습 메일과 파일 권한 확인. Native Windows installation, practice mail and file permissions.                                                                                                       |
 | 별도 확인 / Manual checks | 개인 기기의 설치와 AI 앱 로그인, 실제 네이버 IMAP/SMTP, 공인 IP 인증서 발급, Vercel과 OAuth 연결. Device setup, AI app sign-in, live Naver IMAP/SMTP, public IP certificate issuance, Vercel and OAuth sign-in require separate checks. |
 
 **개발자용 재현 명령 / Developer commands** · Linux, Node.js `.nvmrc`, pnpm `package.json`

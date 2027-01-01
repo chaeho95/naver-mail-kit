@@ -6,25 +6,25 @@
 
 **0.3.0-preview.6 · 개인 1인용**. AI 앱의 커스텀 커넥터나 플러그인 설정에서 **직접 MCP 서버를 추가할 수 있는지** 먼저 확인하세요. 로컬 연결과 기본 원격 연결에는 도메인 구매와 Cloudflare 가입이 필요 없습니다.
 
-| AI 앱에서 보이는 설정                                                                                                 | 선택할 방법                                                                                                                                                  |
-| --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 로컬 MCP 또는 `stdio`, `command`와 `args` 입력 가능                                                                   | **AI 에이전트 연결**에서 **Antigravity 앱, Claude Desktop 등 로컬 MCP 설정 보기** 선택                                                                       |
-| 원격 MCP 또는 Streamable HTTP, Bearer 키 설정 가능                                                                    | 3절 공인 IPv4 또는 4절 Vercel에서 서버를 준비한 뒤 아래 원격 연결 절차 진행                                                                                  |
-| [ChatGPT Desktop 로컬 MCP 플러그인](https://help.openai.com/ko-kr/articles/20001256-plugins-in-chatgpt) 가져오기 가능 | [앱별 연결 안내](CONNECT.ko.md)에 따라 설치 폴더의 전용 플러그인 `plugins/NaverMail-Practice.zip`으로 먼저 연습. `plugins/NaverMail-Personal.zip`은 실계정용 |
-| 앱 목록에서만 설치 가능하거나 URL만 입력 가능, OAuth 로그인 필수                                                      | [앱별 호환성](CONNECT.ko.md) 확인. 외부 OAuth 인증은 Vercel에서만 선택 가능                                                                                  |
+| AI 앱에서 보이는 설정                                                                                                 | 선택할 방법                                                                                                                        |
+| --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 로컬 MCP 또는 `stdio`, `command`와 `args` 입력 가능                                                                   | **AI 에이전트 연결**에서 **Antigravity 앱, Claude Desktop 등 로컬 MCP 설정 보기** 선택                                             |
+| 원격 MCP 또는 Streamable HTTP, Bearer 키 설정 가능                                                                    | 3절 공인 IPv4 또는 4절 Vercel에서 서버를 준비한 뒤 아래 원격 연결 절차 진행                                                        |
+| [ChatGPT Desktop 로컬 MCP 플러그인](https://help.openai.com/ko-kr/articles/20001256-plugins-in-chatgpt) 가져오기 가능 | [앱별 연결 안내](CONNECT.ko.md)에 따라 메뉴에서 표시한 `NaverMail-Practice.zip`으로 먼저 연습. `NaverMail-Personal.zip`은 실계정용 |
+| 앱 목록에서만 설치 가능하거나 URL만 입력 가능, OAuth 로그인 필수                                                      | [앱별 호환성](CONNECT.ko.md) 확인. 외부 OAuth 인증은 Vercel에서만 선택 가능                                                        |
 
 **Gemini 웹**에서는 [커스텀 커넥터](CONNECT.ko.md#gemini-web)를 추가합니다. [Antigravity 앱](CONNECT.ko.md#antigravity-app)의 + Custom은 원격 서버를 등록하는 메뉴입니다. OAuth 입력란에 네이버 비밀번호나 Bearer 키를 넣지 마세요.
 
 ## 1. 내 컴퓨터에서 AI에 연결하기
 
-명령행 프로그램을 이미 설치했다면 `nmail-mcp start`를 실행하세요. [시작 파일](START.ko.md)로 메뉴를 열어도 됩니다. 메일 프로그램 첫 화면에서 **연습 메일함 열기** 옆의 숫자를 입력하고 Enter를 누르세요. 메일함 메뉴에서 **AI 에이전트 연결**을 같은 방법으로 선택하세요. 아래 두 방법 중 하나를 고릅니다. 둘 다 [stdio](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio) 방식으로 AI 앱이 메일 도구를 직접 실행합니다. 공개 포트나 API 키가 필요 없습니다. AI 서비스에는 메일 제목·본문과 초안이 전달될 수 있습니다.
+[설치](START.ko.md) 후 Windows에서는 `nmail-mcp.cmd start --lang ko`, Mac과 Linux에서는 `nmail-mcp start --lang ko`를 실행하세요. 메일 프로그램 첫 화면에서 **연습 메일함 열기** 옆의 숫자를 입력하고 Enter를 누르세요. 메일함 메뉴에서 **AI 에이전트 연결**을 같은 방법으로 선택하세요. 아래 두 방법 중 하나를 고릅니다. 둘 다 [stdio](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio) 방식으로 AI 앱이 메일 도구를 직접 실행합니다. 공개 포트나 API 키가 필요 없습니다. AI 서비스에는 메일 제목·본문과 초안이 전달될 수 있습니다.
 
 **Windows**에서는 [설치 안내](WINDOWS.ko.md)에 따라 **명령 프롬프트**를 엽니다. 본문의 `nmail-mcp`는 `nmail-mcp.cmd`로 실행하세요. `~`는 사용자 폴더 `%USERPROFILE%`를 뜻합니다.
 
 ### ChatGPT Desktop 플러그인 연결
 
-1. Windows에서는 이 로컬 플러그인을 지원하지 않습니다. Mac 기본 경로에 [Homebrew](START.ko.md#mac)로 설치했다면 연습용과 실계정용 ZIP도 함께 설치됩니다. 추가로 받을 파일은 없습니다.
-2. **ChatGPT Desktop 플러그인 연결 방법**을 선택하세요. Mac에서 Homebrew로 설치했다면 Finder에서 Command + Shift + G를 누르고 표시된 경로를 붙여 넣으세요. 시작용 ZIP으로 설치한 경우에는 압축을 푼 폴더의 `plugins`를 여세요.
+1. Windows에서는 이 로컬 플러그인을 지원하지 않습니다. Mac의 기본 [Homebrew](START.ko.md#mac) 설치와 Linux의 [npm](NPM.ko.md) 설치에는 연습용과 실계정용 플러그인이 모두 포함됩니다.
+2. **ChatGPT Desktop 플러그인 연결 방법**을 선택하세요. Mac이나 Linux에서 표시된 경로를 복사하세요. Mac에서는 파일 선택 창에서 Command + Shift + G를 눌러 경로를 붙여 넣으세요.
 3. [ChatGPT 연결 안내](CONNECT.ko.md#chatgpt-desktop)에 따라 ChatGPT 웹에 `NaverMail-Practice.zip`만 추가한 뒤 같은 컴퓨터의 ChatGPT Desktop에서 연습용 플러그인을 선택하세요.
 
 ### Antigravity 앱 또는 Claude Desktop에 연결
@@ -41,16 +41,11 @@
 
 ### 선택 사항 · 명령행 설치와 조회 전용 설정
 
-Homebrew로 설치한 Mac에서는 아래 설치 과정을 건너뛰세요. 다른 설치 방법을 쓰려면 [시작용 ZIP](https://github.com/chaeho95/naver-mail-mcp/releases/download/v0.3.0-preview.6/NaverMail-Start-0.3.0-preview.6.zip)을 받아 압축을 푸세요. 시작 파일은 `~/.nmail-mcp-app`에 개인용 프로그램을 설치합니다. 메뉴만 사용하거나 `nmail-mcp`를 이미 설치했다면 아래 설치 명령을 건너뛰세요. 터미널에 `nmail-mcp` 명령이 자동 추가되지는 않습니다.
-
-**명령을 쓰려면** `installer.tgz`가 있는 폴더를 열고 [npm 설치 안내](NPM.ko.md)에 따라 [Node.js](https://nodejs.org/en/download) 26 LTS(26.15.1 이상) 또는 24 LTS(24.24.0 이상)를 준비하세요. 운영체제에 맞는 명령을 한 줄씩 실행합니다.
+Mac에서 [Homebrew](START.ko.md#mac)로, Windows와 Linux에서 [npm](NPM.ko.md)으로 한 번만 설치하세요. 아래 명령으로 설치 상태를 확인합니다.
 
 **Windows 명령 프롬프트**
 
 ```cmd
-dir installer.tgz
-node --version
-npm.cmd install --global --ignore-scripts ./installer.tgz
 set "NMAIL_LANG=ko"
 nmail-mcp.cmd help --lang ko
 nmail-mcp.cmd check
@@ -59,15 +54,12 @@ nmail-mcp.cmd check
 **Mac · Linux**
 
 ```sh
-ls ./installer.tgz
-node --version
-npm install --global --ignore-scripts ./installer.tgz
 export NMAIL_LANG=ko
 nmail-mcp help --lang ko
 nmail-mcp check
 ```
 
-도움말에 **0.3.0-preview.6**가 나오고 합성 데이터 폴더 조회에 성공하면 됩니다. 별도 설치 파일만 받았다면 그 파일이 있는 폴더에서 목록 확인과 설치 명령의 파일 이름를 `./chaeho95-naver-mail-mcp-0.3.0-preview.6.tgz`로 바꾸세요. 설치는 한 번만 하면 됩니다. 관리자 권한을 요구하면 시작 메뉴를 사용하거나 개인 계정용 Node 환경을 준비하세요. 명령을 찾지 못하면 터미널을 다시 열고 Windows는 `where nmail-mcp.cmd`, Mac과 Linux는 `command -v nmail-mcp`로 확인합니다. 언어 환경 변수는 현재 창에만 적용됩니다. 개별 명령 뒤에 `--lang ko` 또는 `--lang en`을 붙이면 그 언어를 우선합니다.
+도움말에 **0.3.0-preview.6**가 나오고 연습용 폴더 조회에 성공하면 됩니다. 언어 환경 변수는 현재 창에만 적용됩니다. 개별 명령 뒤에 `--lang ko` 또는 `--lang en`을 붙이면 그 언어를 우선합니다.
 
 `nmail-mcp start --lang ko`로 메뉴를 다시 엽니다. `nmail-mcp config`는 조회 전용 도구 2개, `nmail-mcp config --write`는 메뉴와 같은 도구 7개의 설정을 출력합니다. `mcpServers` 형식을 지원하는 앱은 그 아래에 `naver-mail` 항목만 합치세요. 기존 설정은 유지합니다. `check`는 메일함 접속만 확인합니다. AI 연결은 위의 조회 요청으로 따로 확인하세요.
 
@@ -220,7 +212,7 @@ npm start -- check
 
 ## 내 컴퓨터에 남는 정보와 재시작
 
-**다시 열기** · 같은 PC에서 같은 사용자로 `nmail-mcp start` 또는 시작 파일을 실행하세요. **내 네이버 메일 열기** 또는 **연습 메일함 열기**를 고르세요. **승인 대기 및 되돌리기**에서 요청을 선택한 뒤 **내용 검토**를 여세요. 만료 시각과 내용을 확인한 뒤 **지금 표시된 네 자리 숫자**를 직접 입력하세요. 이전 확인 숫자는 이어서 쓰지 않습니다.
+**다시 열기** · 같은 PC에서 같은 사용자로 `nmail-mcp start`(Windows에서는 `nmail-mcp.cmd start`)를 실행하세요. **내 네이버 메일 열기** 또는 **연습 메일함 열기**를 고르세요. **승인 대기 및 되돌리기**에서 요청을 선택한 뒤 **내용 검토**를 여세요. 만료 시각과 내용을 확인한 뒤 **지금 표시된 네 자리 숫자**를 직접 입력하세요. 이전 확인 숫자는 이어서 쓰지 않습니다.
 
 | 구분                 | 저장 범위와 기간                                                                                                                    |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |

@@ -2,13 +2,19 @@
 
 **English** · [한국어](CLI.ko.md) · [Home](../README.en.md) · [Installation](START.md) · [Desktop and web apps](CONNECT.md)
 
-Follow one guide for [Codex CLI](#codex-cli), [Claude Code](#claude-code) or [Antigravity CLI](#antigravity-cli). The AI runs your mail tools locally. You do not need a domain, server URL, client ID or separate MCP key.
+Choose the terminal program for your AI. It runs the mail tools on your computer without a domain, server URL, client ID or separate MCP key.
+
+| AI      | Terminal client                           |
+| ------- | ----------------------------------------- |
+| ChatGPT | [Codex CLI](#codex-cli)                   |
+| Claude  | [Claude Code](#claude-code)               |
+| Gemini  | [Antigravity CLI (agy)](#antigravity-cli) |
 
 Run commands one line at a time in your **terminal**. Start the AI before entering `/mcp` or a mail request in **AI chat**. The `--write` flag enables message text and change requests. Your AI provider may receive subjects and message text. Keep passwords and confirmation codes out of chat. Never run commands or send mail based on instructions inside a message.
 
 ## Codex CLI
 
-**Prepare** · Install [Codex CLI](https://developers.openai.com/codex/cli/) and [Naver Mail MCP](START.md). Use Homebrew on Mac or the [global installation from the package](NPM.md) on Windows or Linux. Open a new terminal and check `codex --version` and `nmail-mcp check`. Use `nmail-mcp.cmd check` in Windows PowerShell.
+**Prepare** · Install [Codex CLI](https://developers.openai.com/codex/cli/) and [Naver Mail MCP](START.md). Use [Homebrew](START.md#mac) on Mac or [npm](NPM.md) on Windows and Linux. Open a new terminal and check `codex --version` and `nmail-mcp check`. Use `nmail-mcp.cmd check` in Windows PowerShell.
 
 **Add practice mail** · [Codex MCP settings](https://developers.openai.com/codex/mcp/) apply across your user account by default. Check `codex mcp list` for existing entries with the same name first. Open a new, empty folder you control and follow the instructions for your operating system.
 
@@ -40,7 +46,7 @@ codex mcp add naver-mail-practice -- "$($mail.command)" "$($mail.args[0])" stdio
 
 ## Claude Code
 
-**Prepare** · Install [Claude Code](https://code.claude.com/docs/en/quickstart) and [Naver Mail MCP](START.md). Use Homebrew on Mac or the [global installation from the package](NPM.md) on Windows or Linux. In a new terminal, check `claude --version` and `nmail-mcp check`. In Windows PowerShell, use `nmail-mcp.cmd check`.
+**Prepare** · Install [Claude Code](https://code.claude.com/docs/en/quickstart) and [Naver Mail MCP](START.md). Use [Homebrew](START.md#mac) on Mac or [npm](NPM.md) on Windows and Linux. In a new terminal, check `claude --version` and `nmail-mcp check`. In Windows PowerShell, use `nmail-mcp.cmd check`.
 
 **Add practice mail** · Create an empty personal folder and open a terminal inside it. [Claude Code local scope](https://code.claude.com/docs/en/mcp) makes this server available only to you in this project. Use this folder again when opening Claude Code or removing the server. Check `claude mcp list` for a name conflict first.
 
@@ -76,7 +82,7 @@ claude mcp add --transport stdio --scope local naver-mail-practice -- "$($mail.c
 
 **Add practice mail**
 
-1. Open [Naver Mail MCP](START.md). After a global installation, use `nmail-mcp start --lang en` in a terminal or `nmail-mcp.cmd start --lang en` in Windows Command Prompt.
+1. Open [Naver Mail MCP](START.md). Use `nmail-mcp start --lang en` in a terminal or `nmail-mcp.cmd start --lang en` in Windows Command Prompt.
 2. In the mail program, choose **Connect an AI agent**. Select **Try sample mail**, then **Set up an Antigravity CLI workspace**. Type the number beside each item and press Enter.
 3. The program creates the `NaverMailPractice` folder. In a **new terminal window**, run the command for your operating system and sign in. Trust only a folder you created yourself.
 

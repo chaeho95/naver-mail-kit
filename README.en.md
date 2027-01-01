@@ -14,12 +14,11 @@
 
 ## [Choose your AI](https://chaeho95.github.io/naver-mail-mcp/#en/connect)
 
-| AI                   | Desktop                                                                                          | Web                                                                       | [Terminal](https://chaeho95.github.io/naver-mail-mcp/#en/cli)                          |
-| -------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| ChatGPT              | [Desktop plugin](https://chaeho95.github.io/naver-mail-mcp/#en/chatgpt-desktop) (except Windows) | [Web plugin](https://chaeho95.github.io/naver-mail-mcp/#en/chatgpt-web)   | —                                                                                      |
-| Claude               | [Desktop](https://chaeho95.github.io/naver-mail-mcp/#en/claude-desktop)                          | [Web connector](https://chaeho95.github.io/naver-mail-mcp/#en/claude-web) | [Claude Code](https://chaeho95.github.io/naver-mail-mcp/#en/claude-code)               |
-| Gemini · Antigravity | [Antigravity app](https://chaeho95.github.io/naver-mail-mcp/#en/antigravity-app)                 | [Gemini web](https://chaeho95.github.io/naver-mail-mcp/#en/gemini-web)    | [Antigravity CLI (agy)](https://chaeho95.github.io/naver-mail-mcp/#en/antigravity-cli) |
-| Codex                | —                                                                                                | —                                                                         | [Codex CLI](https://chaeho95.github.io/naver-mail-mcp/#en/codex-cli)                   |
+| AI      | Desktop                                                                                          | Web                                                                       | [Terminal](https://chaeho95.github.io/naver-mail-mcp/#en/cli)                          |
+| ------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| ChatGPT | [Desktop plugin](https://chaeho95.github.io/naver-mail-mcp/#en/chatgpt-desktop) (except Windows) | [Web plugin](https://chaeho95.github.io/naver-mail-mcp/#en/chatgpt-web)   | [Codex CLI](https://chaeho95.github.io/naver-mail-mcp/#en/codex-cli)                   |
+| Claude  | [Desktop](https://chaeho95.github.io/naver-mail-mcp/#en/claude-desktop)                          | [Web connector](https://chaeho95.github.io/naver-mail-mcp/#en/claude-web) | [Claude Code](https://chaeho95.github.io/naver-mail-mcp/#en/claude-code)               |
+| Gemini  | [Antigravity app](https://chaeho95.github.io/naver-mail-mcp/#en/antigravity-app)                 | [Gemini web](https://chaeho95.github.io/naver-mail-mcp/#en/gemini-web)    | [Antigravity CLI (agy)](https://chaeho95.github.io/naver-mail-mcp/#en/antigravity-cli) |
 
 This project **does not provide a hosted MCP server** or a shared URL. Local apps need no domain. [Web connections](https://chaeho95.github.io/naver-mail-mcp/#en/web) require your own [Vercel URL](https://chaeho95.github.io/naver-mail-mcp/#en/vercel) or [public IP with HTTPS](https://chaeho95.github.io/naver-mail-mcp/#en/ip). GitHub Pages hosts the guide.
 
@@ -31,12 +30,14 @@ This project **does not provide a hosted MCP server** or a shared URL. Local app
   brew tap chaeho95/naver-mail-mcp https://github.com/chaeho95/naver-mail-mcp.git && brew install chaeho95/naver-mail-mcp/naver-mail-mcp && nmail-mcp start --lang en
   ```
 
-- **[Windows](https://chaeho95.github.io/naver-mail-mcp/#en/windows)** — install [Node.js LTS](https://nodejs.org/en/download), [get the starter](https://github.com/chaeho95/naver-mail-mcp/releases/download/v0.3.0-preview.6/NaverMail-Start-0.3.0-preview.6.zip), extract it and double-click **`start.cmd`**.
-- **[Linux](https://chaeho95.github.io/naver-mail-mcp/#en/linux)** — install [Node.js LTS](https://nodejs.org/en/download), extract [the starter](https://github.com/chaeho95/naver-mail-mcp/releases/download/v0.3.0-preview.6/NaverMail-Start-0.3.0-preview.6.zip) and run `bash start.sh` in that folder.
+- **[Windows](https://chaeho95.github.io/naver-mail-mcp/#en/windows)** — install [Node.js LTS](https://nodejs.org/en/download), then run the [npm install command](https://chaeho95.github.io/naver-mail-mcp/#en/windows) in **Command Prompt**.
+- **[Linux](https://chaeho95.github.io/naver-mail-mcp/#en/linux)** — install [Node.js LTS](https://nodejs.org/en/download), then run the [npm install command](https://chaeho95.github.io/naver-mail-mcp/#en/linux) in **Terminal**.
 
-[Installation](docs/START.md) · [Run with npm](https://chaeho95.github.io/naver-mail-mcp/#en/npm) — use the included `installer.tgz` until the package is published on npm.
+[Installation](docs/START.md) · [npm setup and troubleshooting](https://chaeho95.github.io/naver-mail-mcp/#en/npm) — npm installs this version from GitHub Releases. It is not published to the npm registry yet.
 
 ## Check the connection in your AI chat
+
+For Codex CLI, Claude Code or agy, use the [terminal instructions](docs/CLI.md). For desktop apps, follow these steps.
 
 1. In the **Naver Mail MCP window**, type the number next to **Connect an AI agent** and press Enter.
 2. Choose **Try sample mail**. Select your app in the table above and complete its setup.

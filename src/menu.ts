@@ -1,6 +1,7 @@
 import { policyMenu } from './policy-menu.ts';
 import { clearPolicy } from './policy.ts';
 import { randomInt, randomUUID } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { approvals, resumeApprovals, type Action } from './approval.ts';
@@ -577,6 +578,7 @@ async function mailbox(
     }
     if (type === 2) {
       const filename = user ? 'NaverMail-Personal.zip' : 'NaverMail-Practice.zip';
+      const plugin = join(dirname(launcher), '..', 'plugins', filename);
       const brew = ['/opt/homebrew', '/usr/local'].some(
         (prefix) => launcher === join(prefix, 'opt/naver-mail-mcp/libexec/dist/cli.js'),
       );
@@ -587,7 +589,15 @@ async function mailbox(
             'Homebrew installed the plugin files. In Finder, press Cmd+Shift+G and paste the path below. In ChatGPT web Plugins, choose “Add ZIP file” and upload only this file. Use it in ChatGPT Desktop on this Mac.',
           ),
         );
-        say(join(dirname(launcher), '..', 'plugins', filename));
+        say(plugin);
+      } else if (!launcher.startsWith(join(home, '.nmail-mcp-app') + '/') && existsSync(plugin)) {
+        say(
+          t(
+            'ChatGPT 웹의 플러그인에서 ‘ZIP 파일 추가’를 누르고 아래 파일만 선택하세요. 이 컴퓨터의 ChatGPT Desktop에서 사용하세요. 앱은 PATH(명령을 찾는 폴더 목록)에서 nmail-mcp를 찾습니다. 연결이 안 되면 터미널에서 command -v nmail-mcp로 설치 경로를 확인하고 앱을 다시 여세요.',
+            'In ChatGPT web Plugins, choose “Add ZIP file” and select only the file below. Use ChatGPT Desktop on this computer. The app looks for nmail-mcp on PATH, the list of command folders. If it cannot connect, check the installation path with command -v nmail-mcp in a terminal and reopen the app.',
+          ),
+        );
+        say(clean(plugin));
       } else {
         say(
           t(
@@ -609,8 +619,8 @@ async function mailbox(
         ) {
           say(
             t(
-              'Windows에서는 ‘AI 에이전트 연결’을 다시 열어 ‘Antigravity 앱, Claude Desktop 등 로컬 MCP 설정 보기’를 선택하세요. WSL을 사용 중이면 Ubuntu에서 bash start.sh로 실행하세요.',
-              'On Windows reopen “Connect an AI agent” and choose “Show local MCP settings for Antigravity app, Claude Desktop and others”. For WSL, run bash start.sh in Ubuntu and check the distribution name.',
+              'Windows에서는 ‘AI 에이전트 연결’을 다시 열어 ‘Antigravity 앱, Claude Desktop 등 로컬 MCP 설정 보기’를 선택하세요. WSL을 사용 중이면 Ubuntu에서 nmail-mcp start를 실행하고 배포판 이름을 확인하세요.',
+              'On Windows reopen “Connect an AI agent” and choose “Show local MCP settings for Antigravity app, Claude Desktop and others”. For WSL, run nmail-mcp start in Ubuntu and check the distribution name.',
             ),
           );
           return;
@@ -766,8 +776,8 @@ export async function startMenu(
               'Local check passed. Found 7 tools and the practice inbox. In this window, choose “Connect an AI agent”, then “Try sample mail”.',
             )
           : t(
-              '연결 검사를 마치지 못했습니다. Naver Mail MCP를 다시 열고 ‘이 컴퓨터에서 연결 검사’를 선택하세요. 계속 실패하면 ZIP 전체를 새 폴더에 풀고 다시 실행하세요.',
-              'Local check failed. Reopen Naver Mail MCP and choose “Test the local MCP server”. If it still fails, extract the entire ZIP to a new folder and try again.',
+              '연결 검사를 마치지 못했습니다. Naver Mail MCP를 다시 열고 ‘이 컴퓨터에서 연결 검사’를 선택하세요. 계속 실패하면 설치 가이드에서 운영체제에 맞는 설치 방법과 Node.js 버전을 확인하세요.',
+              'Local check failed. Reopen Naver Mail MCP and choose “Test the local MCP server”. If it still fails, check the installation steps and Node.js version for your operating system in the guide.',
             ),
       );
       continue;

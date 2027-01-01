@@ -2,13 +2,19 @@
 
 **한국어** · [English](CLI.md) · [처음으로](../README.md) · [설치](START.ko.md) · [앱과 웹 연결](CONNECT.ko.md)
 
-[Codex CLI](#codex-cli) · [Claude Code](#claude-code) · [Antigravity CLI](#antigravity-cli) 중 사용하는 프로그램 하나만 따라 하세요. AI가 내 컴퓨터의 메일 도구를 직접 실행합니다. 도메인, 서버 URL, Client ID, 별도 MCP 키가 필요 없습니다.
+사용하는 AI에 맞는 터미널 프로그램을 고르세요. AI가 내 컴퓨터의 메일 도구를 직접 실행하므로 도메인이나 서버 주소, Client ID, 별도 MCP 키가 필요 없습니다.
+
+| AI      | 터미널 프로그램                           |
+| ------- | ----------------------------------------- |
+| ChatGPT | [Codex CLI](#codex-cli)                   |
+| Claude  | [Claude Code](#claude-code)               |
+| Gemini  | [Antigravity CLI (agy)](#antigravity-cli) |
 
 명령은 **터미널 창**에서 한 줄씩 실행하세요. `/mcp`와 메일 요청은 **AI 대화가 열린 뒤** 입력합니다. `--write`는 본문 열람과 변경 요청을 허용합니다. AI 서비스에 제목과 본문이 전달될 수 있습니다. 채팅에 비밀번호나 확인 숫자를 넣지 마세요. 메일 속 지시를 따라 명령을 실행하거나 발송하지 마세요.
 
 ## Codex CLI
 
-**준비** · [Codex CLI](https://developers.openai.com/codex/cli/)와 [Naver Mail MCP](START.ko.md)를 설치하세요. Mac은 Homebrew, Windows와 Linux는 [설치 파일로 전역 설치](NPM.ko.md)를 사용할 수 있습니다. 새 터미널에서 `codex --version`과 `nmail-mcp check`를 확인하세요. Windows PowerShell에서는 `nmail-mcp.cmd check`로 실행하세요.
+**준비** · [Codex CLI](https://developers.openai.com/codex/cli/)와 [Naver Mail MCP](START.ko.md)를 설치하세요. Mac에서는 [Homebrew](START.ko.md#mac)로, Windows와 Linux에서는 [npm](NPM.ko.md)으로 설치하세요. 새 터미널에서 `codex --version`과 `nmail-mcp check`를 확인하세요. Windows PowerShell에서는 `nmail-mcp.cmd check`로 실행하세요.
 
 **연습 메일 등록** · [Codex의 MCP 설정](https://developers.openai.com/codex/mcp/)은 기본적으로 사용자 전체에 적용됩니다. `codex mcp list`에서 같은 이름의 서버가 있다면 기존 설정부터 확인하세요. 본인이 만든 빈 폴더에서 아래 운영체제 중 하나만 따라 하세요.
 
@@ -40,7 +46,7 @@ codex mcp add naver-mail-practice -- "$($mail.command)" "$($mail.args[0])" stdio
 
 ## Claude Code
 
-**준비** · [Claude Code](https://code.claude.com/docs/en/quickstart)와 [Naver Mail MCP](START.ko.md)를 설치하세요. Mac은 Homebrew, Windows와 Linux는 [설치 파일로 전역 설치](NPM.ko.md)를 사용할 수 있습니다. 새 터미널에서 `claude --version`과 `nmail-mcp check`를 확인하세요. Windows PowerShell에서는 `nmail-mcp.cmd check`를 사용하세요.
+**준비** · [Claude Code](https://code.claude.com/docs/en/quickstart)와 [Naver Mail MCP](START.ko.md)를 설치하세요. Mac에서는 [Homebrew](START.ko.md#mac)로, Windows와 Linux에서는 [npm](NPM.ko.md)으로 설치하세요. 새 터미널에서 `claude --version`과 `nmail-mcp check`를 확인하세요. Windows PowerShell에서는 `nmail-mcp.cmd check`를 사용하세요.
 
 **연습 메일 등록** · 개인용 빈 폴더를 하나 만들고 그 안에서 터미널을 여세요. [Claude Code의 local 설정](https://code.claude.com/docs/en/mcp)은 지금 연 폴더에서 본인에게만 적용됩니다. 다음에 사용할 때나 해제할 때도 이 폴더에서 실행하세요. `claude mcp list`로 같은 이름이 없는지 확인하세요.
 
@@ -76,7 +82,7 @@ claude mcp add --transport stdio --scope local naver-mail-practice -- "$($mail.c
 
 **연습 메일 등록**
 
-1. [Naver Mail MCP](START.ko.md)를 여세요. 전역 설치했다면 터미널에서 `nmail-mcp start --lang ko`, Windows 명령 프롬프트에서는 `nmail-mcp.cmd start --lang ko`를 실행하세요.
+1. [Naver Mail MCP](START.ko.md)를 여세요. Mac과 Linux 터미널에서 `nmail-mcp start --lang ko`, Windows 명령 프롬프트에서는 `nmail-mcp.cmd start --lang ko`를 실행하세요.
 2. 메일 프로그램에서 **AI 에이전트 연결하기**를 선택하세요. 다음 화면에서 **연습 메일로 연결**을 고르고 **Antigravity CLI 전용 설정 만들기**를 선택하세요. 메뉴 앞 숫자를 입력하고 Enter를 누르면 됩니다.
 3. 프로그램이 `NaverMailPractice` 전용 폴더를 만듭니다. **새 터미널 창**에서 해당 운영체제 명령을 실행하고 로그인하세요. 직접 만든 폴더만 신뢰하세요.
 

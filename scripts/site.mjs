@@ -118,16 +118,15 @@ function chapters(lang) {
   group = 'ChatGPT';
   add('chatgpt-desktop', 'ChatGPT Desktop', 'ChatGPT Desktop', 'verify', body(connect[4]));
   add('chatgpt-web', 'ChatGPT 웹', 'ChatGPT Web', 'verify', body(web[2]));
+  add('codex-cli', 'Codex CLI', 'Codex CLI', 'verify', body(cli[1]));
   group = 'Claude';
   add('claude-desktop', 'Claude Desktop', 'Claude Desktop', 'verify', body(connect[2]));
   add('claude-web', 'Claude 웹', 'Claude Web', 'verify', body(web[3]));
   add('claude-code', 'Claude Code', 'Claude Code', 'verify', body(cli[2]));
-  group = 'Gemini · Antigravity';
-  add('gemini-web', 'Gemini 웹', 'Gemini Web', 'verify', body(web[1]));
+  group = 'Gemini';
   add('antigravity-app', 'Antigravity 앱', 'Antigravity App', 'verify', body(connect[3]));
+  add('gemini-web', 'Gemini 웹', 'Gemini Web', 'verify', body(web[1]));
   add('antigravity-cli', 'Antigravity CLI (agy)', 'Antigravity CLI (agy)', 'verify', body(cli[3]));
-  group = 'Codex';
-  add('codex-cli', 'Codex CLI', 'Codex CLI', 'verify', body(cli[1]));
   group = t('연결 확인', 'Check connection');
   add('windows-app', 'Windows 앱 연결', 'Windows app setup', 'verify', sections(windows, 4, 5));
   add(

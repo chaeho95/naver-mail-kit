@@ -81,8 +81,11 @@ for (const lang of ['ko', 'en']) {
     const text = await runMenu(t, base, entry, lang);
     assert.match(
       text,
-      lang === 'ko' ? /연결 검사를 마치지 못했습니다.*새 폴더/ : /Local check failed.*new folder/,
+      lang === 'ko'
+        ? /연결 검사를 마치지 못했습니다.*이 컴퓨터에서 연결 검사.*Node[.]js 버전/
+        : /Local check failed.*Test the local MCP server.*Node[.]js version/,
     );
+    assert.doesNotMatch(text, /hidden-test-message|ZIP|시작 파일|starter file/iu);
   });
 }
 

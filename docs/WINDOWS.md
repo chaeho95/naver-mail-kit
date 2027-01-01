@@ -2,7 +2,7 @@
 
 **English** · [한국어](WINDOWS.ko.md) · [Home](../README.en.md) · [AI connection options](CONNECT.md) · [Install and practice](START.md)
 
-**Install Node.js once, then double-click the launcher.** Run directly on Windows. Start with sample mail to connect your AI without a Naver account.
+**Use Node.js and npm directly on Windows.** Start with practice mail to check the AI connection without a Naver account.
 
 Your mail server runs on your own computer. **This project does not provide a hosted MCP server or a shared endpoint.** If you use AI in a browser, check [web connections](CONNECT.md#gemini-web) first.
 
@@ -12,22 +12,30 @@ Your mail server runs on your own computer. **This project does not provide a ho
 2. Scroll down to **Or get a prebuilt Node.js**. Select **Windows** and **x64**, then click **Windows Installer (.msi)**.
 3. Double-click the downloaded `.msi` file. Keep the default settings and follow the prompts through **Next**, **Install** and **Finish**.
 
-## 2. Get the mail program
+## 2. Install from Command Prompt
 
-1. Click [Download the Windows starter ZIP](https://github.com/chaeho95/naver-mail-mcp/releases/download/v0.3.0-preview.6/NaverMail-Start-0.3.0-preview.6.zip). If you already have it, continue below.
-2. In File Explorer, open **Downloads**, right-click the ZIP and choose **Extract All**. Keep all extracted files together.
+1. Press the Windows key, type `cmd` and open **Command Prompt**.
+2. Copy the line below, paste it and press Enter. npm installs the program from this project’s GitHub Releases. Wait for the prompt to return.
 
-## 3. Open the launcher
+```cmd
+npm.cmd install --global --ignore-scripts https://github.com/chaeho95/naver-mail-mcp/releases/download/v0.3.0-preview.6/naver-mail-mcp.tgz
+```
 
-1. In the extracted **NaverMail-Start** folder, **double-click `start.cmd`**. On first use, stay online and keep the window open until installation finishes.
-2. The window that opens is the **mail program window**. If asked for a language, type the number beside **English** and press Enter. Use the same method to select each menu item.
-3. In **Naver Mail MCP • Main menu (Home)**, choose **Test the local MCP server**. Once you see **seven tools and the practice inbox**, installation is complete. Now connect your AI app.
+If installation fails, see the [npm guide](NPM.md).
 
-Double-click the same `start.cmd` the next time you use the program. If you only have a `.tgz` file, see [Open with npm.cmd on Windows](NPM.md).
+## 3. Open and check the mail program
+
+Run the command below in the same window. Next time, open Command Prompt and run just this command.
+
+```cmd
+nmail-mcp.cmd start --lang en
+```
+
+When **Naver Mail MCP • Main menu (Home)** appears, type the number beside **Test the local MCP server** and press Enter. Installation is complete when the test finds **seven tools and the practice inbox**.
 
 ## 4. Connect the practice mailbox
 
-Keep the mail app open for approvals. This project’s ChatGPT Desktop local plugin is unsupported on Windows. Use the steps for your app below.
+Keep the mail program open for approvals. If you use AI in a terminal, follow the [Codex CLI, Claude Code and Antigravity CLI guide](CLI.md). This project’s ChatGPT Desktop local plugin is unsupported on Windows.
 
 ### Antigravity app or Claude Desktop on Windows
 
@@ -39,7 +47,7 @@ Keep the mail app open for approvals. This project’s ChatGPT Desktop local plu
 
 ## 5. Verify the connection and switch to your own mail
 
-1. In a new AI chat, ask “Use the Naver Mail tools to list folders and tell me only the mode and folder count.” When you see **`demo`**, try [organizing practice mail](START.md). By default, moves and sends require manual approval. In the mail program’s practice mailbox, choose **Review requests and undo**. Select the request, then **Review details** and type the four digits shown to confirm.
+1. In a new AI chat, ask “Call `list_folders` on the connected Naver Mail server and show only the mode and folder names.” When you see **`demo` and `INBOX`**, try [organizing practice mail](START.md). By default, moves and sends require manual approval. In the mail program’s practice mailbox, choose **Review requests and undo**. Select the request, choose **Review details** and type the four digits shown to confirm.
 2. Follow [Naver setup](NAVER.en.md) to create an app password. On the mail program’s Home screen, choose **Connect Naver Mail**. When you see **Press 1 when ready**, type `1` and press Enter, then enter your ID and app password when prompted. The program encrypts your app password and pending requests in `%USERPROFILE%\.nmail-ip` and stores the key in `%USERPROFILE%\.nmail-keys`. Keep passwords out of AI settings and chat.
 3. On Home, choose **Open my Naver Mail**, check your address, then choose **Connect an AI agent** in the mailbox. Choose **Show local MCP settings for Antigravity app, Claude Desktop and others**, replace the `naver-mail` entry with the new one containing `--naver`, then restart the app.
 4. Ask for the folder count again and check for **`naver`**. Reading needs no separate approval and may share mail content with the AI service. If the application or Node.js path changes later, create fresh settings under **Connect an AI agent** inside the mailbox.

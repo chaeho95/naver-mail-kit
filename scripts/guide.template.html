@@ -178,8 +178,7 @@
         background: var(--green);
         color: #fff;
       }
-      #setup-link:hover,
-      .starter a:hover {
+      #setup-link:hover {
         background: #034b3b;
       }
       .systems {
@@ -213,33 +212,6 @@
         content: '→';
         grid-row: 1;
         grid-column: 2;
-      }
-      .starter {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 10px 15px;
-        margin: 14px 0 20px;
-      }
-      .starter a {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        background: var(--green);
-        color: white;
-        min-height: 46px;
-        border-radius: 10px;
-        font-size: 15px;
-        font-weight: 680;
-        text-decoration: none;
-        padding: 9px 18px;
-        text-align: center;
-      }
-      .starter span {
-        flex: 1 1 245px;
-        font-size: 14px;
-        color: var(--muted);
-        line-height: 1.5;
       }
       main {
         width: 100%;
@@ -345,30 +317,20 @@
       }
       .pick {
         display: grid;
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: 12px;
+        gap: 10px;
       }
       .pick section {
-        grid-column: span 2;
-        display: flex;
-        flex-direction: column;
-        gap: 9px;
-        padding: 14px 16px;
+        display: grid;
+        grid-template-columns: minmax(90px, 0.65fr) minmax(0, 3fr);
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
         border: 1px solid var(--line);
         border-radius: 14px;
         min-width: 0;
       }
-      .pick section:nth-child(-n + 2) {
-        grid-column: span 3;
-      }
-      .pick section:nth-child(3) {
-        grid-column: span 4;
-      }
       .pick section:focus-within {
         border-color: var(--green);
-      }
-      .pick section a {
-        flex: 1 1 auto;
       }
       .jump a:hover,
       .pick a:hover,
@@ -387,23 +349,20 @@
         justify-content: center;
         min-height: 44px;
       }
-      .terminal-link {
-        margin: 10px 0 0;
-        font-size: 14px;
-      }
-      .terminal-link a {
-        display: inline-block;
-        padding-block: 5px;
-      }
       .pick h3 {
         font-size: 18px;
         margin: 0;
         letter-spacing: -0.03em;
       }
       .pick section > div {
-        display: flex;
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 7px;
+      }
+      .pick a {
+        text-align: center;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
       }
       .pick a,
       .jump a {
@@ -661,14 +620,14 @@
           grid-template-columns: 1fr;
           gap: 8px;
         }
-        .pick section,
-        .pick section:nth-child(-n + 2),
-        .pick section:nth-child(3) {
-          grid-column: 1;
-          display: grid;
-          grid-template-columns: 90px minmax(0, 1fr);
-          align-items: center;
+        .pick section {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 6px;
           padding: 9px 12px;
+        }
+        .pick section > div {
+          grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.84fr) minmax(0, 1.15fr);
+          gap: 5px;
         }
         #setup-link {
           padding: 0 9px;
@@ -690,12 +649,9 @@
           grid-column: 2;
           line-height: 1.5;
         }
-        .starter a {
-          width: 100%;
-        }
         .pick a {
-          padding: 6px 8px;
-          flex: auto;
+          padding: 6px 2px;
+          font-size: 13px;
         }
         .pick h3 {
           font-size: 16px;
@@ -804,56 +760,31 @@
         '</a>';
       const byId = (id) => pages.find((p) => p.id === id);
       function cards() {
+        const labels = {
+          'chatgpt-desktop': 'Desktop',
+          'chatgpt-web': t('웹 플러그인', 'Web plugin'),
+          'claude-desktop': 'Desktop',
+          'claude-web': t('웹', 'Web'),
+          'gemini-web': t('웹', 'Web'),
+        };
         return (
           '<div class="pick">' +
-          [
-            [
-              'ChatGPT',
-              ['chatgpt-desktop', 'Desktop'],
-              ['chatgpt-web', t('웹 플러그인', 'Web plugin')],
-            ],
-            [
-              'Claude',
-              ['claude-desktop', 'Desktop'],
-              ['claude-web', t('웹', 'Web')],
-              ['claude-code', 'Claude Code'],
-            ],
-            [
-              'Gemini · Antigravity',
-              ['gemini-web', t('Gemini 웹', 'Gemini Web')],
-              ['antigravity-app', t('Antigravity 앱', 'Antigravity App')],
-              ['antigravity-cli', 'Antigravity CLI / agy'],
-            ],
-            ['Codex', ['codex-cli', 'Codex CLI']],
-          ]
+          ['ChatGPT', 'Claude', 'Gemini']
             .map(
-              ([name, ...items]) =>
+              (name) =>
                 '<section><h3>' +
                 name +
                 '</h3><div>' +
-                items
-                  .map(([id, label]) =>
-                    link(
-                      id,
-                      label,
-                      name.split(' · ').some((brand) => label.startsWith(brand))
-                        ? label
-                        : name + ' ' + label,
-                    ),
+                pages
+                  .filter((p) => p.group === name)
+                  .map(({ id, title }) =>
+                    link(id, labels[id] ?? title, labels[id] ? name + ' ' + labels[id] : title),
                   )
                   .join('') +
                 '</div></section>',
             )
             .join('') +
-          '</div><p class="terminal-link">' +
-          link(
-            'cli',
-            t(
-              '터미널에서 사용하기 · Codex CLI, Claude Code, Antigravity CLI',
-              'Use the terminal · Codex CLI, Claude Code, Antigravity CLI',
-            ),
-          ) +
-          '</p>'
+          '</div>'
         );
       }
       function jump(ids) {
@@ -863,49 +794,18 @@
           '</div>'
         );
       }
-      function starter(note) {
-        const version = encodeURIComponent(data.version);
-        const url =
-          'https://github.com/chaeho95/naver-mail-mcp/releases/download/v' +
-          version +
-          '/NaverMail-Start-' +
-          version +
-          '.zip';
-        return (
-          '<div class="starter"><a href="' +
-          url +
-          '" rel="noreferrer">' +
-          t('시작 파일 받기 (ZIP)', 'Get starter files (ZIP)') +
-          ' <b aria-hidden="true">&nbsp;↓</b></a><span>' +
-          (note ||
-            t(
-              'Windows와 Linux용입니다. Mac의 기본 Homebrew 설치에는 ChatGPT Desktop 플러그인도 포함됩니다.',
-              'For Windows and Linux. A standard Homebrew install on Mac includes the ChatGPT Desktop plugins.',
-            )) +
-          '</span></div>'
-        );
-      }
       function setup() {
         const systems = [
           ['mac', 'Mac', t('Homebrew로 설치', 'Install with Homebrew')],
-          [
-            'windows',
-            'Windows',
-            t('Node.js 26 LTS 설치 후 start.cmd 실행', 'Node.js 26 LTS, then start.cmd'),
-          ],
-          [
-            'linux',
-            'Linux',
-            t('Node.js 26 LTS 설치 후 bash start.sh 실행', 'Node.js 26 LTS, then bash start.sh'),
-          ],
+          ['windows', 'Windows', t('Node.js와 npm으로 설치', 'Use Node.js and npm')],
+          ['linux', 'Linux', t('Node.js와 npm으로 설치', 'Use Node.js and npm')],
         ];
         return (
           '<div class="systems">' +
           systems
             .map(([id, name, detail]) => link(id, '<b>' + name + '</b><span>' + detail + '</span>'))
             .join('') +
-          '</div>' +
-          starter()
+          '</div>'
         );
       }
       function overview() {
@@ -965,13 +865,6 @@
           before = setup();
           after = jump(['npm', 'check']);
         }
-        if (['windows', 'linux'].includes(id))
-          before = starter(
-            t(
-              '압축을 모두 풀고 NaverMail-Start 폴더를 여세요. 아래에서 Node.js와 npm을 준비한 뒤 시작 파일을 실행하세요.',
-              'Extract the archive and open the NaverMail-Start folder. Set up Node.js and npm below before running the starter.',
-            ),
-          );
         if (id === 'windows-app') before = jump(['windows']);
         if (id === 'connect') after = jump(['web', 'windows-app', 'cli']);
         if (id === 'verify') after = jump(['review', 'help']);
@@ -1081,14 +974,7 @@
             vercel: 'hosting',
             hosting: 'web',
           }[page.id] ||
-          ([
-            'AI 연결',
-            'Connect your AI',
-            'ChatGPT',
-            'Claude',
-            'Gemini · Antigravity',
-            'Codex',
-          ].includes(page.group)
+          (['AI 연결', 'Connect your AI', 'ChatGPT', 'Claude', 'Gemini'].includes(page.group)
             ? 'connect'
             : 'overview');
         const crumb =

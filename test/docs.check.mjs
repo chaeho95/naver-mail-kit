@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { guideData, site } from '../scripts/site.mjs';
 const read = (path) => readFileSync(path, 'utf8');
 const pkg = JSON.parse(read('package.json'));
-test('배포 전 npm 게시 방지, 한국어와 영어 문서, 첫 실행 파일의 버전과 링크가 일치한다', () => {
+test('배포 전 npm 게시 방지, 한국어와 영어 문서, npm 설치 명령의 버전과 링크가 일치한다', () => {
   assert.equal(pkg.private, true);
   for (const [locale, filename, other] of [
     ['.ko', 'README.md', 'README.en.md'],
@@ -55,11 +55,13 @@ test('배포 전 npm 게시 방지, 한국어와 영어 문서, 첫 실행 파�
     const installUrl =
       'https://github.com/chaeho95/naver-mail-mcp/releases/download/v' +
       pkg.version +
-      '/NaverMail-Start-' +
-      pkg.version +
-      '.zip';
-    assert.ok(main.includes(installUrl));
-    assert.ok(read('docs/START' + locale + '.md').includes(installUrl));
+      '/naver-mail-mcp.tgz';
+    assert.doesNotMatch(main, /releases\/download|\.tgz/iu);
+    for (const name of ['START', 'WINDOWS', 'NPM']) {
+      const guide = read('docs/' + name + locale + '.md');
+      const npm = name === 'WINDOWS' ? 'npm.cmd' : 'npm';
+      assert.ok(guide.includes(npm + ' install --global --ignore-scripts ' + installUrl), name);
+    }
     assert.ok(read('docs/WINDOWS' + locale + '.md').includes('https://nodejs.org/en/download'));
     assert.doesNotMatch(main, /img\.shields\.io\/npm\/|\*\*(?:미리보기|Preview)\*\* `/u);
     assert.ok(main.includes('docs/START' + locale + '.md'));
@@ -67,8 +69,7 @@ test('배포 전 npm 게시 방지, 한국어와 영어 문서, 첫 실행 파�
     assert.ok(main.includes('docs/assets/mail.svg'));
     assert.ok(
       read('docs/NPM' + locale + '.md').includes(
-        'npm exec --yes --package=./installer.tgz -- nmail-mcp start --lang ' +
-          (locale ? 'ko' : 'en'),
+        'nmail-mcp start --lang ' + (locale ? 'ko' : 'en'),
       ),
     );
     assert.ok(read('docs/ADVANCED' + locale + '.md').includes(pkg.version));
@@ -84,9 +85,23 @@ test('배포 전 npm 게시 방지, 한국어와 영어 문서, 첫 실행 파�
       .map((x) => 'docs/' + x),
   ]) {
     for (const match of read(path).matchAll(/\]\(([^)]+)\)/g)) {
-      const target = match[1].split('#')[0];
-      if (!target || /^https:\/\//u.test(target)) continue;
-      assert.ok(existsSync(resolve(dirname(path), target)), path + ' → ' + target);
+      if (/^https:\/\//u.test(match[1])) continue;
+      const [target, section] = match[1].split('#');
+      const file = target ? resolve(dirname(path), target) : path;
+      assert.ok(existsSync(file), path + ' → ' + target);
+      if (section) {
+        const markdown = read(file);
+        const headings = [...markdown.matchAll(/^#{1,6} (.+)$/gmu)].map(([, heading]) =>
+          heading
+            .toLowerCase()
+            .replace(/[^\p{L}\p{N}_ -]/gu, '')
+            .replaceAll(' ', '-'),
+        );
+        assert.ok(
+          headings.includes(section) || markdown.includes('<a id="' + section + '">'),
+          path + ' → ' + match[1],
+        );
+      }
     }
   }
 });
@@ -94,6 +109,10 @@ test('설치 없이 여는 가이드에는 외부 스크립트나 입력창이 �
   const s = site();
   assert.doesNotMatch(s, /<(form|input|iframe|textarea|script\s+src)\b/i);
   assert.match(s, /default-src 'none'/);
+  assert.doesNotMatch(
+    s,
+    /Gemini · Antigravity|시작 파일|starter files|NaverMail-Start|start\.(?:cmd|sh|command)|installer\.tgz/iu,
+  );
   for (const text of [
     'NaverMail-Practice.zip',
     'NaverMail-Personal.zip',
@@ -102,14 +121,13 @@ test('설치 없이 여는 가이드에는 외부 스크립트나 입력창이 �
     'Gemini',
     '+ Custom',
     '제목만',
-    'start.cmd',
+    'nmail-mcp.cmd start',
     'GitHub Pages',
     'Vercel',
     '/api/agent-mcp',
     '오전 회의 일정',
     'Copy Config File Path',
-    'start.command',
-    'bash start.sh',
+    'npm install --global --ignore-scripts',
     'IMAP/SMTP',
   ])
     assert.ok(s.includes(text), text);
@@ -244,17 +262,27 @@ test('한국어와 영어의 모든 목차, 문서 링크, 다음 단계와 캡�
       );
     assert.ok(main.indexOf(prefix + 'connect)') < main.indexOf(prefix + 'windows)'));
     const families = {
-      ChatGPT: ['chatgpt-desktop', 'chatgpt-web'],
+      ChatGPT: ['chatgpt-desktop', 'chatgpt-web', 'codex-cli'],
       Claude: ['claude-desktop', 'claude-web', 'claude-code'],
-      'Gemini · Antigravity': ['gemini-web', 'antigravity-app', 'antigravity-cli'],
-      Codex: ['codex-cli'],
+      Gemini: ['antigravity-app', 'gemini-web', 'antigravity-cli'],
     };
     for (const [family, links] of Object.entries(families)) {
       assert.deepEqual(
         data[lang].filter((p) => p.group === family).map((p) => p.id),
         links,
       );
-      for (const id of links) assert.ok(main.includes(prefix + id + ')'), id);
+      for (const file of [main, read('docs/CONNECT' + (lang === 'ko' ? '.ko' : '') + '.md')]) {
+        const rows = file
+          .split('\n')
+          .filter((line) => /^\| (?:ChatGPT|Claude|Gemini|Codex|Antigravity)\s/u.test(line));
+        assert.deepEqual(
+          rows.map((row) => row.split('|')[1].trim()),
+          Object.keys(families),
+        );
+        const row = rows.find((line) => line.startsWith('| ' + family + ' '));
+        for (const id of links)
+          assert.ok(row.includes((file === main ? prefix : '#') + id + ')'), family + ' / ' + id);
+      }
     }
     assert.match(data[lang].find((p) => p.id === 'review').html, /autoApprove: true/);
     assert.doesNotMatch(
@@ -282,7 +310,7 @@ test('한국어와 영어의 모든 목차, 문서 링크, 다음 단계와 캡�
         ])
           assert.ok(html.includes(token), token);
       if (id === 'windows') {
-        assert.match(html, /start[.]cmd/iu);
+        assert.match(html, /nmail-mcp[.]cmd start/iu);
         assert.match(html, /npm[.]cmd/iu);
       }
       assert.ok(ids.includes(next) && next !== id, id);

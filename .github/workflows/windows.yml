@@ -59,7 +59,7 @@ jobs:
           name: windows-test-input
           path: ${{ runner.temp }}/input
           digest-mismatch: error
-      - name: Install the starter with Windows Node and npm, then test practice mail
+      - name: Install via native npm and exercise the practice mailbox
         shell: pwsh
         run: |
           node --version
@@ -71,6 +71,13 @@ jobs:
           $folder = Join-Path $env:RUNNER_TEMP '메일 연습'
           Expand-Archive -LiteralPath $zip[0].FullName -DestinationPath $folder
           $env:NMAIL_WINDOWS_STARTER = Join-Path $folder 'NaverMail-Start'
+          $tgz = Join-Path $env:NMAIL_WINDOWS_STARTER 'installer.tgz'
+          npm.cmd install --global --ignore-scripts "$tgz"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $prefix = npm.cmd prefix --global
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & (Join-Path $prefix 'nmail-mcp.cmd') check --lang en
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node --test test/windows.check.mjs
       - name: Verify the key and queue allow only the profile owner, SYSTEM and administrators
         shell: pwsh

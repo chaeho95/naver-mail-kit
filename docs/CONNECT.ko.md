@@ -6,16 +6,15 @@
 
 웹 서비스와 앱은 연결 방법이 다릅니다. 터미널에서 작업한다면 [AI별 CLI 연결 안내](CLI.ko.md)를 여세요.
 
-| AI                   | 컴퓨터에 설치한 앱                                  | 웹                          | [터미널에서 연결](CLI.ko.md)                       |
-| -------------------- | --------------------------------------------------- | --------------------------- | -------------------------------------------------- |
-| ChatGPT              | [Desktop 플러그인](#chatgpt-desktop) (Windows 제외) | [웹 플러그인](#chatgpt-web) | —                                                  |
-| Claude               | [Desktop](#claude-desktop)                          | [웹 커넥터](#claude-web)    | [Claude Code](CLI.ko.md#claude-code)               |
-| Gemini · Antigravity | [Antigravity 앱](#antigravity-app)                  | [Gemini 웹](#gemini-web)    | [Antigravity CLI (agy)](CLI.ko.md#antigravity-cli) |
-| Codex                | —                                                   | —                           | [Codex CLI](CLI.ko.md#codex-cli)                   |
+| AI      | 컴퓨터에 설치한 앱                                  | 웹                          | [터미널에서 연결](CLI.ko.md)                       |
+| ------- | --------------------------------------------------- | --------------------------- | -------------------------------------------------- |
+| ChatGPT | [Desktop 플러그인](#chatgpt-desktop) (Windows 제외) | [웹 플러그인](#chatgpt-web) | [Codex CLI](CLI.ko.md#codex-cli)                   |
+| Claude  | [Desktop](#claude-desktop)                          | [웹 커넥터](#claude-web)    | [Claude Code](CLI.ko.md#claude-code)               |
+| Gemini  | [Antigravity 앱](#antigravity-app)                  | [Gemini 웹](#gemini-web)    | [Antigravity CLI (agy)](CLI.ko.md#antigravity-cli) |
 
 ## 먼저 연습 메일로 확인하세요
 
-1. Mac은 [Homebrew](START.ko.md#mac)로 설치한 뒤 `nmail-mcp start --lang ko`를 실행하세요. [Windows](WINDOWS.ko.md)는 `start.cmd`를 두 번 클릭하고 Linux에서는 [시작 파일](START.ko.md)의 압축을 풀고 `bash start.sh`를 실행합니다.
+1. [Mac은 Homebrew](START.ko.md#mac), [Windows](WINDOWS.ko.md)와 [Linux](START.ko.md#linux)는 npm으로 설치하세요. 메일 프로그램을 열려면 Windows 명령 프롬프트에서 `nmail-mcp.cmd start --lang ko`, Mac과 Linux 터미널에서 `nmail-mcp start --lang ko`를 실행하세요.
 2. **Naver Mail MCP가 열린 터미널 창**에서 **이 컴퓨터에서 연결 검사** 옆의 번호를 입력하고 Enter를 누르세요. 도구 7개와 연습용 받은메일함을 확인했다는 메시지가 나오면 준비됐습니다. 이 검사는 AI 앱에 연결하지 않습니다.
 3. 같은 창에서 **AI 에이전트 연결하기** 옆의 번호를 입력하고 Enter를 누르세요. 다음 화면에서 **연습 메일로 연결**을 같은 방법으로 선택하세요. 연습 메일함을 이미 열었다면 **AI 에이전트 연결**을 선택하세요.
 4. **AI 에이전트 연결** 화면에서 내 앱의 이름을 찾으세요. 설정을 마칠 때까지 이 창을 열어 두세요.
@@ -52,7 +51,7 @@
 
 [OpenAI의 플러그인 지원 조건](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt)에서 로컬 MCP와 ZIP 가져오기가 모두 허용되는지 확인하세요. 이 프로젝트의 플러그인은 Windows용 ChatGPT Desktop에서 지원하지 않습니다.
 
-1. 메일 프로그램에서 **ChatGPT Desktop 플러그인 연결 방법**을 고르세요. Homebrew를 쓴 Mac에서는 표시된 경로를 복사하세요. 파일 선택 창에서 **Command + Shift + G**를 누른 뒤 경로를 붙여 넣을 수 있습니다. 시작 파일로 설치했다면 `plugins` 폴더에서 `NaverMail-Practice.zip`을 찾으세요. 이 파일은 풀지 마세요.
+1. 메일 프로그램에서 **ChatGPT Desktop 플러그인 연결 방법**을 고르고 화면에 표시된 `NaverMail-Practice.zip`의 경로를 복사하세요. Mac에서는 파일 선택 창에서 **Command + Shift + G**를 누른 뒤, Linux에서는 **Ctrl + L**을 누른 뒤 경로를 붙여 넣으세요. 플러그인은 압축 상태 그대로 사용하세요.
 
 2. [ChatGPT 웹의 Plugins](https://chatgpt.com/plugins)에서 **Add ZIP file**을 누르고 연습용 ZIP만 가져옵니다. 전체 소스, 계정 파일, 앱 비밀번호는 올리지 마세요.
 3. 같은 컴퓨터의 **ChatGPT Desktop**에서 같은 계정과 작업공간을 열고 `naver-mail-practice`를 설치하거나 켜세요. 새 대화에서 선택해 `list_folders`로 `demo`와 `INBOX`를 확인합니다. 이 로컬 도구는 웹이나 모바일에서 실행되지 않습니다.
@@ -75,7 +74,7 @@ Vercel 도메인만 복사했다면 앞에 `https://`를 붙이세요. 주소 �
 
 2. **MCP 서버 URL**에 [내 Production HTTPS 주소 뒤에 `/api/agent-mcp`를 붙인 전체 URL](#web)을 입력합니다. **추가 설정 자세히 보기**를 펼칩니다.
 
-3. [Google이 이 연결에 제공한 Redirect URI](https://developers.google.com/connected-apps/mcp/oauth)를 확인한 경우에만 [Auth0](#oauth)의 Gemini용 앱 **Allowed Callback URLs**에 그대로 저장합니다. 확인할 수 없으면 여기서 멈추세요. [Antigravity CLI](#antigravity-cli)에서는 로컬로 연습할 수 있습니다.
+3. [Google이 이 연결에 제공한 Redirect URI](https://developers.google.com/connected-apps/mcp/oauth)를 확인한 경우에만 [Auth0](#oauth)의 Gemini용 앱 **Allowed Callback URLs**에 그대로 저장합니다. 확인할 수 없으면 여기서 멈추세요. [Antigravity CLI](CLI.ko.md#antigravity-cli)에서는 로컬로 연습할 수 있습니다.
 4. 같은 Auth0 앱의 **Client ID**를 Gemini의 **클라이언트 ID**에, **Client Secret**을 **클라이언트 비밀번호**에 입력합니다. 네이버 앱 비밀번호를 쓰면 안 됩니다.
 5. [Vercel 설정](#oauth)을 마친 뒤 **다음**을 누릅니다. 본인 Auth0 계정으로 로그인하고 권한을 검토하세요. 새 대화에서 `@`로 앱을 선택하고 `list_folders`로 `demo`와 `INBOX`를 확인합니다.
 

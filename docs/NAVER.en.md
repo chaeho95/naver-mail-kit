@@ -4,7 +4,7 @@
 
 **This project does not provide a hosted MCP server or a shared endpoint.** Run it on your computer or deploy it to your own account.
 
-Check [AI connection options](CONNECT.md) first. On Mac, use [Homebrew](START.md#mac). On Windows or Linux, get the [starter ZIP](https://github.com/chaeho95/naver-mail-mcp/releases/download/v0.3.0-preview.6/NaverMail-Start-0.3.0-preview.6.zip) and follow the [installation guide](START.md). If you only have a `.tgz`, see the [npm guide](NPM.md). Connect the practice mailbox before switching to your account.
+Check [AI connection options](CONNECT.md) first. Use [Homebrew](START.md#mac) on Mac or [npm](NPM.md) on Windows and Linux. Connect the [practice mailbox](START.md) before switching to your account.
 
 Use your own [Windows](WINDOWS.md), Mac or Linux computer and a smartphone. **Open practice mailbox** on the mail program’s Home screen works without an account. Local use needs no public IP entry, router changes, domain or Cloudflare account.
 
@@ -35,7 +35,7 @@ If it is already on, skip to step 2. [Naver requires](https://help.naver.com/ser
 
 ## 4. Connect in the program
 
-Open the launcher or, for a global npm installation, run `nmail-mcp start --lang en` (`nmail-mcp.cmd start --lang en` in Windows Command Prompt) in a terminal. Choose **2. English** if prompted. Press **Enter** after each entry.
+Run `nmail-mcp.cmd start --lang en` in Windows Command Prompt or `nmail-mcp start --lang en` in a Mac or Linux terminal. Look for **Naver Mail MCP**. Type the number beside each menu option and press **Enter**.
 
 1. In the mail program’s terminal window, type the number beside an item and press Enter to select it. On the Home screen, choose **2. Connect Naver Mail**. Read the instructions and enter **1** when ready.
 2. Enter your Naver ID or your full email address ending in `@naver.com`.
@@ -50,7 +50,7 @@ Choose **Open my Naver Mail** on the mail program’s Home screen. Confirm your 
 
 - For **Antigravity app settings or Claude Desktop** with local MCP editing, use **Show local MCP settings for Antigravity app, Claude Desktop and others** to display JSON. Follow the [setup instructions](START.md) and back up the existing file. Add only the entry at `mcpServers.naver-mail` or replace its practice version. Keep all other settings, restart the app and check for seven tools. Leave the app password out of the JSON.
 - **Windows apps** also use **Show local MCP settings** as described above. Choose **Connect a Windows app to WSL** only if you run the mail program in an existing WSL installation and the AI app on Windows. [Windows guide](WINDOWS.md)
-- **ChatGPT Desktop (except Windows)**. If your account supports local plugins, select **How to install the ChatGPT Desktop plugin**. A standard Homebrew installation on Mac already includes the files. In Finder, press Command + Shift + G and paste the path shown. Follow the [plugin instructions](CONNECT.md#chatgpt-desktop) to add only `NaverMail-Personal.zip`, then select `naver-mail-personal` in ChatGPT Desktop on the same computer.
+- **ChatGPT Desktop (except Windows)**. If your account supports local plugins, select **How to install the ChatGPT Desktop plugin** and copy the path shown. On Mac, press Command + Shift + G in the file picker and paste the path. Follow the [plugin instructions](CONNECT.md#chatgpt-desktop) to add only `NaverMail-Personal.zip`, then select `naver-mail-personal` in ChatGPT Desktop on the same computer.
 - If **Customize → Connectors → + Custom** appears in **Gemini on the web**, follow [Register an MCP URL in Gemini](CONNECT.md#gemini-web). You need a reachable HTTPS address and a compatible authentication method. Keep local JSON settings and your Naver app password out of the web form.
 
 In a **new AI chat**, ask “Use the connected Naver Mail tools to list folders and tell me only the mode and folder count.” Expect `naver`. If you see `demo`, recheck the settings above. Reading mail requires no separate approval in the mail app.

@@ -6,16 +6,15 @@
 
 Web and desktop apps use different settings. For a terminal client, see [AI CLI connections](CLI.md).
 
-| AI                   | Desktop                                             | Web                          | [Terminal](CLI.md)                              |
-| -------------------- | --------------------------------------------------- | ---------------------------- | ----------------------------------------------- |
-| ChatGPT              | [Desktop plugin](#chatgpt-desktop) (except Windows) | [Web plugin](#chatgpt-web)   | —                                               |
-| Claude               | [Desktop](#claude-desktop)                          | [Web connector](#claude-web) | [Claude Code](CLI.md#claude-code)               |
-| Gemini · Antigravity | [Antigravity app](#antigravity-app)                 | [Gemini web](#gemini-web)    | [Antigravity CLI (agy)](CLI.md#antigravity-cli) |
-| Codex                | —                                                   | —                            | [Codex CLI](CLI.md#codex-cli)                   |
+| AI      | Desktop                                             | Web                          | [Terminal](CLI.md)                              |
+| ------- | --------------------------------------------------- | ---------------------------- | ----------------------------------------------- |
+| ChatGPT | [Desktop plugin](#chatgpt-desktop) (except Windows) | [Web plugin](#chatgpt-web)   | [Codex CLI](CLI.md#codex-cli)                   |
+| Claude  | [Desktop](#claude-desktop)                          | [Web connector](#claude-web) | [Claude Code](CLI.md#claude-code)               |
+| Gemini  | [Antigravity app](#antigravity-app)                 | [Gemini web](#gemini-web)    | [Antigravity CLI (agy)](CLI.md#antigravity-cli) |
 
 ## Start with sample mail
 
-1. On Mac, [install with Homebrew](START.md#mac) and run `nmail-mcp start --lang en`. On [Windows](WINDOWS.md), double-click `start.cmd`. On Linux extract the [starter](START.md) and run `bash start.sh`.
+1. Install with [Homebrew on Mac](START.md#mac) or npm on [Windows](WINDOWS.md) or [Linux](START.md#linux). To open the mail program, run `nmail-mcp.cmd start --lang en` in Windows Command Prompt or `nmail-mcp start --lang en` in Terminal on Mac or Linux.
 2. In the **terminal window showing Naver Mail MCP**, type the number beside **Test the local MCP server** and press Enter. Look for seven tools and the practice inbox. This checks your computer only.
 3. In the same window, type the number beside **Connect an AI agent** and press Enter. Select **Try sample mail** the same way. If you already opened the practice mailbox, choose **Connect an AI agent** there.
 4. Find your app on the **Connect an AI agent** screen. Keep this window open during setup.
@@ -52,7 +51,7 @@ Look for **`demo` and `INBOX`** before [trying a move](#practice). App menus var
 
 Check the [OpenAI plugin requirements](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) for local MCP and ZIP import support. This project does not support the plugin on ChatGPT Desktop for Windows.
 
-1. In the mail program, select **How to install the ChatGPT Desktop plugin**. On a Mac with Homebrew, copy the displayed path. Press **Command + Shift + G** in the file picker and paste it. For a starter installation, find `NaverMail-Practice.zip` in the `plugins` folder. Keep this file zipped.
+1. Choose **How to install the ChatGPT Desktop plugin** in the mail program. Copy the displayed path to `NaverMail-Practice.zip`. In the file picker, press **Command + Shift + G** on Mac or **Ctrl + L** on Linux and paste the path. Keep the plugin zipped.
 
 2. In [ChatGPT Plugins on the web](https://chatgpt.com/plugins), choose **Add ZIP file** and import only the practice plugin. Keep the source archive, account files and passwords private.
 3. Open **ChatGPT Desktop** on the same computer with the same account and workspace. Install or enable `naver-mail-practice`, select it in a new chat and check for `demo` and `INBOX` with `list_folders`. Local tools do not run on web or mobile.
@@ -75,7 +74,7 @@ If you copied only the domain, put `https://` before it. Remove any trailing sla
 
 2. In **MCP server URL**, enter [your Production HTTPS address with `/api/agent-mcp` appended once](#web). Expand **Additional settings → Show more**.
 
-3. Copy the [exact Redirect URI Google provides for this connection](https://developers.google.com/connected-apps/mcp/oauth) to the Gemini application’s **Allowed Callback URLs** in [Auth0](#oauth). Stop if you cannot verify the address. You can practice locally with [Antigravity CLI](#antigravity-cli).
+3. Copy the [exact Redirect URI Google provides for this connection](https://developers.google.com/connected-apps/mcp/oauth) to the Gemini application’s **Allowed Callback URLs** in [Auth0](#oauth). Stop if you cannot verify the address. You can practice locally with [Antigravity CLI](CLI.md#antigravity-cli).
 4. Copy **Client ID** from that Auth0 application to Gemini's **Client ID**. Copy **Client Secret** to **Client secret**. Never enter a Naver app password here.
 5. Finish [Vercel setup](#oauth), select **Next**, sign in as the Auth0 owner and review permissions. Select the app with `@` in a new chat and check for `demo` and `INBOX` with `list_folders`.
 

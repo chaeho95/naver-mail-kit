@@ -9,6 +9,12 @@ export function makePlugins(stage, digest, put) {
   buildPlugins(stage, { digest }, put);
 }
 
+// npm links this executable into the user's global bin directory. Never put
+// the build machine's prefix, username or dependency paths in a shared ZIP.
+export function makeNpmPlugins(stage, put) {
+  buildPlugins(stage, { command: 'nmail-mcp' }, put);
+}
+
 export function makeHomebrewPlugins(stage, command, put) {
   if (
     !['/opt/homebrew', '/usr/local'].some(

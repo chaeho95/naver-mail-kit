@@ -1,9 +1,11 @@
 import { screenshots } from './screenshots.mjs';
 import { site } from './site.mjs';
+import { makeNpmPlugins } from './make-plugins.mjs';
 import { execFileSync } from 'node:child_process';
 import {
   chmodSync,
   cpSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -71,6 +73,11 @@ export function packInstaller(destination) {
     for (const name of guides) cpSync(join(root, name), join(stage, name));
     writeFileSync(join(stage, 'index.html'), site());
     cpSync(join(root, 'dist'), join(stage, 'dist'), { recursive: true });
+    // Build once before packing. Installation needs no postinstall or local ZIP utility.
+    const work = join(stage, '.plugin-build');
+    mkdirSync(join(stage, 'plugins'));
+    makeNpmPlugins(work, (name, bytes) => writeFileSync(join(stage, name), bytes));
+    rmSync(work, { recursive: true });
     // Package identical sources with identical modes even when the launcher runs with umask 077.
     for (const entry of readdirSync(stage, { recursive: true, withFileTypes: true })) {
       if (entry.isDirectory()) continue;

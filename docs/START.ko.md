@@ -6,32 +6,33 @@
 
 **설치 전에 [AI 연결](CONNECT.ko.md)부터 확인하세요.** ChatGPT, Claude, Gemini에서 쓸 수 있는 연결 방식은 앱과 계정에 따라 다릅니다. 아래 실습은 컴퓨터에서 로컬 MCP 프로그램을 실행할 수 있는 AI를 고른 경우에 따르세요.
 
-**0.3.0-preview.6** · 내 PC에서 MCP를 실행하고 연결한 AI에게 “받은메일함 최근 10건을 제목만 보고 분류해 줘”라고 요청해 보세요. 연습은 네이버 계정 없이 할 수 있습니다.
+내 AI에 “받은메일함 최근 10건을 제목만 보고 분류해 줘”라고 요청해 보세요. 처음에는 네이버 계정 없이 연습할 수 있습니다.
 
 **평소에는 AI 대화창에서 요청하세요.** 메일 프로그램의 번호 메뉴는 첫 연결과 승인에 씁니다. 기본은 직접 승인입니다. 원하는 작업만 [‘AI 자동 승인 범위 설정’에서 미리 허용](ADVANCED.ko.md#review)할 수도 있습니다. 내 PC에서만 연결하면 도메인, Cloudflare, 공인 IP, 공유기 설정이 필요 없습니다.
 
-[Claude Desktop과 Antigravity 앱](CONNECT.ko.md) · [ChatGPT 플러그인](CONNECT.ko.md#chatgpt-desktop) · [Gemini 웹](CONNECT.ko.md#gemini-web) · [CLI 세 가지](CLI.ko.md)
+[앱과 웹 연결 방법](CONNECT.ko.md) · [터미널에서 연결하기](CLI.ko.md)
 
 개인용 Mac, Linux 또는 [Windows](WINDOWS.ko.md) 컴퓨터와 인터넷을 준비하세요. [지원 범위](../VERIFICATION.md)
 
-## 1. 설치 방법 고르기
+## 1. 운영체제 선택하기
 
-- **Mac**은 [Homebrew 설치](#mac)로 바로 이동하세요. 플러그인도 함께 설치합니다.
-- **Windows와 Linux**는 [시작 파일 받기](https://github.com/chaeho95/naver-mail-mcp/releases/download/v0.3.0-preview.6/NaverMail-Start-0.3.0-preview.6.zip)를 누르세요. GitHub에 로그인할 필요가 없습니다.
-- **이미 설치했다면** 메일 프로그램을 다시 열고 [내 AI를 연결하세요](CONNECT.ko.md). [npm 실행 방법](NPM.ko.md)은 설치 파일을 명령으로 실행할 때만 필요합니다.
+- [Windows](WINDOWS.ko.md)에서는 명령 프롬프트에서 npm으로 설치하세요. WSL은 필요 없습니다.
+- [Mac](#mac)에서는 Homebrew를 사용하세요. Node.js도 함께 설치됩니다.
+- [Linux](#linux)에서는 터미널에서 npm으로 설치하세요.
 
-## 2. Windows와 Linux에서 압축 풀기
+이미 설치했다면 메일 프로그램을 열고 [내 AI를 연결하세요](CONNECT.ko.md).
 
-1. 다운로드 폴더에서 `NaverMail-Start-`로 시작하는 파일을 오른쪽 클릭하고 **압축 풀기**를 선택하세요.
-2. `NaverMail-Start` 안에서 `start.cmd`, `start.command`, `start.sh`가 함께 보이는 폴더를 엽니다. 파일을 따로 옮기지 마세요. `installer.tgz`와 `plugins` 안의 ZIP은 풀지 않습니다.
+## 2. Windows와 Linux에서 Node.js 준비하기
 
-## 3. 실제 프로그램 설치하기
+[Node.js 공식 다운로드](https://nodejs.org/en/download)에서 운영체제와 **26 LTS**를 선택해 설치하세요. npm도 함께 설치됩니다. 이미 26.15.1 이상인 26.x 또는 24.24.0 이상인 24.x가 있다면 바로 진행하세요.
 
-Windows와 Linux는 [Node.js 공식 다운로드](https://nodejs.org/en/download)에서 **26 LTS**를 선택하세요. 이미 지원되는 버전이 설치되어 있으면 건너뛰세요.
+## 3. Naver Mail MCP 설치하고 열기
+
+Windows와 Linux에서는 npm이 이 프로젝트의 GitHub Releases에서 프로그램을 직접 받아 설치합니다. GitHub 로그인은 필요 없습니다.
 
 ### Windows · Node.js와 npm
 
-[Windows 설치 안내](WINDOWS.ko.md)에 따라 **Windows Installer (.msi)**로 Node.js와 npm을 함께 설치하세요. 압축을 푼 폴더에서 **`start.cmd`를 두 번 클릭**하세요. WSL은 필요 없습니다.
+[Windows 설치 안내](WINDOWS.ko.md)에 따라 **명령 프롬프트**를 열고 설치 명령과 실행 명령을 한 줄씩 입력하세요.
 
 ### Mac
 
@@ -55,32 +56,41 @@ nmail-mcp start --lang ko
 
 ### Linux
 
-1. [Node.js 공식 다운로드](https://nodejs.org/en/download)에서 Linux와 **26 LTS**를 선택하고 표시된 설치 방법을 따르세요. npm은 같이 설치됩니다.
-2. 압축을 푼 폴더의 빈 곳에서 마우스 오른쪽 버튼을 누르고 **터미널에서 열기**를 선택하세요. 아래 한 줄을 입력하고 Enter를 누르세요.
+1. [Node.js 공식 다운로드](https://nodejs.org/en/download)에서 Linux와 **26 LTS**를 선택해 Node.js와 npm을 설치하세요. 이미 설치했다면 건너뛰세요.
+2. **터미널**을 열고 아래 명령을 붙여 넣은 뒤 Enter를 누르세요. 설치가 끝나면 다시 명령을 입력할 수 있습니다.
 
 ```sh
-bash start.sh
+npm install --global --ignore-scripts https://github.com/chaeho95/naver-mail-mcp/releases/download/v0.3.0-preview.6/naver-mail-mcp.tgz
 ```
+
+3. 아래 명령으로 메일 프로그램을 여세요. 다음부터는 이 명령만 실행하세요.
+
+```sh
+nmail-mcp start --lang ko
+```
+
+권한 오류가 뜨면 [npm 설치 안내](NPM.ko.md)를 확인하세요.
 
 ### 설치가 끝났는지 확인하기
 
 **Naver Mail MCP**라고 적힌 터미널이 메일 프로그램 창입니다. 언어를 묻는 경우에만 **한국어**를 선택하세요. 메뉴 이름 옆의 숫자를 입력하고 Enter(Mac은 Return)를 누르면 해당 화면이 열립니다.
 
-메일 프로그램 홈에서 **7. 이 컴퓨터에서 연결 검사**를 선택하세요. 연습 서버의 도구 7개와 받은메일함이 확인되면 준비된 것입니다. 이 검사는 실제 네이버 계정이나 AI 로그인 상태를 확인하지 않습니다.
+메일 프로그램 첫 화면에서 **이 컴퓨터에서 연결 검사**를 선택하세요. 도구 7개와 연습용 받은메일함이 확인되면 설치가 끝났습니다. AI 연결은 설정을 마친 뒤 대화창에서 따로 확인합니다.
 
-시작 파일이 열리지 않을 때만 `node --version`과 `npm --version`(Windows는 `npm.cmd --version`)을 확인하세요. 지원 버전은 26.15.1 이상인 26.x와 24.24.0 이상인 24.x입니다. Mac에서 Homebrew로 설치했다면 `nmail-mcp check`를 실행하세요.
+실행되지 않으면 Windows 명령 프롬프트에서 `node --version`과 `npm.cmd --version`을, Linux 터미널에서 `node --version`과 `npm --version`을 확인하세요. Mac에서 Homebrew로 설치했다면 `nmail-mcp check`를 실행하세요.
 
 ## 4. AI에 연습 메일함 연결하기
 
 1. **메일 프로그램 창**의 첫 화면에서 **AI 에이전트 연결하기**를 고르세요.
 2. **AI에 연결할 메일함 선택** 화면에서 **연습 메일로 연결**을 고르세요. 이미 연습 메일함을 열었다면 그 안에서 **AI 에이전트 연결**을 선택하면 됩니다.
-3. 화면 위에 **연습 모드 • 실제 전송 없음**이 보이는지 확인하세요. 아래에서 사용할 AI에 해당하는 방법 하나만 따라 하세요.
+3. **연습 모드 • 실제 전송 없음**을 확인하고 아래에서 사용할 앱의 연결 방법 하나만 따라 하세요.
+4. 설정을 마친 뒤 AI의 새 대화에서 “연결한 네이버 메일의 `list_folders`를 실행해서 mode와 폴더 이름만 보여 줘”라고 요청하세요. **`demo`와 `INBOX`**가 보이면 5단계로 넘어가세요.
 
-### A. 터미널에서 연결하기
+### 터미널에서 연결하기
 
 [Codex CLI, Claude Code, Antigravity CLI](CLI.ko.md) 중 사용 중인 프로그램을 선택하세요.
 
-### B. Antigravity 설정 화면 또는 Claude Desktop
+### Claude Desktop 또는 Antigravity 앱
 
 1. **Antigravity 앱, Claude Desktop 등 로컬 MCP 설정 보기**를 선택하면 로컬 프로그램을 연결하는 설정(JSON)이 표시됩니다. 화면의 맨 바깥 `{`부터 짝이 되는 `}`까지만 복사합니다.
 2. 사용 중인 앱에서 로컬 MCP 설정을 엽니다.
@@ -91,21 +101,22 @@ bash start.sh
 3. 설정 파일이 있으면 사본을 보관하세요. 빈 파일이면 복사한 JSON 전체를 넣습니다. 기존 파일에 `mcpServers`가 없다면 맨 바깥 객체에 그 항목만 추가하세요. 이미 `mcpServers`가 있다면 그 안에 `naver-mail` 항목만 합칩니다. `mcpServers.naver-mail`은 이 위치를 뜻합니다. 같은 이름이 있으면 그 항목만 교체하고 다른 설정은 보존하세요. 채팅이나 설정 파일에 비밀번호를 넣지 마세요.
 4. 저장 후 연결을 다시 시작합니다. Claude Desktop은 앱을 완전히 종료하고 다시 여세요. `naver-mail` 도구 **7개**가 보이는지 확인합니다. 연결에 실패하면 저장한 사본을 복원하고 [앱별 연결 안내](CONNECT.ko.md)를 확인하세요.
 
-### C. ChatGPT Desktop
+### ChatGPT Desktop
 
-1. Windows에서는 이 플러그인을 지원하지 않습니다. 메일 프로그램의 **ChatGPT Desktop 플러그인 연결 방법**을 고르세요. Homebrew로 설치한 Mac에서는 안내된 파일 경로를 복사하세요. Linux에서는 압축을 푼 폴더 안의 `plugins`를 여세요.
-2. [ChatGPT 웹의 Plugins](https://chatgpt.com/plugins)에서 **Add ZIP file**을 선택하세요. Mac에서는 파일 선택 창에서 **Command + Shift + G**를 누르고 경로를 붙여 넣으세요. 연습용 `NaverMail-Practice.zip`만 선택합니다. 계정 파일과 시작 파일 전체는 올리지 마세요.
+1. Windows에서는 이 플러그인을 지원하지 않습니다. Mac과 Linux에서는 메일 프로그램의 **ChatGPT Desktop 플러그인 연결 방법**을 고르고 표시된 파일 경로를 복사하세요. Linux에서 연결되지 않으면 터미널에서 `command -v nmail-mcp`로 설치 경로를 확인한 뒤 앱을 다시 여세요.
+2. [ChatGPT 웹의 Plugins](https://chatgpt.com/plugins)에서 **Add ZIP file**을 선택하세요. 파일 선택 창에 경로를 붙여 넣으세요. Mac에서는 **Command + Shift + G**를 눌러 경로를 입력할 수 있습니다. 연습용 `NaverMail-Practice.zip`만 선택하세요. 계정 파일은 올리지 마세요.
+
 3. 같은 컴퓨터의 **ChatGPT Desktop**에서 같은 계정으로 연습용 플러그인 `naver-mail-practice`를 선택하고 새 대화를 시작하세요. 로컬 도구는 데스크톱 앱에서 실행됩니다. 메뉴가 보이지 않으면 [지원 조건](CONNECT.ko.md)을 확인하세요.
 
-### D. 웹 앱
+### 웹 앱
 
 **Gemini 웹**에서 **맞춤설정 → 커넥터 → + 맞춤**이 보이면 [Gemini 웹에 MCP URL 등록하기](CONNECT.ko.md#gemini-web)를 따르세요. 외부에서 접근할 수 있는 HTTPS 주소와 호환되는 인증 방식이 필요합니다. 로컬 설정 JSON과 네이버 앱 비밀번호는 웹 입력란에 넣지 마세요.
 
 메일 프로그램에서 **Gemini, ChatGPT, Claude, Antigravity 원격 커넥터 추가**를 선택하면 웹 연결 안내가 나옵니다. 웹 전용 서비스를 사용한다면 [원격 MCP와 인증 요건](ADVANCED.ko.md)을 확인하세요. 아래 실습은 로컬 연결을 완료한 경우에 해당합니다.
 
-### E. 기존 WSL 사용자가 Windows 앱을 연결할 때
+### 기존 WSL 사용자가 Windows 앱을 연결할 때
 
-메일 프로그램을 **기존 Ubuntu WSL**에서 실행하고 AI 앱은 Windows에서 실행할 때만 **Windows 앱에서 WSL로 연결할 설정 보기**를 선택하세요. `wsl.exe` 설정을 B와 같은 방법으로 적용합니다. [Windows에서 직접 실행](WINDOWS.ko.md)하면 위 B의 **Antigravity 앱, Claude Desktop 등 로컬 MCP 설정 보기**를 선택하세요.
+메일 프로그램을 **기존 Ubuntu WSL**에서 실행하고 AI 앱은 Windows에서 실행할 때만 **Windows 앱에서 WSL로 연결할 설정 보기**를 선택하세요. `wsl.exe` 설정을 해당 AI 앱의 로컬 MCP 설정에 적용하세요. [Windows에서 직접 실행](WINDOWS.ko.md)하면 **Antigravity 앱, Claude Desktop 등 로컬 MCP 설정 보기**를 선택하세요.
 
 ## 5. AI에게 읽기와 정리를 부탁하기
 
@@ -161,7 +172,7 @@ AI가 본문을 열겠다고 하면 거절하고 “`select_messages`에서 `org
 
    - **터미널 사용자**는 [AI별 CLI 안내](CLI.ko.md)에서 실제 계정용 연결 방법을 확인합니다.
    - **Antigravity 앱 또는 Claude Desktop 등**은 연습용 `naver-mail` 항목을 새 설정으로 교체하고 연결을 다시 시작하세요.
-   - **ChatGPT Desktop(Windows 제외)**은 위 C의 순서로 `plugins/NaverMail-Personal.zip`을 가져옵니다. 새 대화에서는 실제 계정용 `naver-mail-personal` 플러그인만 선택하세요.
+   - **ChatGPT Desktop(Windows 제외)**은 [ChatGPT 연결 안내](CONNECT.ko.md#chatgpt-desktop)에 따라 `NaverMail-Personal.zip`을 가져옵니다. 새 대화에서는 실제 계정용 `naver-mail-personal` 플러그인만 선택하세요.
    - **기존 WSL에서 Windows 앱 연결**은 실제 계정용 `wsl.exe` 설정을 새로 적용합니다.
 
 4. 새 AI 대화에서 “연결한 네이버 메일 도구로 폴더 개수와 mode만 보여 줘”라고 하세요. `naver`를 확인합니다. 실제 메일함의 **승인 대기 및 되돌리기**에서 승인한 이동과 발송은 실제 계정에 적용됩니다. 첫 발송은 선택 사항입니다. [본인 주소로 한 통만 시험하고 결과 확인하기](NAVER.md)를 참고하세요.
@@ -211,8 +222,8 @@ AI가 본문을 열겠다고 하면 거절하고 “`select_messages`에서 `org
 
 | 보이는 현상                                | 해결 방법                                                                                                                                                          |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Mac이 시작 파일을 차단합니다               | 보안 설정을 끄지 마세요. 출처를 확인한 뒤 신뢰할 수 있는 설치 파일이라면 [npm 설치 안내](NPM.ko.md)를 확인하세요.                                                  |
-| 시작 파일을 눌러도 설치에 실패합니다       | ZIP 전체를 새 폴더에 풀고 다시 실행하세요. Node.js 24의 설치 여부, 인터넷과 저장 공간을 확인하세요.                                                                |
+| Mac에서 `brew` 명령을 찾을 수 없습니다     | [Homebrew](https://brew.sh/ko/) 설치 마지막에 나온 **Next steps**를 마치고 터미널을 다시 여세요.                                                                   |
+| npm 설치에 실패합니다                      | Node.js 버전과 인터넷 연결을 확인하세요. 권한 오류는 [npm 안내](NPM.ko.md)를 참고하세요.                                                                           |
 | 비밀번호를 입력해도 글자가 보이지 않습니다 | 정상입니다. 네이버에서 만든 앱 비밀번호를 한 번 입력하고 Enter를 누르세요. 평소 로그인 비밀번호를 사용하지 마세요.                                                 |
 | 실제 메일이 보이지 않습니다                | 화면 상단에 연습 모드가 보이면 **돌아가기**로 홈에 돌아가 **내 네이버 메일 열기**를 누르세요. [네이버 설정 확인](NAVER.md)                                         |
 | 읽었는데도 안 읽음으로 보입니다            | 단순 조회로 읽음 여부가 바뀌지 않습니다. 메일을 열고 읽음으로 표시를 선택해 승인하세요.                                                                            |
@@ -224,10 +235,10 @@ AI가 본문을 열겠다고 하면 거절하고 “`select_messages`에서 `org
 
 ## 컴퓨터를 다시 켠 경우
 
-**같은 컴퓨터, 같은 사용자 계정**에서 시작 파일을 다시 여세요. npm 전역 설치는 `nmail-mcp start --lang ko`(Windows 명령 프롬프트에서는 `nmail-mcp.cmd start --lang ko`)를 실행합니다. 메일 프로그램 홈에서 **내 네이버 메일 열기** 또는 **연습 메일함 열기**를 선택하세요. 열린 메일함에서 **승인 대기 및 되돌리기**를 선택하면 발송, 이동과 읽음 변경 요청이 보입니다. 만료 시각을 확인하고 요청을 선택해 **내용 검토** 또는 **요청 취소**를 고르세요. 10분 후 다시 열었다면 5분 남습니다. 기한이 지났다면 네이버에서 결과를 확인한 뒤 필요할 때만 다시 요청하세요.
+**같은 컴퓨터, 같은 사용자 계정**에서 `nmail-mcp start --lang ko`(Windows 명령 프롬프트에서는 `nmail-mcp.cmd start --lang ko`)를 실행합니다. 메일 프로그램 홈에서 **내 네이버 메일 열기** 또는 **연습 메일함 열기**를 선택하세요. 열린 메일함에서 **승인 대기 및 되돌리기**를 선택하면 발송, 이동과 읽음 변경 요청이 보입니다. 만료 시각을 확인하고 요청을 선택해 **내용 검토** 또는 **요청 취소**를 고르세요. 10분 후 다시 열었다면 5분 남습니다. 기한이 지났다면 네이버에서 결과를 확인한 뒤 필요할 때만 다시 요청하세요.
 
 ## 연결을 끊고 지우기
 
 1. 실행 중인 AI 연결과 메일 프로그램을 종료합니다. ChatGPT에 가져온 전용 플러그인은 별도로 해제하세요. 다른 앱에 JSON을 추가했다면 해당 설정의 `naver-mail` 항목만 지우세요. 프로그램을 다시 열고 홈에서 **이 컴퓨터에서 연결 해제**를 고르세요. 해제 안내를 확인하고 계속하려면 `1`을 입력하고 Enter를 누르세요. 네이버의 실제 메일은 지워지지 않습니다.
 2. [네이버 앱 비밀번호](NAVER.md)도 삭제하세요. 다른 기기나 Vercel에 둔 정보는 각각 정리하세요.
-3. 전역 설치는 [npm 제거 안내](NPM.ko.md)를 따르세요. 홈의 **.nmail-mcp-app**은 시작 파일로 설치한 프로그램, **.nmail-ip**는 계정, 요청, 키와 인증서를 저장하는 숨김 폴더입니다. **.nmail-keys**에는 복호화 키가 있습니다. 암호화된 데이터가 필요하다면 키를 지우지 마세요. Windows는 파일 탐색기 주소 표시줄에 `%USERPROFILE%`을 입력해 홈을 여세요. Mac은 Finder에서 Command + Shift + 마침표, Linux는 파일 관리자에서 Ctrl + H를 눌러 표시할 수 있습니다. 원격 접속에 사용 중인 키와 인증서가 없는지 확인한 뒤 필요 없는 전용 폴더만 휴지통으로 옮기세요. AI 연결 폴더에 개인 파일이 있는지 먼저 살펴보세요.
+3. Windows와 Linux에서는 [npm 제거 안내](NPM.ko.md)를 따르세요. Mac에서는 `brew uninstall chaeho95/naver-mail-mcp/naver-mail-mcp`를 실행하세요. 홈의 **.nmail-ip**는 계정, 요청, 키와 인증서를 저장하는 숨김 폴더입니다. **.nmail-keys**에는 복호화 키가 있습니다. 암호화된 데이터가 필요하다면 키를 지우지 마세요. Windows는 파일 탐색기 주소 표시줄에 `%USERPROFILE%`을 입력해 홈을 여세요. Mac은 Finder에서 Command + Shift + 마침표, Linux는 파일 관리자에서 Ctrl + H를 눌러 표시할 수 있습니다. 원격 접속에 사용 중인 키와 인증서가 없는지 확인한 뒤 필요 없는 전용 폴더만 휴지통으로 옮기세요. AI 연결 폴더에 개인 파일이 있는지 먼저 살펴보세요.

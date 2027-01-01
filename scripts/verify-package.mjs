@@ -34,13 +34,18 @@ function checkGuides(files) {
           guide.includes(pkg.version),
         entry,
       );
-      assert.ok(
-        guide.includes(
-          'npm exec --yes --package=./installer.tgz -- nmail-mcp start --lang ' + lang,
-        ),
-        entry,
-      );
-      assert.ok(guide.includes('npm view ' + pkg.name), entry);
+      assert.ok(guide.includes('nmail-mcp start --lang ' + lang), entry);
+      for (const tool of ['npm', 'npm.cmd']) {
+        assert.ok(
+          guide.includes(
+            tool +
+              ' install --global --ignore-scripts https://github.com/chaeho95/naver-mail-mcp/releases/download/v' +
+              pkg.version +
+              '/naver-mail-mcp.tgz',
+          ),
+          entry,
+        );
+      }
       assert.doesNotMatch(guide, /^\s*npm (?:install|exec|pack) .*@chaeho95\//mu);
     }
   }
@@ -81,6 +86,8 @@ try {
       'docs/RELEASE.md',
       'docs/assets/mail.svg',
       'starter/windows-access.mjs',
+      'plugins/NaverMail-Practice.zip',
+      'plugins/NaverMail-Personal.zip',
       'package.json',
       ...[
         'acme',

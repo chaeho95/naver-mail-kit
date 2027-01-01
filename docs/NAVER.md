@@ -4,7 +4,7 @@
 
 **이 프로젝트는 공용 MCP 서버나 접속 주소를 제공하지 않습니다.** 본인 PC에서 실행하거나 본인 계정에 직접 배포하세요.
 
-[AI 연결 방식](CONNECT.ko.md)을 먼저 확인하세요. Mac은 [Homebrew](START.ko.md#mac)로 설치하세요. Windows와 Linux는 [시작용 ZIP](https://github.com/chaeho95/naver-mail-mcp/releases/download/v0.3.0-preview.6/NaverMail-Start-0.3.0-preview.6.zip)을 받고 [설치 안내](START.ko.md)를 따르세요. `.tgz`만 있다면 [npm 설치 안내](NPM.ko.md)를 확인하세요. 연습 메일함으로 연결을 확인한 뒤 본인 계정으로 전환하세요.
+[AI 연결 방식](CONNECT.ko.md)을 먼저 확인하세요. Mac에서는 [Homebrew](START.ko.md#mac)로, Windows와 Linux에서는 [npm](NPM.ko.md)으로 설치하세요. [연습 메일함](START.ko.md)으로 연결을 확인한 뒤 본인 계정으로 전환하세요.
 
 본인만 쓰는 [Windows](WINDOWS.ko.md), Mac 또는 Linux 컴퓨터와 스마트폰을 준비하세요. 메일 프로그램 첫 화면의 **연습 메일함 열기**는 계정 없이 사용할 수 있습니다. 내 컴퓨터에서만 쓴다면 공인 IP 입력, 공유기 설정, 도메인, Cloudflare가 필요 없습니다.
 
@@ -35,7 +35,7 @@
 
 ## 4. 프로그램에서 연결하기
 
-시작 파일을 여세요. npm으로 전역 설치한 경우 터미널에서 `nmail-mcp start --lang ko`(Windows 명령 프롬프트에서는 `nmail-mcp.cmd start --lang ko`)를 실행하세요. 언어 선택이 뜨면 **1. 한국어**를 고릅니다. 시작 파일이 연 터미널 창이 **메일 프로그램 창**입니다. 첫 화면은 **홈**입니다. 각 메뉴에서 선택할 항목 앞의 숫자를 입력하고 **Enter**를 누르세요.
+Windows 명령 프롬프트에서는 `nmail-mcp.cmd start --lang ko`, Mac과 Linux 터미널에서는 `nmail-mcp start --lang ko`를 실행하세요. **Naver Mail MCP**가 보이는 터미널이 메일 프로그램 창입니다. 각 메뉴에서 선택할 항목 앞의 숫자를 입력하고 **Enter**를 누르세요.
 
 1. 홈에서 **2. 네이버 메일 연결**을 선택하고 안내를 읽은 뒤 준비되면 **1**을 입력합니다.
 2. 네이버 아이디 또는 `@naver.com`으로 끝나는 전체 주소를 입력합니다.
@@ -50,7 +50,7 @@
 
 - **Antigravity 앱 설정 또는 Claude Desktop**은 로컬 MCP를 직접 등록할 수 있으면 **Antigravity 앱, Claude Desktop 등 로컬 MCP 설정 보기**를 선택해 JSON을 표시합니다. [설정 파일 열기](START.ko.md)를 따라 기존 파일의 사본을 보관하세요. `mcpServers.naver-mail`에 해당하는 항목 하나만 추가하거나 연습용 항목과 교체합니다. 다른 설정은 그대로 두고 앱을 다시 시작해 도구 7개를 확인하세요. 앱 비밀번호는 JSON에 넣지 않습니다.
 - **Windows에서 직접 실행**할 때도 위 **로컬 MCP 설정 보기**를 사용합니다. 기존 WSL 안에서 메일 프로그램을 실행해 Windows 앱에 연결할 때만 **Windows 앱에서 WSL로 연결할 설정 보기**를 씁니다. [Windows 안내](WINDOWS.ko.md)
-- **ChatGPT Desktop(Windows 제외)**에서 로컬 플러그인을 쓸 수 있다면 **ChatGPT Desktop 플러그인 연결 방법**을 고르세요. Mac의 기본 Homebrew 설치에는 플러그인이 포함됩니다. 별도 다운로드 없이 화면에 나온 경로를 Finder에서 Command + Shift + G로 여세요. [플러그인 가져오기 안내](CONNECT.ko.md#chatgpt-desktop)에 따라 `NaverMail-Personal.zip`만 추가한 뒤 같은 컴퓨터의 ChatGPT Desktop에서 `naver-mail-personal`을 선택하세요.
+- **ChatGPT Desktop(Windows 제외)**에서 로컬 플러그인을 쓸 수 있다면 **ChatGPT Desktop 플러그인 연결 방법**을 선택하고 표시된 경로를 복사하세요. Mac에서는 파일 선택 창에서 Command + Shift + G를 누르고 경로를 붙여 넣으세요. [플러그인 가져오기 안내](CONNECT.ko.md#chatgpt-desktop)에 따라 `NaverMail-Personal.zip`만 추가한 뒤 같은 컴퓨터의 ChatGPT Desktop에서 `naver-mail-personal`을 선택하세요.
 - **Gemini 웹**에서 **맞춤설정 → 커넥터 → + 맞춤**이 보이면 [Gemini 웹에 MCP URL 등록하기](CONNECT.ko.md#gemini-web)를 따르세요. 외부에서 접근할 수 있는 HTTPS 주소와 호환되는 인증 방식이 필요합니다. 로컬 설정 JSON과 네이버 앱 비밀번호는 웹 입력란에 넣지 마세요.
 
 **새 AI 대화**에서 “연결한 네이버 메일 도구로 폴더 목록을 조회하고 mode와 폴더 개수만 알려 줘”라고 요청합니다. `naver`가 나와야 합니다. `demo`라면 위 설정을 다시 확인하세요. 메일을 읽을 때는 프로그램이 별도 승인을 받지 않습니다.

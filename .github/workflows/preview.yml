@@ -11,7 +11,8 @@ concurrency:
 
 env:
   TAG: v0.3.0-preview.6
-  ZIP: NaverMail-Start-0.3.0-preview.6.zip
+  PACKAGE: chaeho95-naver-mail-mcp-0.3.0-preview.6.tgz
+  ASSET: naver-mail-mcp.tgz
 
 jobs:
   verify:
@@ -41,7 +42,7 @@ jobs:
           test "$(gh api "$repo/git/ref/heads/main" --jq '.object.sha')" = "$GITHUB_SHA"
           version=$(gh api "$repo/contents/package.json?ref=$GITHUB_SHA" --jq '.content' | base64 -d | jq -er '.version')
           test "v$version" = "$TAG"
-          test "NaverMail-Start-$version.zip" = "$ZIP"
+          test "chaeho95-naver-mail-mcp-$version.tgz" = "$PACKAGE"
 
           for file in ci.yml windows.yml pages.yml macos.yml; do
             runs=$(gh api "$repo/actions/workflows/$file/runs?branch=main&head_sha=$GITHUB_SHA&per_page=100")
@@ -60,7 +61,7 @@ jobs:
           done
 
           artifact=$(gh api "$repo/actions/runs/$verify_run/artifacts?per_page=100" |
-            jq -ce --arg name "$ZIP" --arg sha "$GITHUB_SHA" '
+            jq -ce --arg name "$PACKAGE" --arg sha "$GITHUB_SHA" '
               [.artifacts[] | select(.name == $name and .expired == false and .workflow_run.head_sha == $sha)]
               | select(length == 1) | .[0]')
           id=$(jq -er '.id' <<< "$artifact")
@@ -94,20 +95,20 @@ jobs:
           set -euo pipefail
           mapfile -d '' -t files < <(find input -type f -print0)
           test "${#files[@]}" -eq 1
-          cp -- "${files[0]}" "$ZIP"
-          printf '%s  %s\n' "${EXPECTED#sha256:}" "$ZIP" > SHA256SUMS
+          cp -- "${files[0]}" "$ASSET"
+          printf '%s  %s\n' "${EXPECTED#sha256:}" "$ASSET" > SHA256SUMS
           sha256sum --check --strict SHA256SUMS
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
-          **한국어** — 아래 Assets에서 NaverMail-Start로 시작하는 ZIP을 받으세요. [설치와 AI 연결](https://chaeho95.github.io/naver-mail-mcp/#ko/install) · [Mac Homebrew](https://chaeho95.github.io/naver-mail-mcp/#ko/mac)
+          **한국어** — Windows와 Linux는 Node.js와 npm으로 설치하세요. [설치와 AI 연결](https://chaeho95.github.io/naver-mail-mcp/#ko/install) · [Mac Homebrew](https://chaeho95.github.io/naver-mail-mcp/#ko/mac)
 
-          **English** — Download the NaverMail-Start ZIP under Assets. [Install and connect your AI](https://chaeho95.github.io/naver-mail-mcp/#en/install) · [Homebrew on Mac](https://chaeho95.github.io/naver-mail-mcp/#en/mac)
+          **English** — Install with Node.js and npm on Windows or Linux. [Install and connect your AI](https://chaeho95.github.io/naver-mail-mcp/#en/install) · [Homebrew on Mac](https://chaeho95.github.io/naver-mail-mcp/#en/mac)
           NOTES
 
           repo="repos/$GITHUB_REPOSITORY"
           refs=$(gh api "$repo/git/matching-refs/tags/$TAG")
           jq -e --arg tag "refs/tags/$TAG" 'all(.[]; .ref != $tag)' <<< "$refs" >/dev/null
           test "$(gh api "$repo/git/ref/heads/main" --jq '.object.sha')" = "$GITHUB_SHA"
-          gh release create "$TAG" "$ZIP" SHA256SUMS \
+          gh release create "$TAG" "$ASSET" SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Naver Mail MCP $TAG" --notes-file "$RUNNER_TEMP/notes.md" \
             --prerelease --latest=false

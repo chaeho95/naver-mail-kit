@@ -1,8 +1,16 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { delimiter, dirname, join, resolve } from 'node:path';
 import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 
@@ -18,7 +26,7 @@ const prefix = folder + '/plugins/';
 const variants = ['Practice', 'Personal'];
 const skill = 'skills/organize-naver-mail/SKILL.md';
 const license = readFileSync(join(root, 'LICENSE'));
-const parts = ['LICENSE', 'mcp.json', 'plugin.json', skill, 'start.mjs'];
+const shared = ['LICENSE', 'mcp.json', 'plugin.json', skill];
 const schema = 'https://agent-plugins.org/schemas/1.0.0/';
 const home = mkdtempSync(join(root, '.plugin-test-'));
 const env = { HOME: home, PATH: dirname(process.execPath), NMAIL_LANG: 'ko' };
@@ -33,12 +41,17 @@ function unzip(...args) {
 }
 const entries = (file) => unzip('-Z1', file).toString().trimEnd().split('\n').sort();
 
-function extract(variant, digest) {
+function extract(variant, { digest, installer }) {
   const mode = variant.toLowerCase();
   const name = 'naver-mail-' + mode;
-  const dir = join(home, '플러그인 ' + variant);
+  const dir = join(home, (installer ? 'npm ' : '') + '플러그인 ' + variant);
   const file = dir + '.zip';
-  writeFileSync(file, unzip('-p', starter, prefix + 'NaverMail-' + variant + '.zip'));
+  const archive = 'NaverMail-' + variant + '.zip';
+  const parts = installer ? shared : [...shared, 'start.mjs'];
+  const bytes = installer
+    ? execFileSync('tar', ['-xzOf', '-', 'package/plugins/' + archive], { input: installer })
+    : unzip('-p', starter, prefix + archive);
+  writeFileSync(file, bytes);
   assert.deepEqual(entries(file), parts);
   // Only materialize the known files. Ignore paths and attributes supplied by the archive.
   for (const part of parts) {
@@ -65,12 +78,22 @@ function extract(variant, digest) {
   const entry = mcp.mcpServers[name];
   assert.deepEqual(mcp, {
     $schema: schema + 'mcp.schema.json',
-    mcpServers: { [name]: { type: 'stdio', command: 'node', args: ['${PLUGIN_ROOT}/start.mjs'] } },
+    mcpServers: {
+      [name]: installer
+        ? {
+            type: 'stdio',
+            command: 'nmail-mcp',
+            args: ['stdio', ...(mode === 'personal' ? ['--naver'] : []), '--write'],
+          }
+        : { type: 'stdio', command: 'node', args: ['${PLUGIN_ROOT}/start.mjs'] },
+    },
   });
-  const launcher = readFileSync(join(root, 'starter/plugin.mjs'), 'utf8')
-    .replace('__INSTALLER_SHA256__', digest)
-    .replace('__MAIL_MODE__', mode);
-  assert.ok(read('start.mjs') === launcher, 'Unexpected launcher for ' + mode);
+  if (!installer) {
+    const launcher = readFileSync(join(root, 'starter/plugin.mjs'), 'utf8')
+      .replace('__INSTALLER_SHA256__', digest)
+      .replace('__MAIL_MODE__', mode);
+    assert.ok(read('start.mjs') === launcher, 'Unexpected launcher for ' + mode);
+  }
   assert.ok(
     read(skill) === readFileSync(join(root, 'starter/organize-naver-mail/SKILL.md'), 'utf8'),
   );
@@ -78,7 +101,7 @@ function extract(variant, digest) {
     command: entry.command,
     args: entry.args.map((arg) => arg.replace('${PLUGIN_ROOT}', () => dir)),
     cwd: home,
-    env,
+    env: installer ? { ...env, PATH: join(home, 'bin') + delimiter + env.PATH } : env,
     stderr: 'pipe',
   };
 }
@@ -138,10 +161,9 @@ try {
     names.filter((f) => f.startsWith(prefix)),
     variants.map((v) => prefix + 'NaverMail-' + v + '.zip').sort(),
   );
-  const digest = createHash('sha256')
-    .update(unzip('-p', starter, folder + '/installer.tgz'))
-    .digest('hex');
-  const [practice, personal] = variants.map((v) => extract(v, digest));
+  const installer = unzip('-p', starter, folder + '/installer.tgz');
+  const digest = createHash('sha256').update(installer).digest('hex');
+  const [practice, personal] = variants.map((v) => extract(v, { digest }));
   await checkPlugin(practice, /matching starter ZIP/);
   // verify-package.mjs already installed the package. Reuse the build and existing dependencies offline.
   const app = join(home, '.nmail-mcp-app', digest, 'node_modules', pkg.name);
@@ -158,8 +180,14 @@ try {
     timeout: 10000,
   });
   assert.deepEqual(JSON.parse(pending), [{ mode: '합성 연습', id, type: 'move' }]);
+  // Resolve the packaged plugin through a controlled PATH, as in a global npm install.
+  mkdirSync(join(home, 'bin'));
+  symlinkSync(join(app, 'dist/cli.js'), join(home, 'bin/nmail-mcp'));
+  const [npmPractice, npmPersonal] = variants.map((v) => extract(v, { installer }));
+  await checkPlugin(npmPersonal, /먼저 account/);
+  await checkPlugin(npmPractice);
   console.log(
-    '플러그인 2종 검증 성공 · 연습 도구 7개, 제목 분류, 이동 승인 대기, 미등록 실계정 차단',
+    'npm 및 기존 설치용 플러그인 검증 성공 · 연습 도구 7개, 제목 분류, 이동 승인 대기, 미등록 실계정 차단',
   );
 } finally {
   rmSync(home, { recursive: true, force: true });

@@ -6,32 +6,33 @@
 
 **Before installing, read [Connect an AI](CONNECT.md).** Your options for ChatGPT, Claude and Gemini depend on the app and your account. Follow this walkthrough if your AI client can run a local MCP program on your computer.
 
-**0.3.0-preview.6** · Run MCP on your PC, connect your AI and ask “Group my 10 latest inbox messages by subject only.” You can practice without a Naver account.
+Try asking your AI “Group my 10 latest inbox messages by subject only.” You can practice without a Naver account.
 
 **Use AI chat for everyday tasks.** The numbered menu in the mail app handles setup and approval. Manual approval is the default. You can [preapprove selected actions with Set AI auto-approval rules](ADVANCED.md#review). A local connection needs no domain, Cloudflare account, public IP or router changes.
 
-[Claude Desktop and Antigravity app](CONNECT.md) · [ChatGPT plugin](CONNECT.md#chatgpt-desktop) · [Gemini web](CONNECT.md#gemini-web) · [All three CLI clients](CLI.md)
+[Desktop and web connections](CONNECT.md) · [Terminal clients](CLI.md)
 
 Use a personal Mac, Linux computer or [Windows](WINDOWS.md) and an internet connection. [Platform checks](../VERIFICATION.md)
 
-## 1. Choose how to install
+## 1. Choose your operating system
 
-- **Mac** users can skip to [Homebrew](#mac). The plugins are included.
-- **Windows and Linux** users can [get the starter](https://github.com/chaeho95/naver-mail-mcp/releases/download/v0.3.0-preview.6/NaverMail-Start-0.3.0-preview.6.zip) without a GitHub account.
-- **Already installed?** Reopen the mail program and [connect your AI](CONNECT.md). Use [npm](NPM.md) only if you prefer to run the installer from a terminal.
+- On [Windows](WINDOWS.md), use npm in Command Prompt. No WSL is needed.
+- On [Mac](#mac), use Homebrew. It also installs Node.js.
+- On [Linux](#linux), use npm in a terminal.
 
-## 2. Extract the starter on Windows or Linux
+Already installed? Open the mail program and [connect your AI](CONNECT.md).
 
-1. In Downloads, right-click the file starting with `NaverMail-Start-` and choose **Extract All** or **Extract**.
-2. Open the `NaverMail-Start` folder containing `start.cmd`, `start.command` and `start.sh` together. Keep the files together. Leave `installer.tgz` and the ZIP files in `plugins` intact.
+## 2. Set up Node.js on Windows or Linux
 
-## 3. Install the app
+Select your operating system and **26 LTS** on the [Node.js download page](https://nodejs.org/en/download). The installation includes npm. Skip this step if you have 26.x from 26.15.1 or 24.x from 24.24.0.
 
-On Windows and Linux select **26 LTS** on the [Node.js download page](https://nodejs.org/en/download). Skip this if you already have a supported version.
+## 3. Install and open Naver Mail MCP
+
+On Windows and Linux, npm installs the program directly from this project’s GitHub Releases. You do not need a GitHub account.
 
 ### Windows · Node.js and npm
 
-Follow the [Windows guide](WINDOWS.md). Choose **Windows Installer (.msi)** for Node.js and npm. Double-click **`start.cmd`** in the extracted folder. No WSL is needed.
+Follow the [Windows guide](WINDOWS.md) to open **Command Prompt** and enter the install and start commands one at a time.
 
 ### Mac
 
@@ -55,32 +56,41 @@ To update, run `brew update && brew upgrade chaeho95/naver-mail-mcp/naver-mail-m
 
 ### Linux
 
-1. Choose Linux and **26 LTS** on the [Node.js download page](https://nodejs.org/en/download). Follow the instructions there to install Node.js with npm.
-2. Right-click an empty area inside the extracted folder and choose **Open in Terminal**. Type this line and press Enter.
+1. Choose Linux and **26 LTS** on the [Node.js download page](https://nodejs.org/en/download) to install Node.js and npm. Skip this step if you already have them.
+2. Open a **terminal**, paste this command and press Enter. Wait for the prompt to return.
 
 ```sh
-bash start.sh
+npm install --global --ignore-scripts https://github.com/chaeho95/naver-mail-mcp/releases/download/v0.3.0-preview.6/naver-mail-mcp.tgz
 ```
+
+3. Open the mail program with the command below. Next time, run just this command.
+
+```sh
+nmail-mcp start --lang en
+```
+
+If you see a permission error, see the [npm guide](NPM.md).
 
 ### Check that the app opened
 
 The terminal showing **Naver Mail MCP** is the mail program. If prompted, choose **English**. Type the number beside the menu name and press Enter (Return on Mac).
 
-On the mail program’s Home screen, choose **7. Test the local MCP server** to test the local connection. A successful check verifies seven practice tools and the inbox. It does not check your live Naver account or AI sign-in.
+On Home, choose **Test the local MCP server**. Installation is complete when the test finds seven tools and the practice inbox. After setup, check your AI connection separately in chat.
 
-Only if the launcher fails, check `node --version` and `npm --version` (`npm.cmd --version` on Windows). Use 26.x from 26.15.1 or 24.x from 24.24.0. For a Homebrew installation, run `nmail-mcp check` instead.
+If the program does not open, run `node --version` and `npm.cmd --version` in Windows Command Prompt or `node --version` and `npm --version` in a Linux terminal. For a Homebrew installation on Mac, run `nmail-mcp check`.
 
 ## 4. Connect your AI to the practice mailbox
 
 1. In the **mail program window**, choose **Connect an AI agent** on the Home screen.
 2. On **Choose the mailbox for your AI**, select **Try sample mail**. If you already opened the practice mailbox, choose **Connect an AI agent** inside it instead.
 3. Check for **Practice • Nothing will be sent** at the top, then follow just the instructions for your AI below.
+4. Once you finish setup, open a new AI chat and ask “Call `list_folders` on the connected Naver Mail server and show only the mode and folder names.” When you see **`demo` and `INBOX`**, continue to step 5.
 
-### A. Terminal clients
+### Terminal clients
 
 Choose your app in the [Codex CLI, Claude Code and Antigravity CLI guide](CLI.md).
 
-### B. Antigravity settings or Claude Desktop
+### Claude Desktop or Antigravity app
 
 1. Choose **Show local MCP settings for Antigravity app, Claude Desktop and others** to display local connection settings (JSON). Copy from the outer opening `{` to its matching `}` only.
 2. Open local MCP settings in your AI app.
@@ -91,21 +101,22 @@ Choose your app in the [Codex CLI, Claude Code and Antigravity CLI guide](CLI.md
 3. Back up any existing configuration file. If it is empty, paste the full JSON. If an existing configuration lacks `mcpServers`, add that key at the top level. If the key already exists, merge only the `naver-mail` entry under `mcpServers`. The path `mcpServers.naver-mail` refers to this entry. If it already exists, replace just that entry and keep the other settings. Keep passwords out of chat and configuration files.
 4. Save and restart the connection. For Claude Desktop, quit the app completely and reopen it. Check for **seven tools** under `naver-mail`. If the connection fails, restore the backup and see the [app-specific instructions](CONNECT.md).
 
-### C. ChatGPT Desktop
+### ChatGPT Desktop
 
-1. This plugin is unsupported on Windows. Choose **How to install the ChatGPT Desktop plugin**. On a Mac with Homebrew, copy the path shown. On Linux, open `plugins` in the extracted folder.
-2. In [ChatGPT web Plugins](https://chatgpt.com/plugins), choose **Add ZIP file**. On Mac press **Command + Shift + G** in the file picker and paste the path. Select only `NaverMail-Practice.zip`. Keep the entire starter and your account files private.
+1. This plugin is unsupported on Windows. On Mac or Linux choose **How to install the ChatGPT Desktop plugin** in the mail program and copy the file path shown. If the Linux connection fails, check the installation path with `command -v nmail-mcp` in a terminal and reopen the app.
+2. In [ChatGPT web Plugins](https://chatgpt.com/plugins), choose **Add ZIP file**. Paste the path in the file picker. On Mac press **Command + Shift + G** to enter the path. Select only `NaverMail-Practice.zip`. Keep your account files private.
+
 3. In **ChatGPT Desktop** on the same computer, use the same account, select the `naver-mail-practice` plugin and start a new chat. Local tools run in the desktop app. If the controls are missing, see [eligibility and setup](CONNECT.md).
 
-### D. Web apps
+### Web apps
 
 If **Customize → Connectors → + Custom** appears in **Gemini on the web**, follow [Register an MCP URL in Gemini](CONNECT.md#gemini-web). You need a reachable HTTPS address and a compatible authentication method. Keep local JSON settings and your Naver app password out of the web form.
 
 Select **Add a remote connector for Gemini, ChatGPT, Claude or Antigravity** for web connection guidance. If you only use a web client, check [remote MCP and authentication requirements](ADVANCED.md). The practice steps below assume a working local connection.
 
-### E. Existing WSL setup with a Windows AI app
+### Existing WSL setup with a Windows AI app
 
-Use **Connect a Windows app to WSL** only if the mail program runs in your **existing Ubuntu WSL** installation and the AI app runs on Windows. Apply the `wsl.exe` configuration as in B. If you [run directly on Windows](WINDOWS.md), use **Show local MCP settings for Antigravity app, Claude Desktop and others** in B.
+Use **Connect a Windows app to WSL** only if the mail program runs in your **existing Ubuntu WSL** installation and the AI app runs on Windows. Apply the `wsl.exe` configuration in your AI app’s local MCP settings. If you [run directly on Windows](WINDOWS.md), use **Show local MCP settings for Antigravity app, Claude Desktop and others**.
 
 ## 5. Ask the AI to read and organize mail
 
@@ -161,7 +172,7 @@ In the mailbox, choose **Review requests and undo**. Select the send request, th
 
    - **Terminal clients** have [separate live account instructions](CLI.md).
    - **Antigravity app, Claude Desktop or another local MCP app**. Replace the practice `naver-mail` entry with the new settings and restart the connection.
-   - **ChatGPT Desktop (except Windows)**. Follow C above to import `plugins/NaverMail-Personal.zip`. Select only `naver-mail-personal` in the new chat.
+   - **ChatGPT Desktop (except Windows)**. Follow the [ChatGPT guide](CONNECT.md#chatgpt-desktop) to import `NaverMail-Personal.zip`. Select only `naver-mail-personal` in the new chat.
    - **Existing WSL setup only**. Update the `wsl.exe` settings for the live account.
 
 4. In a new AI conversation, ask “Use the connected Naver Mail tools to show just the folder count and mode.” Check for `naver`. Moves and sends approved under **Review requests and undo** in your live mailbox now affect real mail. Sending a test is optional. See [how to test once with your own address and check delivery](NAVER.en.md).
@@ -211,8 +222,8 @@ On the mail program’s Home screen, choose **Open practice mailbox** for the fo
 
 | Symptom                                              | What to do                                                                                                                                                         |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Mac blocks the launcher                              | Keep security protections enabled. Verify the source. For a trusted installer archive, see the [npm guide](NPM.md).                                                |
-| Installation failed                                  | Extract the entire ZIP into a new folder. Check your Node.js LTS version, network and available disk space.                                                        |
+| Mac cannot find `brew`                               | Complete the **Next steps** shown after installing [Homebrew](https://brew.sh/) and reopen Terminal.                                                               |
+| npm installation failed                              | Check your Node.js version and internet connection. See the [npm guide](NPM.md) for permission errors.                                                             |
 | My password is invisible                             | Expected. Type the dedicated app password once and press Enter. Never use your regular sign-in password here.                                                      |
 | I only see sample messages                           | Choose **Back** to go Home, then choose **Open my Naver Mail**. [Check account settings](NAVER.en.md).                                                             |
 | A message still looks unread                         | Opening it leaves the status unchanged. Choose Mark read and confirm.                                                                                              |
@@ -224,10 +235,10 @@ On the mail program’s Home screen, choose **Open practice mailbox** for the fo
 
 ## Resume within 15 minutes
 
-Use the same computer and OS account. Open the launcher or, for a global npm installation, run `nmail-mcp start --lang en` (`nmail-mcp.cmd start --lang en` in Windows Command Prompt). On Home, choose **Open my Naver Mail** or **Open practice mailbox**. Inside the mailbox, choose **Review requests and undo**. Check the expiry time. Select a request and choose **Review details** or **Discard request**. After 10 minutes you have 5 minutes left. If a request expired, check Naver before requesting it again.
+Use the same computer and OS account. Run `nmail-mcp start --lang en` (`nmail-mcp.cmd start --lang en` in Windows Command Prompt). On Home, choose **Open my Naver Mail** or **Open practice mailbox**. Inside the mailbox, choose **Review requests and undo**. Check the expiry time. Select a request and choose **Review details** or **Discard request**. After 10 minutes you have 5 minutes left. If a request expired, check Naver before requesting it again.
 
 ## Disconnect or uninstall
 
 1. Close the AI and mail connections. Remove any imported ChatGPT plugins separately. If you added JSON to another app, remove only its `naver-mail` entry. Reopen the app and choose **Disconnect on this computer** on Home. Read the confirmation prompt and enter `1` to remove local credentials and pending requests. Your Naver messages stay intact.
 2. [Revoke the app password](NAVER.en.md) on Naver. Remove any separate copies you configured on other devices or Vercel.
-3. For a global installation, follow the [npm removal guide](NPM.md). In your home folder, **.nmail-mcp-app** contains the installed starter app and **.nmail-ip** holds credentials, drafts, keys and certificates. **.nmail-keys** holds the decryption key. Keep the key while you need the data. On Windows, enter `%USERPROFILE%` in the File Explorer address bar. Show hidden files with Command + Shift + period on Mac or Ctrl + H in a Linux file manager. Check whether you still need remote keys or certificates. Move only the dedicated folders you no longer use to Trash. Check the AI workspace for personal files before removing it.
+3. On Windows and Linux, follow the [npm removal guide](NPM.md). On Mac, run `brew uninstall chaeho95/naver-mail-mcp/naver-mail-mcp`. In your home folder, **.nmail-ip** holds credentials, drafts, keys and certificates. **.nmail-keys** holds the decryption key. Keep the key while you need the data. On Windows, enter `%USERPROFILE%` in the File Explorer address bar. Show hidden files with Command + Shift + period on Mac or Ctrl + H in a Linux file manager. Check whether you still need remote keys or certificates. Move only the dedicated folders you no longer use to Trash. Check the AI workspace for personal files before removing it.
