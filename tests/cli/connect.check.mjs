@@ -1,4 +1,5 @@
-import { connectWorkspace, clientEntry } from '../../src/features/connect-agent/index.ts';
+import { connectWorkspace } from '../../src/features/connect-agent/index.ts';
+import { clientEntry } from '../../src/shared/config/server-info.ts';
 import { Usage } from '../../src/shared/lib/usage.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

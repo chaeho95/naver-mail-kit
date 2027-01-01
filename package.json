@@ -20,6 +20,7 @@
     "build": "node scripts/build.mjs",
     "test": "node --test \"tests/**/*.check.mjs\"",
     "bench": "node scripts/bench.mjs",
+    "bench:cli": "pnpm run build && node scripts/bench-cli.mjs",
     "check": "pnpm run lint && pnpm run format:check && pnpm run build && pnpm run test && pnpm run bench",
     "prepack": "node scripts/build.mjs",
     "test:pack": "pnpm run build && node scripts/verify-package.mjs",

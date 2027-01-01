@@ -134,3 +134,35 @@ test('대화형 터미널이 없으면 계정이나 IP를 입력받지 않고 �
   run(['up'], /대화형 터미널/);
   assert.deepEqual(await readdir(cwd), []);
 });
+
+test('도움말과 연결 설정 출력에는 서버, 메일, 스키마 패키지가 필요 없다', async (t) => {
+  const { cwd, env } = await sandbox(t);
+  const probe = `
+    import { registerHooks } from 'node:module';
+    const packages = ['imapflow', 'nodemailer', 'acme-client', '@modelcontextprotocol/server', 'zod'];
+    registerHooks({
+      resolve(name, context, next) {
+        if (packages.some(pkg => name === pkg || name.startsWith(pkg + '/'))) {
+          throw new Error('Unexpected CLI dependency ' + name);
+        }
+        return next(name, context);
+      }
+    });
+  `;
+  for (const args of [['help'], ['config', '--write']]) {
+    const result = spawnSync(
+      process.execPath,
+      ['--import', 'data:text/javascript,' + encodeURIComponent(probe), cli, ...args],
+      {
+        cwd,
+        env,
+        encoding: 'utf8',
+        timeout: 10000,
+      },
+    );
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, args[0] === 'help' ? /nmail-mcp start/u : /"mcpServers"/u);
+  }
+  assert.deepEqual(await readdir(cwd), []);
+});

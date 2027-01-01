@@ -10,3 +10,11 @@ export const writeTools = [
   'prepare_send',
   'select_messages',
 ];
+
+export function clientEntry(launcher: string, real: boolean, write: boolean) {
+  return {
+    command: process.execPath,
+    args: [launcher, 'stdio', ...(real ? ['--naver'] : []), ...(write ? ['--write'] : [])],
+    enabledTools: [...Object.values(readTools), ...(write ? writeTools : [])].sort(),
+  };
+}

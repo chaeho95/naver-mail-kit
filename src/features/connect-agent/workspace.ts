@@ -15,18 +15,10 @@ import { homedir } from 'node:os';
 import { isAbsolute, join, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { checkPrivatePath, ensurePrivateDirectory } from '../../../starter/windows-access.mjs';
-import { readTools, writeTools } from '../../shared/config/server-info.ts';
+import { clientEntry } from '../../shared/config/server-info.ts';
 import { Usage } from '../../shared/lib/usage.ts';
 
 const windows = process.platform === 'win32';
-
-export function clientEntry(launcher: string, real: boolean, write: boolean) {
-  return {
-    command: process.execPath,
-    args: [launcher, 'stdio', ...(real ? ['--naver'] : []), ...(write ? ['--write'] : [])],
-    enabledTools: [...Object.values(readTools), ...(write ? writeTools : [])].sort(),
-  };
-}
 
 function checkDirectory(path: string) {
   const info = lstatSync(path);

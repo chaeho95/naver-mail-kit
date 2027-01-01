@@ -1,2 +1,2 @@
 export { checkLocal } from './probe.ts';
-export { clientEntry, connectWorkspace } from './workspace.ts';
+export { connectWorkspace } from './workspace.ts';

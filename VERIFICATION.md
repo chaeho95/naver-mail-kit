@@ -67,6 +67,17 @@ pnpm run starter
 
 실제 계정이나 비밀값을 테스트에 사용하지 마세요. Use synthetic data only. Keep credentials out of tests and logs.
 
+## CLI 시작 비용 / CLI startup cost
+
+`pnpm run bench:cli`는 빌드 후 같은 컴퓨터에서 두 명령을 번갈아 실행합니다. 각 명령을 두 번 예열한 뒤 새 프로세스 20개를 측정한 결과입니다. macOS arm64와 Node.js 24.24.0에서 기준 커밋 `d73c542`과 명령별 모듈 로딩을 적용한 코드를 비교했습니다. 파일 캐시나 장비 부하에 따라 달라지므로 시간은 합격 기준으로 쓰지 않습니다.
+
+`pnpm run bench:cli` alternates the commands after building. Results below compare `d73c542` with lazy loading on macOS arm64 and Node.js 24.24.0, with two warmups and 20 fresh processes per command. Elapsed time includes process startup and output. CPU time combines user and system time. The regression test in `tests/cli/cli.check.mjs` checks imports independently of machine speed.
+
+| 명령 / Command   | 경과 중앙값 / Median ms |         p95 ms | CPU 중앙값 / Median ms | 최대 RSS 중앙값 / Median peak MiB |
+| ---------------- | ----------------------: | -------------: | ---------------------: | --------------------------------: |
+| `help --lang en` |          274.52 → 39.22 | 298.31 → 52.73 |         340.05 → 35.45 |                    119.16 → 50.19 |
+| `config --write` |          262.60 → 40.02 | 349.56 → 45.88 |         327.01 → 36.63 |                    119.66 → 50.30 |
+
 ## 현재 기능 / Current capabilities
 
 웹에서 전체 정리는 한 번 요청하고 한 번 승인합니다. 직접 고르는 이동과 읽음 상태 변경은 한 폴더에서 최대 100통씩, 새 메일은 수신자 한 명에게 한 통씩 요청할 수 있습니다. 발송, 읽음 변경, 삭제는 전체 정리에 포함되지 않습니다. 기존 이동을 되돌리는 기능, 새 폴더 만들기, 받은메일함 상시 감시, 첨부파일 발송은 제공하지 않습니다.

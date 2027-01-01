@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { clientEntry, connectWorkspace } from '../../features/connect-agent/index.ts';
+import { connectWorkspace } from '../../features/connect-agent/index.ts';
+import { clientEntry } from '../../shared/config/server-info.ts';
 import type { MailboxContext } from './mailbox/context.ts';
 import { say, clean } from './prompts.ts';
 

@@ -1,16 +1,9 @@
-import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
 import { copyFileSync, constants } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { readMail } from '../../entities/mailbox/index.ts';
-import { clientEntry } from '../../features/connect-agent/index.ts';
-import { store, access, credentials, resumeApprovals } from '../../features/local-mail/index.ts';
+import { clientEntry } from '../../shared/config/server-info.ts';
 import { Usage } from '../../shared/lib/usage.ts';
-import { mailServer } from '../mcp/server.ts';
-import { createCloudKey } from './cloud-key.ts';
 import { type Language, parseLanguage, help, englishError } from './messages.ts';
-import { serve } from './network.ts';
 import { parseOptions } from './options.ts';
-import { reviewCommand } from './review.ts';
 import { interactive, terminal, ask } from './terminal.ts';
 
 let language: Language | undefined;
@@ -37,11 +30,16 @@ async function main(entry: string) {
     }
     return console.log(text('안내 페이지를 저장했습니다.', 'Saved the setup guide.'), 'index.html');
   }
-  if (command === 'cloud-key') return createCloudKey(values, text);
+  if (command === 'cloud-key') {
+    const { createCloudKey } = await import('./cloud-key.ts');
+    return createCloudKey(values, text);
+  }
   if (command === 'config') {
     const entry = clientEntry(launcher, !!values.naver, !!values.write);
     return console.log(JSON.stringify({ mcpServers: { 'naver-mail': entry } }, null, 2));
   }
+  const { store, access, credentials, resumeApprovals } =
+    await import('../../features/local-mail/index.ts');
   if (command === 'start' || command === 'account') {
     terminal();
     const { startMenu, linkAccount } = await import('../../views/terminal/index.ts');
@@ -59,10 +57,17 @@ async function main(entry: string) {
   const owner = user?.id ?? 'demo';
   const flow = values.write ? { state: store(), owner } : undefined;
   if (flow && (command === 'stdio' || command === 'up')) resumeApprovals(flow.state);
-  if (command === 'stdio') return mailServer(user, flow).connect(new StdioServerTransport());
-  if (['pending', 'review', 'cancel', 'receive', 'compose'].includes(command))
+  if (command === 'stdio') {
+    const { StdioServerTransport } = await import('@modelcontextprotocol/server/stdio');
+    const { mailServer } = await import('../mcp/server.ts');
+    return mailServer(user, flow).connect(new StdioServerTransport());
+  }
+  if (['pending', 'review', 'cancel', 'receive', 'compose'].includes(command)) {
+    const { reviewCommand } = await import('./review.ts');
     return reviewCommand(command, values, user, owner, text);
+  }
   if (command === 'check') {
+    const { readMail } = await import('../../entities/mailbox/index.ts');
     await readMail(user, 'list_folders').catch(() => {
       throw new Usage('폴더 조회 실패. IMAP과 계정 설정을 확인하세요.');
     });
@@ -74,6 +79,7 @@ async function main(entry: string) {
         ),
     );
   }
+  const { serve } = await import('./network.ts');
   return serve(command, values, user, flow, language, text);
 }
 // 원본 예외에는 사용자가 입력한 인자나 서버 응답이 포함될 수 있다.

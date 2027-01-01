@@ -4,8 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { z } from 'zod';
-import { serverInfo, readTools } from '../../shared/config/server-info.ts';
-import { clientEntry } from './workspace.ts';
+import { clientEntry, serverInfo, readTools } from '../../shared/config/server-info.ts';
 
 const version = '2025-11-25';
 const response = z.strictObject({ jsonrpc: z.literal('2.0'), id: z.int(), result: z.unknown() });
