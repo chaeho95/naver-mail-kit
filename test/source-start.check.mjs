@@ -215,3 +215,55 @@ posixTest('시작용 ZIP의 두 실행 경로가 같은 파일을 검증하고 �
   writeFileSync(local('installer.tgz'), 'changed');
   assert.equal(check(local('starter/install.mjs'), '--source', '--check').status, 1);
 });
+
+test('시작 파일과 npm은 지원하는 Node.js 버전과 다운로드 주소를 동일하게 안내한다', () => {
+  const { engines } = JSON.parse(read(join(root, 'package.json')));
+  assert.equal(engines.node, '>=24.24.0 <25 || >=26.15.1 <27');
+  for (const launcher of [
+    'start.cmd',
+    'starter/start.cmd',
+    'starter/start.sh',
+    'starter/install.mjs',
+  ]) {
+    const script = read(join(root, launcher));
+    for (const value of ['24.24.0', '26.15.1', 'https://nodejs.org/en/download']) {
+      assert.ok(script.includes(value), launcher + ' ' + value);
+    }
+  }
+});
+
+test('시작 파일은 지원 범위의 정식 Node.js에서만 설치를 허용한다', (t) => {
+  const home = mkdtempSync(join(tmpdir(), 'nmail-runtime-'));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const check = `
+    Object.defineProperty(process.versions,'node',{value:process.argv[1]});
+    process.argv=[process.execPath, 'install.mjs', '--check-runtime'];
+    await import('./starter/install.mjs');
+  `;
+  for (const [version, supported] of [
+    ['22.24.0', false],
+    ['24.23.9', false],
+    ['24.24.0', true],
+    ['24.25.0', true],
+    ['25.1.0', false],
+    ['26.14.9', false],
+    ['26.15.0', false],
+    ['26.15.1-rc.1', false],
+    ['26.15.1', true],
+    ['26.15.2', true],
+    ['26.16.0', true],
+    ['27.0.0', false],
+  ]) {
+    const result = spawnSync(process.execPath, ['--input-type=module', '--eval', check, version], {
+      cwd: root,
+      env: { ...process.env, HOME: home, USERPROFILE: home },
+      encoding: 'utf8',
+      timeout: 5000,
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, supported ? 0 : 1, version + ' ' + result.stderr);
+    if (!supported) assert.ok(result.stderr.includes('https://nodejs.org/en/download'), version);
+    assert.equal(result.stdout, '');
+  }
+  assert.deepEqual(readdirSync(home), []);
+});

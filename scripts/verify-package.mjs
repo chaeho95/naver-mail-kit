@@ -54,6 +54,7 @@ try {
   assert.deepEqual(
     files,
     [
+      'LICENSE',
       'README.md',
       'README.en.md',
       'README.ko.md',
@@ -66,6 +67,8 @@ try {
       'docs/NPM.md',
       ...screenshots,
       'docs/START.ko.md',
+      'docs/CLI.ko.md',
+      'docs/CLI.md',
       'docs/CONNECT.ko.md',
       'docs/CONNECT.md',
       'docs/WINDOWS.ko.md',
@@ -107,6 +110,8 @@ try {
   );
   const manifest = JSON.parse(run('tar', ['-xOzf', file, 'package/package.json']));
   assert.equal(manifest.private, true);
+  assert.equal(manifest.license, 'MIT');
+  assert.equal(run('tar', ['-xOzf', file, 'package/LICENSE']), readFileSync('LICENSE', 'utf8'));
   assert.ok(manifest.os.includes('win32'));
   assert.equal(manifest.homepage, pkg.homepage);
   assert.deepEqual(manifest.repository, pkg.repository);

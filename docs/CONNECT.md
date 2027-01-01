@@ -4,22 +4,21 @@
 
 **Run the MCP server on your PC, then work in your AI chat.** Use the numbered menu for setup and approvals. This project does not provide a hosted MCP server or a shared endpoint. If a web app asks for a URL, [choose a hosting option](HOSTING.md).
 
-**0.3.0-preview.6 · Personal use**. You can start without buying a domain or signing up for Cloudflare. **Gemini web** takes a server URL in your browser. **Antigravity CLI** runs in a terminal with `agy`.
+Web and desktop apps use different settings. For a terminal client, see [AI CLI connections](CLI.md).
 
-| Your app                                                                            | What you need                                                |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| [Antigravity CLI](#antigravity-cli)                                                 | A dedicated folder on your computer                          |
-| [Claude Desktop](#claude-desktop) or [Antigravity app](#antigravity-app)            | Local settings copied from the mail program                  |
-| [ChatGPT Desktop](#chatgpt-desktop)                                                 | Permission to import a local MCP plugin ZIP (except Windows) |
-| [Gemini web](#gemini-web), [ChatGPT web](#chatgpt-web) or [Claude web](#claude-web) | [Your HTTPS server](#web) and compatible authentication      |
+| AI                   | Desktop                                             | Web                          | [Terminal](CLI.md)                              |
+| -------------------- | --------------------------------------------------- | ---------------------------- | ----------------------------------------------- |
+| ChatGPT              | [Desktop plugin](#chatgpt-desktop) (except Windows) | [Web plugin](#chatgpt-web)   | —                                               |
+| Claude               | [Desktop](#claude-desktop)                          | [Web connector](#claude-web) | [Claude Code](CLI.md#claude-code)               |
+| Gemini · Antigravity | [Antigravity app](#antigravity-app)                 | [Gemini web](#gemini-web)    | [Antigravity CLI (agy)](CLI.md#antigravity-cli) |
+| Codex                | —                                                   | —                            | [Codex CLI](CLI.md#codex-cli)                   |
 
 ## Start with sample mail
 
-1. Extract the [starter ZIP](START.md). Double-click `start.cmd` on [Windows](WINDOWS.md) or `start.command` on Mac. On Linux run `bash start.sh`. After a global installation you can run `nmail-mcp.cmd start --lang en` in Windows Command Prompt or `nmail-mcp start --lang en` on Mac and Linux.
-2. Choose **Home 7** to test the local server, seven tools and practice inbox. Connect your AI separately in the next step.
-3. Choose **Home 6 → 1**. Press Enter after each number. If you already opened the practice mailbox, choose **5** for the same menu.
-
-4. Select **1** for Antigravity CLI, **2** for a local Antigravity app or Claude Desktop connection, **3** for the ChatGPT Desktop plugin (except Windows), or **4** for web connections.
+1. On Mac, [install with Homebrew](START.md#mac) and run `nmail-mcp start --lang en`. On [Windows](WINDOWS.md), double-click `start.cmd`. On Linux extract the [starter](START.md) and run `bash start.sh`.
+2. In the **terminal window showing Naver Mail MCP**, type the number beside **Test the local MCP server** and press Enter. Look for seven tools and the practice inbox. This checks your computer only.
+3. In the same window, type the number beside **Connect an AI agent** and press Enter. Select **Try sample mail** the same way. If you already opened the practice mailbox, choose **Connect an AI agent** there.
+4. Find your app on the **Connect an AI agent** screen. Keep this window open during setup.
 
 Follow the section for your app, then send this prompt in **AI chat**.
 
@@ -27,31 +26,9 @@ Follow the section for your app, then send this prompt in **AI chat**.
 
 Look for **`demo` and `INBOX`** before [trying a move](#practice). App menus vary by account and region. See the [verification record](../VERIFICATION.md) for the scope of sign-in and connection tests.
 
-## Antigravity CLI
-
-1. [Install Antigravity CLI](https://antigravity.google/docs/getting-started/?tab=cli). Choose **Home 6 → 1 → 1** to create a practice folder and its configuration. This local setup needs no server URL, Client ID or mail password.
-
-2. Open a new window and run the command for your operating system. Check that this is your practice folder before following the sign-in and workspace trust prompts.
-
-**Windows Command Prompt**
-
-```cmd
-cd /d "%USERPROFILE%\NaverMailPractice" && agy
-```
-
-**Mac · Linux**
-
-```sh
-cd "$HOME/NaverMailPractice" && agy
-```
-
-3. Enter `/mcp` and press Enter to open the [MCP Manager](https://antigravity.google/docs/mcp/?tab=cli). Check for `naver-mail` and seven tools. Press Esc and check for `demo` and `INBOX` with `list_folders`. Keep `agy` open while using the tools.
-
-For live mail, choose **Home 3 → mailbox 5 → 1** and replace `NaverMailPractice` with `NaverMailPersonal` in the command above.
-
 ## Claude Desktop
 
-1. Copy the settings (JSON) from **Home 6 → 1 → 2** or **practice mailbox 5 → 2**. Windows uses the same options.
+1. On the mail program’s **Connect an AI agent** screen, select **Show local MCP settings for Antigravity app, Claude Desktop and others**. Copy the JSON from the first `{` to the final `}`. This also works on Windows.
 2. Open **Settings → Developer → Edit Config** as described in the [Claude Desktop setup guide](https://modelcontextprotocol.io/docs/develop/connect-local-servers). Back up the original file.
 3. Paste the full JSON into an empty file. For an existing configuration add or replace only `naver-mail` under `mcpServers`. Leave out URLs and passwords.
 4. Save, quit the app completely and reopen it. Find the `naver-mail` tools under **+** in a new chat and check for `demo` and `INBOX` with `list_folders`. Restore your backup if the configuration fails.
@@ -60,7 +37,7 @@ For live mail, choose **Home 3 → mailbox 5 → 1** and replace `NaverMailPract
 
 1. In [Antigravity settings](https://antigravity.google/docs/mcp/), open **Plugins → Installed → MCP Servers**. If hidden, check **Settings → General → Interface Layout → Software Engineering**.
 
-2. **For a local connection**, including Windows, copy the JSON from **Home 6 → 1 → 2** or **practice mailbox 5 → 2**. Use **Copy Config File Path** to open the settings file. Back it up and merge `mcpServers.naver-mail` as [described for Claude Desktop](#claude-desktop). Save, choose **⋮ → Restart** beside the server and go to step 4.
+2. **For a local connection**, including Windows, open **Connect an AI agent** in the mail program. Select **Show local MCP settings for Antigravity app, Claude Desktop and others** and copy the JSON. Return to Antigravity and use **Copy Config File Path** to open the settings file. Back it up and merge `mcpServers.naver-mail` as [described for Claude Desktop](#claude-desktop). Save, choose **⋮ → Restart** beside the server and go to step 4.
 
 3. **For a remote connection**, open **Add MCP Server (+) → + Custom**. Enter [your full endpoint](#web) in **Server URL** and choose **Continue**. Keep local JSON out of this field. Use the method you configured on the server.
 
@@ -75,7 +52,7 @@ For live mail, choose **Home 3 → mailbox 5 → 1** and replace `NaverMailPract
 
 Check the [OpenAI plugin requirements](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) for local MCP and ZIP import support. This project does not support the plugin on ChatGPT Desktop for Windows.
 
-1. Check the file name under **mailbox 5 → 3**. Find the dedicated plugin `plugins/NaverMail-Practice.zip` in the installation folder. Leave this ZIP intact. If it is missing, try [another local connection](#claude-desktop). Never upload the entire installation folder.
+1. In the mail program, select **How to install the ChatGPT Desktop plugin**. On a Mac with Homebrew, copy the displayed path. Press **Command + Shift + G** in the file picker and paste it. For a starter installation, find `NaverMail-Practice.zip` in the `plugins` folder. Keep this file zipped.
 
 2. In [ChatGPT Plugins on the web](https://chatgpt.com/plugins), choose **Add ZIP file** and import only the practice plugin. Keep the source archive, account files and passwords private.
 3. Open **ChatGPT Desktop** on the same computer with the same account and workspace. Install or enable `naver-mail-practice`, select it in a new chat and check for `demo` and `INBOX` with `list_folders`. Local tools do not run on web or mobile.
@@ -83,7 +60,7 @@ Check the [OpenAI plugin requirements](https://help.openai.com/en/articles/20001
 
 ## Web
 
-**Mailbox 5 → 4** shows connection instructions. [Deploy the server in your account](HOSTING.md#vercel) before linking it. GitHub Pages serves documentation only. On Vercel, open **your project → Production → Domains**. Copy only the default domain assigned to your project. Avoid Preview and unique deployment URLs.
+On the mail program’s **Connect an AI agent** screen, choose **Add a remote connector for Gemini, ChatGPT, Claude or Antigravity** for setup instructions. [Deploy the server in your account](HOSTING.md#vercel) before linking it. GitHub Pages serves documentation only. On Vercel, open **your project → Production → Domains**. Copy only the default domain assigned to your project. Avoid Preview and unique deployment URLs.
 
 | Server                                   | MCP server URL for the AI app                                                 | Authentication                                               |
 | ---------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------ |
@@ -185,10 +162,10 @@ Use **Add More** for each entry in the table. Turn on **Sensitive** for secrets,
 - **Local or public IP server**. `pending_owner_approval` means the request is waiting on the server computer.
 - **Vercel**. For `requires_local_import`, run `nmail-mcp receive --lang en` on the computer that generated the settings. For live mail use `nmail-mcp receive --naver --lang en`. At the prompt paste only the response’s `code`. Keep this single-use code private. A request ID means it is now waiting for your review.
 
-For pending and imported requests, open **Home 1** for practice or **Home 3** for live mail. Choose **mailbox 3 → request → 1** and read the details. Enter the four digits yourself to approve or **0** to discard. The AI has no approval tool.
+On the first screen of the mail program, choose **Open practice mailbox** or **Open my Naver Mail**. Select **Review requests and undo**, choose the request and select **Review details**. To approve, enter the four digits shown on the final review screen yourself. To cancel, choose **Discard request** instead. AI cannot approve a queued request.
 
 **You have 15 minutes total from creation to approval.** For Vercel the clock starts when the code is issued. Pending requests survive a restart until the original deadline. Neither `receive` nor a restart resets the timer.
 
-**Optional preapproval** requires both a [saved rule under Home 8](ADVANCED.md#review) and `autoApprove: true`. Select an exact source and destination pair for `prepare_move`, a folder for both read and unread changes with `prepare_read`, or one exact recipient for `prepare_send`. Practice and live rules are separate. A rule covers all write-enabled local and self-hosted public IP sessions for that account. Vercel requires manual approval. The duplicate check covers 15 minutes. For `duplicate_blocked` or `result_unknown`, check the mailbox without retrying.
+**Optional preapproval** requires both a rule saved with [Set AI auto-approval rules](ADVANCED.md#review) on the first screen of the mail program and `autoApprove: true`. Select an exact source and destination pair for `prepare_move`, a folder for both read and unread changes with `prepare_read`, or one exact recipient for `prepare_send`. Practice and live rules are separate. A rule covers all write-enabled local and self-hosted public IP sessions for that account. Vercel requires manual approval. The duplicate check covers 15 minutes. For `duplicate_blocked` or `result_unknown`, check the mailbox without retrying.
 
 For real mail, complete [Naver setup](NAVER.en.md) before connecting. The AI may receive messages and drafts. This app cannot recall a sent message. [Practice sending and disconnect](START.md)

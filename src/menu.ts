@@ -2,6 +2,7 @@ import { policyMenu } from './policy-menu.ts';
 import { clearPolicy } from './policy.ts';
 import { randomInt, randomUUID } from 'node:crypto';
 import { homedir } from 'node:os';
+import { dirname, join } from 'node:path';
 import { approvals, resumeApprovals, type Action } from './approval.ts';
 import { demoSummary, getMessage, inspectTarget, perform, selectMessages } from './actions.ts';
 import { clientEntry, connectWorkspace } from './connect.ts';
@@ -24,8 +25,8 @@ const say = (text: string) => console.log(text);
 function warning(t: Say) {
   say(
     t(
-      '개인 컴퓨터에서만 사용하세요. 앱 비밀번호와 승인 대기 요청은 암호화됩니다. 15분 안에 다시 켜면 메일함 3번에서 이어서 검토할 수 있습니다.',
-      'Use a personal computer. Local credentials and pending requests are encrypted. Reopen mailbox option 3 within 15 minutes to resume.',
+      '개인 컴퓨터에서만 사용하세요. 앱 비밀번호와 승인 대기 요청은 암호화됩니다. 요청을 만든 뒤 15분 안에 Naver Mail MCP를 다시 열고 해당 메일함의 ‘승인 대기 및 되돌리기’를 선택하면 이어서 검토할 수 있습니다.',
+      'Use a personal computer. Local credentials and pending requests are encrypted. Within 15 minutes of the request, reopen Naver Mail MCP and select “Review requests and undo” in the same mailbox.',
     ),
   );
 }
@@ -47,8 +48,8 @@ export async function linkAccount(
   if (state.read('account.json') !== undefined) {
     say(
       t(
-        '이미 연결된 계정이 있습니다. 계정을 바꾸려면 먼저 홈에서 연결을 해제하세요.',
-        'An account is already linked. To switch accounts, disconnect it from the home menu first.',
+        '이미 연결된 계정이 있습니다. 계정을 바꾸려면 Naver Mail MCP 첫 화면에서 ‘이 컴퓨터에서 연결 해제’를 선택하세요.',
+        'An account is already linked. To switch accounts, select “Disconnect on this computer” in the Naver Mail MCP main menu first.',
       ),
     );
     return;
@@ -111,8 +112,8 @@ export async function linkAccount(
   state.save('account.json', parsed.data);
   say(
     t(
-      '연결했습니다. 홈 6 → 2에서 AI에 실계정을 연결하세요. 홈 3에서 내 메일을 볼 수 있습니다. 아직 메일을 보내지 않았습니다.',
-      'Connected. Choose Home 6 → 2 to link your AI to this account. Home 3 opens your mailbox. No mail was sent.',
+      '네이버 계정을 연결했습니다. 아직 메일을 보내지 않았습니다. Naver Mail MCP 첫 화면에서 ‘AI 에이전트 연결하기’를 선택한 다음 ‘연결한 내 계정 사용’을 선택하세요.',
+      'Account linked. No mail was sent. In the Naver Mail MCP main menu, select “Connect an AI agent”, then “Use my linked account”.',
     ),
   );
 }
@@ -198,7 +199,10 @@ async function mailbox(
   const current = () => {
     if (user && credentials(state).id !== owner)
       throw new Usage(
-        t('계정이 변경됐습니다. 홈으로 돌아가세요.', 'Account changed. Return to the home menu.'),
+        t(
+          '계정이 변경됐습니다. Naver Mail MCP 첫 화면으로 돌아가세요.',
+          'Account changed. Return to the Naver Mail MCP main menu.',
+        ),
       );
   };
   async function review(id: string) {
@@ -254,8 +258,8 @@ async function mailbox(
     if (typed !== code) {
       say(
         t(
-          '실행하지 않았습니다. 요청을 만든 뒤 15분 안에 메일함 3번에서 다시 확인하세요.',
-          'No action taken. Use option 3 to review within 15 minutes of creation.',
+          '실행하지 않았습니다. 요청을 만든 뒤 15분 안에 이 메일함에서 ‘승인 대기 및 되돌리기’를 선택하세요.',
+          'No action taken. Select “Review requests and undo” in this mailbox within 15 minutes of creation.',
         ),
       );
       return;
@@ -293,15 +297,19 @@ async function mailbox(
     if (a.type === 'move')
       say(
         t(
-          '메일함 4번에서 ‘' + display(a.destination) + '’ 폴더를 확인하세요.',
-          'Use mailbox option 4 to check “' + display(a.destination) + '”.',
+          '이 메일함에서 ‘다른 폴더 열기’를 선택한 다음 ‘' +
+            display(a.destination) +
+            '’ 폴더를 확인하세요.',
+          'Select “Open another folder” in this mailbox and check “' +
+            display(a.destination) +
+            '”.',
         ),
       );
     if (result.undoId)
       say(
         t(
-          '되돌리려면 15분 안에 3번에서 반대 작업을 검토하세요.',
-          'To undo, choose 3 and review the reverse action within 15 minutes.',
+          '되돌리려면 15분 안에 이 메일함에서 ‘승인 대기 및 되돌리기’를 선택하고 반대 작업을 검토하세요.',
+          'To undo, select “Review requests and undo” in this mailbox and review the reverse action within 15 minutes.',
         ),
       );
     else if (a.type === 'move')
@@ -457,8 +465,8 @@ async function mailbox(
       );
     say(
       t(
-        '본문에서 0을 누르면 메일함 메뉴로 돌아갑니다.',
-        'Choose 0 here to return to the mailbox menu.',
+        '‘돌아가기’를 선택하면 이 메일함 메뉴로 돌아갑니다.',
+        'Select “Back” to return to the mailbox menu.',
       ),
     );
     const operation = await pick([
@@ -543,30 +551,52 @@ async function mailbox(
         'https://github.com/chaeho95/naver-mail-mcp/blob/main/docs/' +
           t('CONNECT.ko.md', 'CONNECT.md'),
       );
+      const receive =
+        (process.platform === 'win32' ? 'nmail-mcp.cmd' : 'nmail-mcp') +
+        ' receive' +
+        (user ? ' --naver' : '');
       say(
         t(
-          'Vercel의 requires_local_import는 전달 코드 발급부터 15분 안에 발급한 컴퓨터에서 receive로 가져와 직접 승인하세요. 홈 8번 규칙은 Vercel에 적용되지 않습니다.',
-          'For requires_local_import on Vercel, use receive on the issuing computer and approve there within 15 minutes of issue. Home 8 rules do not apply to Vercel.',
+          'Vercel에서 requires_local_import가 나오면 15분 안에 키를 만든 컴퓨터에서 직접 승인하세요. 터미널에서 ' +
+            receive +
+            '를 실행해 전달 코드를 가져오세요. Vercel은 자동 승인을 지원하지 않습니다.',
+          'For requires_local_import on Vercel, open a terminal on the computer that generated the key. Run ' +
+            receive +
+            ' to import the code. Review and approve within 15 minutes of issue. Vercel always requires manual approval.',
         ),
       );
     }
     if (type === 2 && process.platform === 'win32') {
       say(
         t(
-          'Windows에서는 이 플러그인을 지원하지 않습니다. 로컬 설정은 2번, 웹 연결은 4번을 선택하세요.',
-          'This plugin is unavailable on Windows. Choose 2 for local configuration or 4 for web setup.',
+          'Windows에서는 이 플러그인을 지원하지 않습니다. 이 메일함의 ‘AI 에이전트 연결’을 다시 열어 ‘Antigravity 앱, Claude Desktop 등 로컬 MCP 설정 보기’ 또는 ‘Gemini, ChatGPT, Claude, Antigravity 원격 커넥터 추가’를 선택하세요.',
+          'This plugin is unavailable on Windows. Reopen “Connect an AI agent” in this mailbox. Choose “Show local MCP settings for Antigravity app, Claude Desktop and others” or “Add a remote connector for Gemini, ChatGPT, Claude or Antigravity”.',
         ),
       );
       return;
     }
     if (type === 2) {
-      say(
-        t(
-          '설치한 폴더의 plugins 폴더에서 아래 파일을 선택하세요. ChatGPT 웹의 플러그인에서 ZIP을 추가한 뒤 이 컴퓨터의 ChatGPT Desktop에서 사용하세요. 설치 폴더 전체를 올리지 마세요.',
-          'After running the launcher, select the file below in its plugins folder. Use Add ZIP file in ChatGPT web Plugins, then run in ChatGPT Desktop on this computer. Never upload the entire installation folder.',
-        ),
+      const filename = user ? 'NaverMail-Personal.zip' : 'NaverMail-Practice.zip';
+      const brew = ['/opt/homebrew', '/usr/local'].some(
+        (prefix) => launcher === join(prefix, 'opt/naver-mail-mcp/libexec/dist/cli.js'),
       );
-      say(user ? 'NaverMail-Personal.zip' : 'NaverMail-Practice.zip');
+      if (brew) {
+        say(
+          t(
+            'Homebrew가 플러그인 파일도 설치했습니다. Finder에서 Cmd+Shift+G를 누르고 아래 경로를 붙여 넣으세요. ChatGPT 웹의 플러그인에서 ‘ZIP 파일 추가’를 선택하고 이 파일만 올리세요. 이 Mac의 ChatGPT Desktop에서 사용하세요.',
+            'Homebrew installed the plugin files. In Finder, press Cmd+Shift+G and paste the path below. In ChatGPT web Plugins, choose “Add ZIP file” and upload only this file. Use it in ChatGPT Desktop on this Mac.',
+          ),
+        );
+        say(join(dirname(launcher), '..', 'plugins', filename));
+      } else {
+        say(
+          t(
+            '설치한 폴더의 plugins 폴더에서 아래 파일을 선택하세요. ChatGPT 웹의 플러그인에서 ZIP을 추가한 뒤 이 컴퓨터의 ChatGPT Desktop에서 사용하세요. 설치 폴더 전체를 올리지 마세요.',
+            'After running the launcher, select the file below in its plugins folder. Use Add ZIP file in ChatGPT web Plugins, then run in ChatGPT Desktop on this computer. Never upload the entire installation folder.',
+          ),
+        );
+        say(filename);
+      }
     }
     if (type === 1 || type === 4) {
       let { command, args } = clientEntry(launcher, !!user, true);
@@ -579,8 +609,8 @@ async function mailbox(
         ) {
           say(
             t(
-              'Windows에서 직접 실행할 때는 2번을 선택하세요. WSL 이용자는 Ubuntu에서 bash start.sh로 실행하세요.',
-              'Choose 2 on native Windows. For WSL, run bash start.sh in Ubuntu and check the distribution name.',
+              'Windows에서는 ‘AI 에이전트 연결’을 다시 열어 ‘Antigravity 앱, Claude Desktop 등 로컬 MCP 설정 보기’를 선택하세요. WSL을 사용 중이면 Ubuntu에서 bash start.sh로 실행하세요.',
+              'On Windows reopen “Connect an AI agent” and choose “Show local MCP settings for Antigravity app, Claude Desktop and others”. For WSL, run bash start.sh in Ubuntu and check the distribution name.',
             ),
           );
           return;
@@ -623,10 +653,10 @@ async function mailbox(
     }
     say(
       t(
-        '연결한 AI에게 “list_folders를 호출해 mode와 폴더 이름만 보여 줘”라고 요청하세요. INBOX와 ' +
+        '연결한 AI 대화창에 “list_folders를 호출해 mode와 폴더 이름만 보여 줘”라고 입력하세요. INBOX와 ' +
           (user ? 'naver' : 'demo') +
           '가 보일 때만 진행하세요.',
-        'Ask your AI “Call list_folders and show only the mode and folder names.” Continue only if you see INBOX and ' +
+        'In your AI chat, ask “Call list_folders and show only the mode and folder names.” Continue only if you see INBOX and ' +
           (user ? 'naver' : 'demo') +
           '.',
       ),
@@ -639,8 +669,14 @@ async function mailbox(
     );
     say(
       t(
-        'pending_owner_approval은 서버를 실행하는 컴퓨터에서 15분 안에 해당 메일함 3번으로 검토하세요. 자동 승인은 홈 8번 규칙과 autoApprove: true가 모두 필요합니다.',
-        'For pending_owner_approval, review within 15 minutes in mailbox option 3 on the server computer. Auto-approval needs both a Home 8 rule and autoApprove: true.',
+        'pending_owner_approval은 승인 대기입니다. 요청 후 15분 안에 서버를 실행한 컴퓨터의 Naver Mail MCP 창에서 해당 메일함의 ‘승인 대기 및 되돌리기’를 선택하세요.',
+        'For pending_owner_approval, open Naver Mail MCP on the server computer. Select “Review requests and undo” in the same mailbox within 15 minutes of the request.',
+      ),
+    );
+    say(
+      t(
+        '자동 승인을 쓰려면 Naver Mail MCP 첫 화면의 ‘AI 자동 승인 범위 설정’에서 규칙을 저장하세요. AI가 autoApprove: true로 요청한 작업 중 규칙에 맞는 것만 실행됩니다.',
+        'To opt in, select “Set AI auto-approval rules” in the Naver Mail MCP main menu. Only matching actions requested with autoApprove: true run automatically.',
       ),
     );
     say(
@@ -704,8 +740,8 @@ export async function startMenu(
     const t = translate(lang);
     say(
       t(
-        '\n홈 • 7번으로 내 PC를 검사하고 6번에서 AI를 연결하세요.\n이 프로젝트는 공용 MCP 서버나 접속 주소를 제공하지 않습니다.',
-        '\nHome • Check your computer with 7 and connect your AI with 6.\nThis project does not provide a hosted MCP server or a shared endpoint.',
+        '\nNaver Mail MCP • 첫 화면(홈)\n처음이라면 ‘이 컴퓨터에서 연결 검사’를 선택하세요. 검사에 성공하면 ‘AI 에이전트 연결하기’를 선택하세요.\n이 프로젝트는 공용 MCP 서버나 접속 주소를 제공하지 않습니다.',
+        '\nNaver Mail MCP • Main menu (Home)\nStart with “Test the local MCP server”. Once it passes, select “Connect an AI agent”.\nThis project does not provide a hosted MCP server or a shared endpoint.',
       ),
     );
     say(
@@ -726,12 +762,12 @@ export async function startMenu(
       say(
         ok
           ? t(
-              '이 컴퓨터에서 연결 검사 성공. 도구 7개와 연습용 받은메일함을 확인했습니다. AI 앱은 홈 6번에서 따로 연결하세요.',
-              'Local check passed. Found 7 tools and the practice inbox. Choose Home 6 to connect your AI app separately.',
+              '이 컴퓨터에서 연결 검사 성공. 도구 7개와 연습용 받은메일함을 확인했습니다. 이 창에서 ‘AI 에이전트 연결하기’를 선택한 다음 ‘연습 메일로 연결’을 선택하세요.',
+              'Local check passed. Found 7 tools and the practice inbox. In this window, choose “Connect an AI agent”, then “Try sample mail”.',
             )
           : t(
-              '연결 검사를 마치지 못했습니다. 시작 파일을 다시 열고 7번을 선택하세요. 계속 실패하면 ZIP 전체를 새 폴더에 풀고 다시 실행하세요.',
-              'Local check failed. Reopen the launcher and choose 7. If it still fails, extract the entire ZIP to a new folder and try again.',
+              '연결 검사를 마치지 못했습니다. Naver Mail MCP를 다시 열고 ‘이 컴퓨터에서 연결 검사’를 선택하세요. 계속 실패하면 ZIP 전체를 새 폴더에 풀고 다시 실행하세요.',
+              'Local check failed. Reopen Naver Mail MCP and choose “Test the local MCP server”. If it still fails, extract the entire ZIP to a new folder and try again.',
             ),
       );
       continue;
@@ -750,15 +786,15 @@ export async function startMenu(
       if (action === '6') {
         const source = await ask(
           t(
-            '1. 연습 메일로 연결   2. 연결한 내 계정 사용   0. 돌아가기 > ',
-            '1. Try sample mail   2. Use my linked account   0. Back > ',
+            'Naver Mail MCP • AI에 연결할 메일함 선택\n1. 연습 메일로 연결   2. 연결한 내 계정 사용   0. 돌아가기\n번호를 입력하고 Enter > ',
+            'Naver Mail MCP • Choose the mailbox for your AI\n1. Try sample mail   2. Use my linked account   0. Back\nType a number and press Enter > ',
           ),
         );
         if (source === '2' && state.read('account.json') === undefined) {
           say(
             t(
-              '실제 메일을 쓰려면 먼저 홈 2번에서 네이버 계정을 연결하세요.',
-              'First link your Naver account with Home option 2.',
+              '실제 메일을 쓰려면 Naver Mail MCP 첫 화면에서 ‘네이버 메일 연결’을 선택해 계정을 등록하세요.',
+              'First select “Connect Naver Mail” in the Naver Mail MCP main menu to link your Naver account.',
             ),
           );
           continue;
@@ -773,7 +809,13 @@ export async function startMenu(
             home,
             true,
           );
-        else if (source && source !== '0') say(t('0, 1, 2 중에 선택하세요.', 'Choose 0, 1 or 2.'));
+        else if (source && source !== '0')
+          say(
+            t(
+              '‘연습 메일로 연결’ 또는 ‘연결한 내 계정 사용’ 앞의 번호를 입력하세요.',
+              'Enter the number beside “Try sample mail” or “Use my linked account”.',
+            ),
+          );
         continue;
       }
       if (action === '1') await mailbox(state, null, launcher, ask, lang, home);
@@ -782,8 +824,8 @@ export async function startMenu(
         if (state.read('account.json') === undefined) {
           say(
             t(
-              '연결된 계정이 없습니다. 먼저 2번을 선택하세요.',
-              'No account linked. Choose 2 first.',
+              '연결된 계정이 없습니다. Naver Mail MCP 첫 화면에서 ‘네이버 메일 연결’을 선택하세요.',
+              'No account linked. Select “Connect Naver Mail” in the Naver Mail MCP main menu first.',
             ),
           );
           continue;

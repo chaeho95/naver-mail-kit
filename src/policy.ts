@@ -24,7 +24,9 @@ export function readPolicy(state: State, owner: string): Policy | undefined {
 function checkCurrent(state: State, owner: string, expected?: Policy | null) {
   if (expected === undefined) return verifyOwner(state, owner);
   if (!isDeepStrictEqual(readPolicy(state, owner) ?? null, expected))
-    throw new Usage('다른 창에서 설정을 변경했습니다. 홈 8번에서 다시 확인하세요.');
+    throw new Usage(
+      '다른 창에서 설정을 변경했습니다. Naver Mail MCP 첫 화면에서 ‘AI 자동 승인 범위 설정’을 다시 확인하세요.',
+    );
 }
 export function setPolicy(state: State, policy: Policy, expected?: Policy | null) {
   const checked = policyFields.parse(policy);

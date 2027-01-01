@@ -4,7 +4,7 @@
 
 **This project does not provide a hosted MCP server or a shared endpoint.** The online guide provides documentation only. Run the server on your computer or [deploy it to your own account](HOSTING.md). After setup, make mail requests in AI chat. The numbered menu handles connections and [approval settings](ADVANCED.md#review).
 
-**Preview version 0.3.0-preview.6 is unpublished on npm.** Use npm to run the `installer.tgz` file you already have. No npm login is needed. If you need the file, sign in to GitHub and [get the starter ZIP from Actions → Verify](START.md). Avoid installing a package just because its name matches.
+**0.3.0-preview.6 is unpublished on npm.** Get the [starter](https://github.com/chaeho95/naver-mail-mcp/releases/download/v0.3.0-preview.6/NaverMail-Start-0.3.0-preview.6.zip) and extract it to find `installer.tgz`. Skip this page if you already followed [standard installation](START.md). On Mac, use [Homebrew](START.md#mac).
 
 ## 1. Open the folder containing the installer
 
@@ -14,7 +14,7 @@ Extract the starter ZIP and find `installer.tgz` inside the `NaverMail-Start` fo
 - **Linux** — Right-click in that folder and choose **Open in Terminal**.
 - **Windows** — Install [Node.js 24 and npm](WINDOWS.md). In File Explorer, open the folder with the archive. Type `cmd` in the address bar and press Enter to open **Command Prompt**. You can skip WSL.
 
-Run each line separately. You need [Node.js 24](https://nodejs.org/dist/latest-v24.x/) **version 24.24.0 or later in the 24.x series**. Check for an npm version and the filename. If the file is missing, check which folder you opened.
+Select **26 LTS** on the [official Node.js download page](https://nodejs.org/en/download). It comes with npm. Existing installations of 26.x from 26.15.1 or 24.x from 24.24.0 also work. Run each line below and check for the versions and file name.
 
 **Windows Command Prompt**
 
@@ -50,11 +50,11 @@ npm.cmd exec --yes --package=./installer.tgz -- nmail-mcp start --lang en
 npm exec --yes --package=./installer.tgz -- nmail-mcp start --lang en
 ```
 
-1. Choose **Home 7. Test the local MCP server**. Look for **Local check passed** and confirmation of seven tools and the practice inbox. You need no Naver account or real mail.
-2. Choose **Home 6 → 1** for practice mail and follow the [instructions for your AI](CONNECT.md). Ask “Show only the folder names and mode from the connected Naver Mail tools.” Look for `demo` and `INBOX`.
-3. Choose **Home 0** to exit. To reopen, run the same command in the same folder. For Korean, change the final `en` to `ko`.
+1. In the mail program, type the number next to **Test the local MCP server** and press Enter. Look for seven tools and the practice inbox.
+2. Choose **Connect an AI agent**, then **Try sample mail**. Follow the [instructions for your AI](CONNECT.md). Ask “Show only the folder names and mode from the connected Naver Mail tools.” Look for `demo` and `INBOX`.
+3. Choose **Exit** on the first screen to exit. To reopen, run the same command in the same folder. For Korean, change the final `en` to `ko`.
 
-This project's **ChatGPT Desktop local plugin** is unsupported on Windows. On supported platforms, run the [launcher](START.md) once and import only `plugins/NaverMail-Practice.zip` to practice. Installing with npm alone cannot run that plugin.
+**ChatGPT Desktop plugins** come with Homebrew on Mac and the starter on Linux. They are unsupported on Windows.
 
 ## 3. Optional global installation for repeat use
 
@@ -78,7 +78,7 @@ nmail-mcp start --lang en
 
 - `check` verifies practice folder access. Test your AI connection separately.
 - For a permission error, use step 2. If the command is missing, reopen the terminal. Check the path with `where nmail-mcp.cmd` on Windows or `command -v nmail-mcp` on Mac and Linux.
-- For real mail, follow [Naver setup](NAVER.en.md), then use **Home 2 → 1**. Check your address in **Home 3** and reconnect the AI with **mailbox 5**. Review pending requests under **mailbox 3**.
+- Follow [Naver setup](NAVER.en.md) and choose **Connect Naver Mail** in the mail program. Choose **Connect an AI agent**, then **Use my linked account**. To review requests, choose **Open my Naver Mail**, then **Review requests and undo**.
 
 ## 4. Settings and global removal
 
@@ -87,7 +87,7 @@ In Windows Command Prompt, use `nmail-mcp.cmd` for `nmail-mcp` and `npm.cmd` for
 - `nmail-mcp config --write` prints settings for seven practice tools. Merge only the `naver-mail` entry under `mcpServers` into your existing settings.
 - `nmail-mcp site` creates an offline guide called `index.html` with real screenshots in the current folder. Run it in an empty folder. It does not overwrite files or publish anything online.
 
-To disconnect your account too, first close AI connections and choose **Home 4 → 1** in the program. [Revoke the Naver app password](NAVER.en.md) separately. Exit the program, then remove the global installation with this command.
+To disconnect your account too, first close AI connections and choose **Disconnect on this computer** in the mail program. Check what will be deleted before confirming. [Revoke the Naver app password](NAVER.en.md) separately. Exit the program, then remove the global installation with this command.
 
 **Windows Command Prompt**
 
@@ -113,7 +113,7 @@ npm view @chaeho95/naver-mail-mcp name version homepage repository.url maintaine
 
 An `E404` means the public package could not be verified under that name. Use the file in step 2. A successful lookup alone cannot establish that a release is official.
 
-**Only after publication on npm.** The package is marked `UNLICENSED`. Publishing on npm is a separate step. Check for an npm release notice in the [repository README](../README.en.md), then compare the name, version, publisher and repository on the [official npm site](https://www.npmjs.com/). The package page would be `https://www.npmjs.com/package/@chaeho95/naver-mail-mcp` if the current name is retained. The examples are commented out to avoid accidental installation. Once verified, replace `VERSION` with the announced version. Choose the first line to download the archive only, or the second to install globally.
+**Only after publication on npm.** The MIT license and npm publication are separate. Check for an npm release notice in the [repository README](../README.en.md), then compare the name, version, publisher and repository on the [official npm site](https://www.npmjs.com/). The package page would be `https://www.npmjs.com/package/@chaeho95/naver-mail-mcp` if the current name is retained. The examples are commented out to avoid accidental installation. Once verified, replace `VERSION` with the announced version. Choose the first line to download the archive only, or the second to install globally.
 
 ```sh
 # npm pack --ignore-scripts @chaeho95/naver-mail-mcp@VERSION

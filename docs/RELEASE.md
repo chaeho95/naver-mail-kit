@@ -13,12 +13,12 @@ pnpm audit --prod
 pnpm run starter
 ```
 
-- Use Node.js from .nvmrc, the pinned pnpm, Git, npm, OpenSSL 3, tar, zip and unzip. The installer is written to this repository and the starter ZIP to its parent. The npm archive contains the compiled app, guides and demo. It omits the workspace's hooks and development dependencies.
-- .nvmrc에 명시된 Node.js와 저장소의 pnpm, Git, npm, OpenSSL 3, tar, zip, unzip이 필요합니다. 설치 파일은 저장소 루트, 시작 ZIP은 상위 폴더에 생깁니다. 설치 파일에는 빌드한 앱, 문서, 연습 화면만 담고 개발용 훅과 개발 의존성은 제외합니다.
+- Use Node.js from .nvmrc, the pinned pnpm, Git, npm, OpenSSL 3, tar, zip and unzip. Local builds write the installer to the repository root and the starter ZIP to its parent directory. GitHub Actions places both files in the repository root. The npm archive contains the compiled app, guides and demo. It excludes Git hooks and development dependencies.
+- .nvmrc에 명시된 Node.js와 저장소의 pnpm, Git, npm, OpenSSL 3, tar, zip, unzip이 필요합니다. 로컬에서는 설치 파일이 저장소 루트에, 시작용 ZIP이 상위 폴더에 생깁니다. GitHub Actions에서는 둘 다 저장소 루트에 생성됩니다. 설치 파일에는 빌드한 앱, 문서, 연습 화면만 담고 개발용 훅과 개발 의존성은 제외합니다.
 
-The ChatGPT Desktop local plugin is unsupported on Windows. The ZIP includes two local Agent Plugins packages under `plugins/`. Check practice before personal mail. Confirm the owner, scopes, callback and exact audience on any external OAuth connection. Do not upload private credentials with plugin or starter files.
+The ChatGPT Desktop local plugin is unsupported on Windows. The [starter ZIP](https://github.com/chaeho95/naver-mail-mcp/releases/download/v0.3.0-preview.6/NaverMail-Start-0.3.0-preview.6.zip) includes two local plugin archives under `plugins/`. On a Mac with standard Homebrew paths, open **How to install the ChatGPT Desktop plugin** in each mailbox. Verify the practice and personal files at the indicated paths without an extra download. Check practice before personal mail. Confirm the owner, scopes, callback and exact audience on any external OAuth connection. Do not upload private credentials with plugin or starter files.
 
-Windows에서는 ChatGPT Desktop 로컬 플러그인을 지원하지 않습니다. ZIP의 `plugins/`에 담긴 두 가지 로컬 플러그인은 연습판부터 확인하세요. 외부 OAuth를 사용하면 소유자와 권한, 콜백 주소, 대상 API 주소를 확인합니다. 플러그인이나 시작 파일에 개인 인증 정보를 포함하지 마세요.
+Windows에서는 ChatGPT Desktop 로컬 플러그인을 지원하지 않습니다. [시작용 ZIP](https://github.com/chaeho95/naver-mail-mcp/releases/download/v0.3.0-preview.6/NaverMail-Start-0.3.0-preview.6.zip)의 `plugins/`에 담긴 두 가지 로컬 플러그인은 연습판부터 확인하세요. Mac 기본 경로에 Homebrew로 설치한 뒤 각 메일함에서 **ChatGPT Desktop 플러그인 연결 방법**을 고르세요. 화면에 나온 경로의 파일을 추가 다운로드 없이 열 수 있는지 확인하세요. 외부 OAuth를 사용하면 소유자와 권한, 콜백 주소, 대상 API 주소를 확인합니다. 플러그인이나 시작 파일에 개인 인증 정보를 포함하지 마세요.
 
 Verify [preapproval](ADVANCED.md#review) with practice data. Test missing rules, exact matches, mode isolation, the 15-minute duplicate check and manual Vercel review.
 
@@ -26,15 +26,15 @@ Verify [preapproval](ADVANCED.md#review) with practice data. Test missing rules,
 
 ## Before publishing the package / 패키지 공개 전
 
-1. Check history, logs, artifacts and screenshots for personal data. Verify dependency licenses. Obtain the owner’s license choice, final npm scope and publishing rights. Keep publishing disabled until the owner authorizes a release.
-2. Test the starter ZIP and local npm archive on fresh macOS, Linux and Windows accounts. Use Windows x64 with the Node.js 24.24.0 or later 24.x MSI, npm, local NTFS and Windows PowerShell 5.1. With no WSL, check `start.cmd`, `npm.cmd exec`, global installation, restart, local permissions, Home 7, Antigravity CLI and the Home 6 → 1 → 2 settings. Track real-device and automated checks separately in [verification](../VERIFICATION.md). Check the real IMAP and SMTP behavior with a controlled mailbox, Antigravity, and each HTTPS path. Remove credentials before sharing logs.
+1. Check history, logs, artifacts and screenshots for personal data. Verify dependency licenses. Preserve the MIT copyright and license in the package, plugins and guide. Verify the npm scope and publishing rights. Keep publishing disabled until the owner authorizes a release.
+2. Test the starter ZIP and local npm archive on fresh macOS, Linux and Windows accounts. Use Windows x64 with [Node.js](https://nodejs.org/en/download) 26 LTS (26.15.1+) and 24 LTS (24.24.0+) installers, npm, local NTFS and Windows PowerShell 5.1. With no WSL, check `start.cmd`, `npm.cmd exec`, global installation, restart, local permissions, **Test the local MCP server**, and **Show local MCP settings for Antigravity app, Claude Desktop and others**. Track real-device and automated checks separately in [verification](../VERIFICATION.md). Check the real IMAP and SMTP behavior with a controlled mailbox, Antigravity, and each HTTPS path. Remove credentials before sharing logs.
 3. For a future public build, prepare a separate distribution manifest with its approved license and public access setting. Keep `private: true` in the root package manifest. Check the generated tarball with npm in dry-run mode. Inspect all items and verify the package owner. Do not publish the source directory.
 4. Once published, update both READMEs with the verified npm package name, version, installation command and permanent release links. Check that the registry renders the Korean README, English link and images. A release should work without a GitHub account.
 
 ### 한국어
 
-1. Git 이력, 로그, 설치 파일과 화면에 개인정보가 없는지 검사합니다. 의존성의 라이선스, 소유자가 선택한 라이선스, npm 이름과 게시 권한을 확인합니다. 공개 승인이 있어야 게시합니다.
-2. Mac, Linux, Windows의 새 사용자 계정에서 시작용 ZIP과 npm 설치 파일을 검증합니다. Windows x64는 Node.js 24.24.0 이상인 24.x MSI와 npm, 로컬 NTFS, Windows PowerShell 5.1을 준비합니다. WSL 없이 `start.cmd`, `npm.cmd exec`, 전역 설치, 재시작, 파일 권한, 홈 7, Antigravity CLI와 홈 6 → 1 → 2의 설정을 확인합니다. [검증 기록](../VERIFICATION.md)에 자동 시험과 실제 기기 시험 결과를 구분합니다. 별도 시험 계정의 메일 조회와 발송, Antigravity, 두 HTTPS 경로를 실측하고 로그에서 개인정보를 제거합니다.
+1. Git 이력, 로그, 설치 파일과 화면에 개인정보가 없는지 검사합니다. 패키지, 플러그인, 가이드에 MIT 문구와 저작권 표시를 유지하고 의존성의 라이선스, npm 이름과 게시 권한을 확인합니다. 공개 승인이 있어야 게시합니다.
+2. Mac, Linux, Windows의 새 사용자 계정에서 시작용 ZIP과 npm 설치 파일을 검증합니다. Windows x64는 [Node.js](https://nodejs.org/en/download) 26 LTS(26.15.1 이상)와 24 LTS(24.24.0 이상) 설치 파일과 npm, 로컬 NTFS, Windows PowerShell 5.1을 준비합니다. WSL 없이 `start.cmd`, `npm.cmd exec`, 전역 설치, 재시작, 파일 권한, **이 컴퓨터에서 연결 검사**, **Antigravity 앱, Claude Desktop 등 로컬 MCP 설정 보기**를 확인합니다. [검증 기록](../VERIFICATION.md)에 자동 시험과 실제 기기 시험 결과를 구분합니다. 별도 시험 계정의 메일 조회와 발송, Antigravity, 두 HTTPS 경로를 실측하고 로그에서 개인정보를 제거합니다.
 3. 공개용 빌드에서만 배포용 패키지 설정에 확정한 라이선스와 공개 범위를 지정합니다. 개발 루트의 게시 방지는 유지합니다. 생성된 설치 파일로 npm 모의 게시를 진행해 파일과 소유자를 확인합니다. 소스 폴더를 직접 게시하지 않습니다.
 4. 실제 게시 후 두 README의 설치 명령, 버전과 고정 다운로드 링크를 갱신합니다. npm에서 한국어 첫 화면, 영어 링크, 이미지를 확인하고 GitHub 계정 없이도 첫 실행이 되는지 점검합니다.
 

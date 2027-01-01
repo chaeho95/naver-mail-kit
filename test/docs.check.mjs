@@ -18,6 +18,7 @@ test('배포 전 npm 게시 방지, 한국어와 영어 문서, 첫 실행 파�
     assert.ok(main.includes('](./' + other + ')'));
     for (const guide of [
       'CONNECT' + locale,
+      'CLI' + locale,
       'HOSTING' + locale,
       'WINDOWS' + locale,
       'NPM' + locale,
@@ -41,11 +42,25 @@ test('배포 전 npm 게시 방지, 한국어와 영어 문서, 첫 실행 파�
           '-',
       ),
     );
+    assert.equal(pkg.engines.node, '>=24.24.0 <25 || >=26.15.1 <27');
+    assert.ok(main.includes('https://img.shields.io/badge/Node.js-24%20%7C%2026%20LTS-'));
+    assert.ok(main.includes('](LICENSE)'));
+    assert.equal(pkg.license, 'MIT');
+    assert.ok(site().includes(read('LICENSE')));
     assert.ok(
       main.includes(
-        'https://img.shields.io/badge/Node.js-' + encodeURIComponent(pkg.engines.node) + '-',
+        'brew tap chaeho95/naver-mail-mcp https://github.com/chaeho95/naver-mail-mcp.git && brew install chaeho95/naver-mail-mcp/naver-mail-mcp',
       ),
     );
+    const installUrl =
+      'https://github.com/chaeho95/naver-mail-mcp/releases/download/v' +
+      pkg.version +
+      '/NaverMail-Start-' +
+      pkg.version +
+      '.zip';
+    assert.ok(main.includes(installUrl));
+    assert.ok(read('docs/START' + locale + '.md').includes(installUrl));
+    assert.ok(read('docs/WINDOWS' + locale + '.md').includes('https://nodejs.org/en/download'));
     assert.doesNotMatch(main, /img\.shields\.io\/npm\/|\*\*(?:미리보기|Preview)\*\* `/u);
     assert.ok(main.includes('docs/START' + locale + '.md'));
     assert.ok(main.includes('docs/ADVANCED' + locale + '.md'));
@@ -106,7 +121,7 @@ test('프로그램과 설치 문서는 운영 주체를 밝히고 각 AI 연결 
     ['en', 'does not provide a hosted MCP server', 'README.en.md'],
   ]) {
     const code = lang === 'ko' ? '.ko.md' : '.md';
-    const guide = read('docs/CONNECT' + code);
+    const guide = read('docs/CONNECT' + code) + '\n' + read('docs/CLI' + code);
     for (const target of [
       main,
       'docs/HOSTING' + code,
@@ -128,6 +143,8 @@ test('프로그램과 설치 문서는 운영 주체를 밝히고 각 AI 연결 
       'Claude Desktop',
       'Antigravity App',
       'Antigravity CLI',
+      'Codex CLI',
+      'Claude Code',
       'Gemini Web',
       'Web',
       'OAuth',
@@ -190,7 +207,7 @@ test('한국어와 영어의 모든 목차, 문서 링크, 다음 단계와 캡�
     data.en.map((p) => p.id),
   );
   assert.equal(ids.length, new Set(ids).size);
-  assert.ok(ids.length >= 33);
+  assert.ok(ids.length >= 36);
   assert.ok(ids.indexOf('connect') < ids.indexOf('install'));
   assert.equal(pkg.homepage, 'https://chaeho95.github.io/naver-mail-mcp/');
   for (const lang of ['ko', 'en']) {
@@ -205,6 +222,10 @@ test('한국어와 영어의 모든 목차, 문서 링크, 다음 단계와 캡�
       'npm',
       'connect',
       'verify',
+      'cli',
+      'codex-cli',
+      'claude-code',
+      'antigravity-cli',
       'review',
       'local-storage',
       'practice',
@@ -222,13 +243,30 @@ test('한국어와 영어의 모든 목차, 문서 링크, 다음 단계와 캡�
         hash,
       );
     assert.ok(main.indexOf(prefix + 'connect)') < main.indexOf(prefix + 'windows)'));
-    assert.match(main, /autoApprove: true/);
+    const families = {
+      ChatGPT: ['chatgpt-desktop', 'chatgpt-web'],
+      Claude: ['claude-desktop', 'claude-web', 'claude-code'],
+      'Gemini · Antigravity': ['gemini-web', 'antigravity-app', 'antigravity-cli'],
+      Codex: ['codex-cli'],
+    };
+    for (const [family, links] of Object.entries(families)) {
+      assert.deepEqual(
+        data[lang].filter((p) => p.group === family).map((p) => p.id),
+        links,
+      );
+      for (const id of links) assert.ok(main.includes(prefix + id + ')'), id);
+    }
+    assert.match(data[lang].find((p) => p.id === 'review').html, /autoApprove: true/);
+    assert.doesNotMatch(
+      main + data[lang].map((p) => p.html).join(' '),
+      /(?:홈|Home|메일함|mailbox) [0-8](?![0-9.])|[1-8] → [1-8](?![0-9])/u,
+    );
     const found = new Set();
     for (const { id, html, next, group } of data[lang]) {
       if (['AI 연결', 'Connect your AI', '웹 연결 준비', 'Web setup'].includes(group)) {
         assert.doesNotMatch(html, /<img|data-shot=|<picture|<svg/iu, id);
       }
-      if (/^(?:chatgpt|claude|antigravity|gemini)-/.test(id)) {
+      if (/^(?:chatgpt|claude|antigravity|gemini|codex)-/.test(id)) {
         assert.equal(next, 'verify');
         assert.doesNotMatch(html, /<img|data-shot=|<picture|<svg/iu, id);
       }

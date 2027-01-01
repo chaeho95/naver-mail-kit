@@ -95,16 +95,20 @@ function install(root, destination, bytes, acl) {
 }
 
 let help = [
-  'Node.js 24.24.0 이상인 24 버전과 함께 제공되는 npm을 설치하세요.',
-  'Install Node.js 24.24.0 or newer 24.x with its bundled npm.',
-  'https://nodejs.org/dist/latest-v24.x/',
+  'Node.js와 npm을 설치하세요. 26.x는 26.15.1부터, 24.x는 24.24.0부터 지원합니다.',
+  'Install Node.js with npm. Use 26.15.1 or later 26.x, or 24.24.0 or later 24.x.',
+  'https://nodejs.org/en/download',
 ];
 try {
-  if (windows) {
-    const [major, minor] = process.versions.node.split('.');
-    if (major !== '24' || Number(minor) < 24 || process.versions.node.includes('-')) throw Error();
-    accessSync(npmCli, constants.R_OK);
-  } else process.umask(0o077);
+  // Both launchers use this check, including source installs before dependency setup.
+  const version = process.versions.node;
+  const [major, minor, patch] = version.split('.').map(Number);
+  const supported =
+    (major === 24 && minor >= 24) || (major === 26 && (minor > 15 || (minor === 15 && patch >= 1)));
+  if (!/^\d+\.\d+\.\d+$/u.test(version) || !supported) throw Error();
+  if (windows) accessSync(npmCli, constants.R_OK);
+  else process.umask(0o077);
+  if (digest === '--check-runtime' && process.argv.length === 3) process.exit(0);
 
   help = [
     '설치 파일이 손상되었거나 빠졌습니다. 시작용 ZIP을 다시 받아 새 폴더에 풀어 주세요.',

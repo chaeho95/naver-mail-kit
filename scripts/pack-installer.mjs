@@ -16,6 +16,7 @@ import { join, resolve } from 'node:path';
 const root = resolve(import.meta.dirname, '..');
 
 export const guides = [
+  'LICENSE',
   'README.md',
   'README.en.md',
   'README.ko.md',
@@ -24,6 +25,8 @@ export const guides = [
   'docs/NAVER.en.md',
   'docs/START.md',
   'docs/START.ko.md',
+  'docs/CLI.ko.md',
+  'docs/CLI.md',
   'docs/CONNECT.ko.md',
   'docs/CONNECT.md',
   'docs/WINDOWS.ko.md',

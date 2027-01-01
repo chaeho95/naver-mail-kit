@@ -8,52 +8,54 @@
 
 **0.3.0-preview.6** · Run MCP on your PC, connect your AI and ask “Group my 10 latest inbox messages by subject only.” You can practice without a Naver account.
 
-**Use AI chat for everyday tasks.** The numbered menu in the mail app handles setup and approval. Manual approval is the default. You can [preapprove selected actions under Home 8](ADVANCED.md#review). A local connection needs no domain, Cloudflare account, public IP or router changes.
+**Use AI chat for everyday tasks.** The numbered menu in the mail app handles setup and approval. Manual approval is the default. You can [preapprove selected actions with Set AI auto-approval rules](ADVANCED.md#review). A local connection needs no domain, Cloudflare account, public IP or router changes.
 
-- **Antigravity CLI** users can follow option A in step 4. If you are new to it, follow [Google’s CLI installation guide](https://antigravity.google/docs/getting-started/?tab=cli) first. The mail installer does not include an AI client.
-- For the **Antigravity app or Claude Desktop**, including on Windows, follow step 4B. For the **ChatGPT Desktop** local plugin, see C. Existing WSL users can check E.
-- **Gemini on the web** is separate from Antigravity CLI. If **Customize → Connectors → + Custom** appears, see [Register an MCP URL in Gemini](CONNECT.md#gemini-web).
+[Claude Desktop and Antigravity app](CONNECT.md) · [ChatGPT plugin](CONNECT.md#chatgpt-desktop) · [Gemini web](CONNECT.md#gemini-web) · [All three CLI clients](CLI.md)
 
 Use a personal Mac, Linux computer or [Windows](WINDOWS.md) and an internet connection. [Platform checks](../VERIFICATION.md)
 
 ## 1. Choose how to install
 
-- **Have the starter ZIP?** Go to step 2.
-- **Only have a `.tgz` file?** Follow the [npm installation guide](NPM.md), then check the installation in **Home 7**.
-- **Already installed globally with npm?** Run `nmail-mcp start --lang en` (`nmail-mcp.cmd start --lang en` in Windows Command Prompt) in a terminal, choose **Home 7** to check the installation, then [connect your AI](CONNECT.md).
+- **Mac** users can skip to [Homebrew](#mac). The plugins are included.
+- **Windows and Linux** users can [get the starter](https://github.com/chaeho95/naver-mail-mcp/releases/download/v0.3.0-preview.6/NaverMail-Start-0.3.0-preview.6.zip) without a GitHub account.
+- **Already installed?** Reopen the mail program and [connect your AI](CONNECT.md). Use [npm](NPM.md) only if you prefer to run the installer from a terminal.
 
-**The local ChatGPT Desktop plugin** requires the starter launcher even if you installed globally. Run the launcher once, then [connect the plugin](CONNECT.md#chatgpt-desktop). This plugin is unsupported on Windows.
+## 2. Extract the starter on Windows or Linux
 
-**No files yet? Get the starter ZIP from GitHub Actions.** Even in a public repository, [downloading artifacts](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts) requires signing in to GitHub and having read access to the repository.
-
-1. Sign in to GitHub and open [Actions → Verify in the Naver Mail repository](https://github.com/chaeho95/naver-mail-mcp/actions/workflows/ci.yml).
-2. Choose the latest successful run (green check) with **Branch** set to `main` and **Event** set to `push`. Click its title. Pull request runs have no starter file.
-3. Scroll down to **Artifacts** in the run summary. Click the `.zip` file that starts with `NaverMail-Start-`. Once downloaded, continue to step 2.
-
-Files expire after 14 days. If the file is missing, check your sign-in and the run you selected. For an expired file, try a newer successful run or ask the maintainer for a fresh build. This version has no separate GitHub Release or npm publication. Its package license is marked `UNLICENSED`.
-
-## 2. Find the launchers
-
-1. Extract the entire starter ZIP. On Windows, right-click and choose **Extract All**. On Mac, double-click the ZIP. On Linux, right-click and choose **Extract**.
+1. In Downloads, right-click the file starting with `NaverMail-Start-` and choose **Extract All** or **Extract**.
 2. Open the `NaverMail-Start` folder containing `start.cmd`, `start.command` and `start.sh` together. Keep the files together. Leave `installer.tgz` and the ZIP files in `plugins` intact.
 
 ## 3. Install the app
 
-Node.js runs the program. If you already have **24.24.0 or a later 24.x version**, skip to the launcher. The launcher downloads required files on first use. Keep the window open until installation finishes.
+On Windows and Linux select **26 LTS** on the [Node.js download page](https://nodejs.org/en/download). Skip this if you already have a supported version.
 
 ### Windows · Node.js and npm
 
-Follow the [Windows guide](WINDOWS.md) to install Node.js 24 with npm using the official Windows x64 installer (`-x64.msi`). In the extracted folder, **double-click `start.cmd`**. Use a local NTFS drive and the built-in Windows PowerShell 5.1. WSL is optional. Accounts and pending requests stay in your previous WSL installation.
+Follow the [Windows guide](WINDOWS.md). Choose **Windows Installer (.msi)** for Node.js and npm. Double-click **`start.cmd`** in the extracted folder. No WSL is needed.
 
 ### Mac
 
-1. Open the [official Node.js 24 downloads](https://nodejs.org/dist/latest-v24.x/). Press Command + F, search for `.pkg` and choose the file ending in `.pkg`.
-2. Open the downloaded installer and follow the prompts. Return to the extracted folder and double-click **start.command**.
-3. A window called Terminal opens. Stay online while the app installs for the first time.
+**Install and open the app with Homebrew.** This also prepares Node.js and both ChatGPT plugins.
+
+1. Press **Command + Space**, type **Terminal** and open it.
+2. If needed, follow the [official Homebrew instructions](https://brew.sh/). Complete any **Next steps** and reopen Terminal.
+3. Copy the entire line below into Terminal and press Return.
+
+```sh
+brew tap chaeho95/naver-mail-mcp https://github.com/chaeho95/naver-mail-mcp.git && brew install chaeho95/naver-mail-mcp/naver-mail-mcp && nmail-mcp start --lang en
+```
+
+When **Naver Mail MCP** appears, installation is complete. Next time, run just this command.
+
+```sh
+nmail-mcp start --lang en
+```
+
+To update, run `brew update && brew upgrade chaeho95/naver-mail-mcp/naver-mail-mcp`. Refresh your AI settings if a path changes.
 
 ### Linux
 
-1. Install Node.js 24 and npm with your software manager or use the [official instructions](https://nodejs.org/en/download). Select version 24.
+1. Choose Linux and **26 LTS** on the [Node.js download page](https://nodejs.org/en/download). Follow the instructions there to install Node.js with npm.
 2. Right-click an empty area inside the extracted folder and choose **Open in Terminal**. Type this line and press Enter.
 
 ```sh
@@ -62,40 +64,25 @@ bash start.sh
 
 ### Check that the app opened
 
-If prompted, type **2** for English and press **Enter** (Return on Mac). If Home is already open, continue. Use **Home 5** to change languages.
+The terminal showing **Naver Mail MCP** is the mail program. If prompted, choose **English**. Type the number beside the menu name and press Enter (Return on Mac).
 
-**Choose Home 7** to test the local connection. A successful check verifies seven practice tools and the inbox. It does not check your live Naver account or AI sign-in.
+On the mail program’s Home screen, choose **7. Test the local MCP server** to test the local connection. A successful check verifies seven practice tools and the inbox. It does not check your live Naver account or AI sign-in.
 
-If the app fails to open, run `node --version` and `npm --version` (`npm.cmd --version` on Windows) in a terminal, one at a time. Expect `v24.24.0` or a newer 24.x release and an npm version number. If a command is missing, close and reopen the terminal after installation.
+Only if the launcher fails, check `node --version` and `npm --version` (`npm.cmd --version` on Windows). Use 26.x from 26.15.1 or 24.x from 24.24.0. For a Homebrew installation, run `nmail-mcp check` instead.
 
 ## 4. Connect your AI to the practice mailbox
 
-In the mail app, choose **Home 1. Open practice mailbox**. Look for **Practice • Nothing will be sent** at the top. Choose **mailbox 5. Connect an AI agent**. Option 5 at Home changes the language. Choose the option for your app.
+1. In the **mail program window**, choose **Connect an AI agent** on the Home screen.
+2. On **Choose the mailbox for your AI**, select **Try sample mail**. If you already opened the practice mailbox, choose **Connect an AI agent** inside it instead.
+3. Check for **Practice • Nothing will be sent** at the top, then follow just the instructions for your AI below.
 
-### A. Antigravity CLI · Mailbox 5 → 1
+### A. Terminal clients
 
-1. Choose **1** to create the connection settings in the `NaverMailPractice` folder. Keep this window open for approvals.
-2. Open a **new terminal window**. Check the installation with `agy --version`, then run the line shown by the mail app.
+Choose your app in the [Codex CLI, Claude Code and Antigravity CLI guide](CLI.md).
 
-**Windows Command Prompt**
+### B. Antigravity settings or Claude Desktop
 
-```cmd
-cd /d "%USERPROFILE%\NaverMailPractice" && agy
-```
-
-**Mac · Linux**
-
-```sh
-cd "$HOME/NaverMailPractice" && agy
-```
-
-3. Follow the Google sign-in prompts on first use. If asked to trust a folder, check that it is the practice folder you just created. In Antigravity, type `/mcp` and press Enter. Look for a connected `naver-mail` server with **seven tools**, then press Esc to return to chat. [Official MCP guide](https://antigravity.google/docs/mcp/)
-
-### B. Antigravity settings or Claude Desktop · Mailbox 5 → 2
-
-Choose either the `agy` workspace in A or the manual setup below. Register the server only once.
-
-1. Choose **mailbox 5 → 2** to display local connection settings (JSON). Copy from the outer opening `{` to its matching `}` only.
+1. Choose **Show local MCP settings for Antigravity app, Claude Desktop and others** to display local connection settings (JSON). Copy from the outer opening `{` to its matching `}` only.
 2. Open local MCP settings in your AI app.
 
    - **Antigravity app**. Go to **Plugins → Installed → MCP Servers → Copy Config File Path**. Open the indicated file in a text editor. If the app offers an editor for local MCP settings, you can use it directly. If **+ Custom** asks only for **Server URL**, see the [remote setup instructions](CONNECT.md#antigravity-app). Keep JSON out of URL fields. [Antigravity settings](https://antigravity.google/docs/mcp/)
@@ -104,21 +91,21 @@ Choose either the `agy` workspace in A or the manual setup below. Register the s
 3. Back up any existing configuration file. If it is empty, paste the full JSON. If an existing configuration lacks `mcpServers`, add that key at the top level. If the key already exists, merge only the `naver-mail` entry under `mcpServers`. The path `mcpServers.naver-mail` refers to this entry. If it already exists, replace just that entry and keep the other settings. Keep passwords out of chat and configuration files.
 4. Save and restart the connection. For Claude Desktop, quit the app completely and reopen it. Check for **seven tools** under `naver-mail`. If the connection fails, restore the backup and see the [app-specific instructions](CONNECT.md).
 
-### C. ChatGPT Desktop · Mailbox 5 → 3
+### C. ChatGPT Desktop
 
-1. This plugin is unsupported on Windows. Continue only if your account allows local MCP plugins and ZIP imports. **3** displays the instructions. Install the mail program with the starter launcher first.
-2. In [ChatGPT on the web, open Plugins → Add ZIP file](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt). Choose `plugins/NaverMail-Practice.zip` inside the extracted folder after installation. Keep this inner ZIP intact. Never upload the entire starter ZIP or any account files.
+1. This plugin is unsupported on Windows. Choose **How to install the ChatGPT Desktop plugin**. On a Mac with Homebrew, copy the path shown. On Linux, open `plugins` in the extracted folder.
+2. In [ChatGPT web Plugins](https://chatgpt.com/plugins), choose **Add ZIP file**. On Mac press **Command + Shift + G** in the file picker and paste the path. Select only `NaverMail-Practice.zip`. Keep the entire starter and your account files private.
 3. In **ChatGPT Desktop** on the same computer, use the same account, select the `naver-mail-practice` plugin and start a new chat. Local tools run in the desktop app. If the controls are missing, see [eligibility and setup](CONNECT.md).
 
-### D. Web apps · Mailbox 5 → 4
+### D. Web apps
 
 If **Customize → Connectors → + Custom** appears in **Gemini on the web**, follow [Register an MCP URL in Gemini](CONNECT.md#gemini-web). You need a reachable HTTPS address and a compatible authentication method. Keep local JSON settings and your Naver app password out of the web form.
 
-**4** shows web connection guidance. If you only use a web client, check [remote MCP and authentication requirements](ADVANCED.md). The practice steps below assume a working local connection.
+Select **Add a remote connector for Gemini, ChatGPT, Claude or Antigravity** for web connection guidance. If you only use a web client, check [remote MCP and authentication requirements](ADVANCED.md). The practice steps below assume a working local connection.
 
-### E. Existing WSL setup with a Windows AI app · Mailbox 5 → 5
+### E. Existing WSL setup with a Windows AI app
 
-Use **mailbox 5 → 5** only if the mail program runs in your **existing Ubuntu WSL** installation and the AI app runs on Windows. Apply the `wsl.exe` configuration as in B. If you [run directly on Windows](WINDOWS.md), use **mailbox 5 → 2**.
+Use **Connect a Windows app to WSL** only if the mail program runs in your **existing Ubuntu WSL** installation and the AI app runs on Windows. Apply the `wsl.exe` configuration as in B. If you [run directly on Windows](WINDOWS.md), use **Show local MCP settings for Antigravity app, Claude Desktop and others** in B.
 
 ## 5. Ask the AI to read and organize mail
 
@@ -154,40 +141,40 @@ For `auto_executed`, the action ran. Do not request it again. For `requires_loca
 
 ![Check subject and destination](assets/approval-en.png)
 
-1. Return to the **mail app window**. Within 15 minutes of the request, choose **practice mailbox 3. Review requests and undo → the number for Inbox to Work → 1. Review details**.
+1. Return to the **mail program window** within 15 minutes of requesting the move. If you see Home, choose **Open practice mailbox**. In the mailbox, choose **Review requests and undo**. Select the request to move the message from Inbox to Work, then choose **Review details**.
 2. At **Final review**, verify practice mode, the subject and direction. Type the **four digits shown there** yourself. **0** discards the request. **Enter** alone leaves it pending. MCP has no approval tool. Never use a Naver code or send the digits to the AI.
-3. Ask the AI to “Refresh the 업무 (Work) folder and find 오전 회의 일정 (Morning meeting).” To undo, review **Work → Inbox** under mailbox option **3** within 15 minutes.
+3. Ask the AI to “Refresh the 업무 (Work) folder and find 오전 회의 일정 (Morning meeting).” To undo, review **Work → Inbox** under **Review requests and undo** in the practice mailbox within 15 minutes.
 
 Use this prompt **only in practice mode**.
 
 > Prepare an email to friend@example.org only, with the subject “Meeting time” and the message “See you tomorrow at 10 am.” Leave approval to me.
 
-In the mailbox, choose **3 → the send request number → 1**. Review the recipient, subject and body. Discard with **0** or enter the four digits to complete the exercise. Check **4 → Sent** for **Practice email sent**. No email leaves the practice mailbox.
+In the mailbox, choose **Review requests and undo**. Select the send request, then choose **Review details**. Review the recipient, subject and body. Discard with **0** or enter the four digits to complete the exercise. Choose **Open another folder**, then check **Sent** for **Practice email sent**. No email leaves the practice mailbox.
 
-**To practice automatic execution**, [save a rule under Home 8 → 1](ADVANCED.md#review) and ask your AI to request the matching action with `autoApprove: true`. Live rules are separate under **Home 8 → 2**. If the outcome is unclear, do not retry.
+**To practice automatic execution**, select **Back** in the mailbox. On the Home screen, choose [Set AI auto-approval rules](ADVANCED.md#review), then **Practice**. Save a rule and ask your AI to request the matching action with `autoApprove: true`. **Live Naver account** has separate rules. If the outcome is unclear, do not retry.
 
 ## 7. Switch to your own Naver account
 
-1. Close the practice AI connection and press **0** in the mailbox to return Home. Follow [Naver account setup](NAVER.en.md) to enable two-step verification and IMAP/SMTP, and generate an app password. Your AI service may receive folder names, mail content and drafts.
-2. Choose **Home 2 → 1 → Naver ID → app password**. Once connected, choose **Home 3** and verify **Live account** and your address. The app password and pending drafts are encrypted on this computer.
-3. Choose your connection under **live mailbox 5**. Practice settings do not switch automatically.
+1. Close the practice AI connection and select **Back** in the mailbox to return Home. Follow [Naver account setup](NAVER.en.md) to enable two-step verification and IMAP/SMTP, and generate an app password. Your AI service may receive folder names, mail content and drafts.
+2. On the mail program’s Home screen, choose **Connect Naver Mail**. When you see **Press 1 when ready**, type `1` and press Enter, then enter your Naver ID and app password when prompted. Back on Home, choose **Open my Naver Mail** and verify **Live account** and your address. The app password and pending drafts are encrypted on this computer.
+3. Inside your live mailbox, choose **Connect an AI agent** and pick your app. Practice settings do not switch automatically.
 
-   - **1 · Antigravity CLI**. Run `cd /d "%USERPROFILE%\NaverMailPersonal" && agy` in Windows Command Prompt or `cd "$HOME/NaverMailPersonal" && agy` on Mac and Linux. Open `/mcp`.
-   - **2 · Antigravity app, Claude Desktop or another local MCP app**. Replace the practice `naver-mail` entry with the new settings and restart the connection.
-   - **3 · ChatGPT Desktop (except Windows)**. Follow C above to import `plugins/NaverMail-Personal.zip`. Select only `naver-mail-personal` in the new chat.
-   - **5 · Existing WSL setup only**. Update the `wsl.exe` settings for the live account.
+   - **Terminal clients** have [separate live account instructions](CLI.md).
+   - **Antigravity app, Claude Desktop or another local MCP app**. Replace the practice `naver-mail` entry with the new settings and restart the connection.
+   - **ChatGPT Desktop (except Windows)**. Follow C above to import `plugins/NaverMail-Personal.zip`. Select only `naver-mail-personal` in the new chat.
+   - **Existing WSL setup only**. Update the `wsl.exe` settings for the live account.
 
-4. In a new AI conversation, ask “Use the connected Naver Mail tools to show just the folder count and mode.” Check for `naver`. Moves and sends approved in **mailbox 3** now affect real mail. Sending a test is optional. See [how to test once with your own address and check delivery](NAVER.en.md).
+4. In a new AI conversation, ask “Use the connected Naver Mail tools to show just the folder count and mode.” Check for `naver`. Moves and sends approved under **Review requests and undo** in your live mailbox now affect real mail. Sending a test is optional. See [how to test once with your own address and check delivery](NAVER.en.md).
 
 ## Reference · Use the practice mailbox without AI
 
-Use **Home 1** for the following exercises. Practice changes persist. If you already moved the sample, look in **4 → Work** or undo the move first.
+On the mail program’s Home screen, choose **Open practice mailbox** for the following exercises. Practice changes persist. If you already moved the sample, choose **Open another folder** and check **Work** or undo the move first.
 
 ### Read a message
 
 1. Choose **1. Open inbox**, then the number beside **Morning meeting**. It starts at **1**.
 2. Look for **See you in the meeting room at ten tomorrow.** A **●** marks unread mail. Opening the message leaves this marker unchanged.
-3. Keep the message open for the next exercise. To stop reading, choose **0**. You return to the mailbox menu. Choose **1** to open the inbox again.
+3. Keep the message open for the next exercise. To stop reading, choose **0**. You return to the mailbox menu. Choose **Open inbox** to open the inbox again.
 
 ### Move the message and find it in Work
 
@@ -198,7 +185,7 @@ Use **Home 1** for the following exercises. Practice changes persist. If you alr
 ### Move it back
 
 1. Within 15 minutes choose **3. Review requests and undo**. Pick the number beside **Work → Inbox**, then choose **1. Review details**.
-2. If the subject and direction match, enter the new four digits. Choose mailbox **1**, find the original subject and press **0** in the list.
+2. If the subject and direction match, enter the new four digits. Choose **Open inbox**, find the original subject and press **0** in the list.
 3. Undoing a move can offer another move in the opposite direction. It only runs if approved. To practice changing read status, open an unread message, confirm **1. Mark read** and check that **●** disappears in the list.
 
 ### Practice sending and writing
@@ -207,40 +194,40 @@ Use **Home 1** for the following exercises. Practice changes persist. If you alr
 
 ![Practice Sent folder](assets/sent-en.png)
 
-1. Choose **mailbox 2. Write email → 1. Try a sample email**. Check the recipient `friend@example.org` and subject **Meeting time**.
-2. At **Final review**, enter **0** to discard. Choose mailbox **2 → 1** again. This time enter the four digits shown.
-3. After **Practice complete**, choose **4 → Sent**. Open **Practice email sent** to see **This is a practice record.** This record omits the address and message you typed. Choose **0** to return.
-4. For a custom practice message, choose **2 → 2**. Enter one email address, a subject up to 120 characters and a one-line message up to 4,000 characters. If an entry is invalid, the app asks for that field again. Use a sample address and fictional text.
+1. In the practice mailbox, choose **Write email**, then **Try a sample email**. Check the recipient `friend@example.org` and subject **Meeting time**.
+2. At **Final review**, enter **0** to discard. Choose **Write email**, then **Try a sample email** again. This time enter the four digits shown.
+3. After **Practice complete**, choose **Open another folder**, then **Sent**. Open **Practice email sent** to see **This is a practice record.** This record omits the address and message you typed. Choose **0** to return.
+4. For a custom practice message, choose **Write email**, then **Write your own**. Enter one email address, a subject up to 120 characters and a one-line message up to 4,000 characters. If an entry is invalid, the app asks for that field again. Use a sample address and fictional text.
 
-| Situation               | What to do                                                                                                                                                  |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Stop while writing      | Leave a field empty and press Enter. No draft is created.                                                                                                   |
-| Discard at Final review | Type **0** and press Enter to delete the request.                                                                                                           |
-| Hold at Final review    | Press Enter alone or enter the wrong digits. Nothing runs. Within 15 minutes of creation, choose mailbox **3 → request → 1** to review or **2** to discard. |
-| Exit                    | Choose **0** at the mailbox menu, then **0** at Home.                                                                                                       |
-| My list looks different | Practice changes persist between sessions. Look in Work or Sent using **4**, or practice with another message.                                              |
+| Situation               | What to do                                                                                                                                                                                                             |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stop while writing      | Leave a field empty and press Enter. No draft is created.                                                                                                                                                              |
+| Discard at Final review | Type **0** and press Enter to delete the request.                                                                                                                                                                      |
+| Hold at Final review    | Press Enter alone or enter the wrong digits. Nothing runs. Within 15 minutes of creation, choose **Review requests and undo** in the mailbox, select the request and choose **Review details** or **Discard request**. |
+| Exit                    | Choose **Back** at the mailbox menu, then **Exit** at Home.                                                                                                                                                            |
+| My list looks different | Practice changes persist between sessions. Look in Work or Sent using **Open another folder**, or practice with another message.                                                                                       |
 
 ## When something looks wrong
 
 | Symptom                                              | What to do                                                                                                                                                         |
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Mac blocks the launcher                              | Keep security protections enabled. Verify the source. For a trusted installer archive, see the [npm guide](NPM.md).                                                |
-| Installation failed                                  | Extract the entire ZIP into a new folder. Check your Node.js 24 version, network and available disk space.                                                         |
+| Installation failed                                  | Extract the entire ZIP into a new folder. Check your Node.js LTS version, network and available disk space.                                                        |
 | My password is invisible                             | Expected. Type the dedicated app password once and press Enter. Never use your regular sign-in password here.                                                      |
-| I only see sample messages                           | Press **0** to go home, then choose **3**. [Check account settings](NAVER.en.md).                                                                                  |
+| I only see sample messages                           | Choose **Back** to go Home, then choose **Open my Naver Mail**. [Check account settings](NAVER.en.md).                                                             |
 | A message still looks unread                         | Opening it leaves the status unchanged. Choose Mark read and confirm.                                                                                              |
 | A folder or body is missing                          | The manual menu shows up to 10 recent messages per folder. Check Naver Mail for hidden or shortened folder names, masked text, HTML-only messages and attachments. |
 | A request disappeared                                | Check the device, account and 15-minute deadline. An uncertain delivery is never automatically retried.                                                            |
-| The AI cannot find `naver-mail`                      | For Antigravity CLI, start `agy` in the dedicated folder shown by the app and open `/mcp`. In other apps, check local MCP support and the JSON settings.           |
-| The AI says it moved a message but it is still there | Check mailbox option **3** for a pending request. After approval, ask the AI to refresh the destination folder.                                                    |
-| My AI still sees practice data                       | Use Home **3**, configure the live connection under mailbox **5**, then start a new chat.                                                                          |
+| Your AI cannot find `naver-mail`                     | Check [your app’s settings](CONNECT.md), then quit and reopen the app.                                                                                             |
+| The AI says it moved a message but it is still there | Check **Review requests and undo** inside the mailbox for a pending request. After approval, ask the AI to refresh the destination folder.                         |
+| My AI still sees practice data                       | Choose **Open my Naver Mail** on Home, then **Connect an AI agent** inside the mailbox to configure the live connection, then start a new chat.                    |
 
 ## Resume within 15 minutes
 
-Use the same computer and OS account. Open the launcher or, for a global npm installation, run `nmail-mcp start --lang en` (`nmail-mcp.cmd start --lang en` in Windows Command Prompt). Choose **Home 3 → mailbox 3**. Use Home 1 for practice. Check the expiry time. Select a request and press **1** to review or **2** to cancel. After 10 minutes you have 5 minutes left. If a request expired, check Naver before requesting it again.
+Use the same computer and OS account. Open the launcher or, for a global npm installation, run `nmail-mcp start --lang en` (`nmail-mcp.cmd start --lang en` in Windows Command Prompt). On Home, choose **Open my Naver Mail** or **Open practice mailbox**. Inside the mailbox, choose **Review requests and undo**. Check the expiry time. Select a request and choose **Review details** or **Discard request**. After 10 minutes you have 5 minutes left. If a request expired, check Naver before requesting it again.
 
 ## Disconnect or uninstall
 
-1. Close the AI and mail connections. Remove any imported ChatGPT plugins separately. If you added JSON to another app, remove only its `naver-mail` entry. Reopen the app and choose **4 → 1** at Home to remove local credentials and pending requests. Your Naver messages stay intact.
+1. Close the AI and mail connections. Remove any imported ChatGPT plugins separately. If you added JSON to another app, remove only its `naver-mail` entry. Reopen the app and choose **Disconnect on this computer** on Home. Read the confirmation prompt and enter `1` to remove local credentials and pending requests. Your Naver messages stay intact.
 2. [Revoke the app password](NAVER.en.md) on Naver. Remove any separate copies you configured on other devices or Vercel.
 3. For a global installation, follow the [npm removal guide](NPM.md). In your home folder, **.nmail-mcp-app** contains the installed starter app and **.nmail-ip** holds credentials, drafts, keys and certificates. **.nmail-keys** holds the decryption key. Keep the key while you need the data. On Windows, enter `%USERPROFILE%` in the File Explorer address bar. Show hidden files with Command + Shift + period on Mac or Ctrl + H in a Linux file manager. Check whether you still need remote keys or certificates. Move only the dedicated folders you no longer use to Trash. Check the AI workspace for personal files before removing it.

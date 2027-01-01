@@ -6,6 +6,20 @@ const root = resolve(import.meta.dirname, '..');
 const read = (file) => readFileSync(join(root, file));
 
 export function makePlugins(stage, digest, put) {
+  buildPlugins(stage, { digest }, put);
+}
+
+export function makeHomebrewPlugins(stage, command, put) {
+  if (
+    !['/opt/homebrew', '/usr/local'].some(
+      (prefix) => command === prefix + '/opt/naver-mail-mcp/bin/nmail-mcp',
+    )
+  )
+    throw new Error('Expected a standard macOS Homebrew opt_bin command.');
+  buildPlugins(stage, { command }, put);
+}
+
+function buildPlugins(stage, { digest, command }, put) {
   const pkg = JSON.parse(read('package.json'));
   const stamp = new Date('2027-01-01T00:00:00Z');
   for (const variant of ['Practice', 'Personal']) {
@@ -28,21 +42,26 @@ export function makePlugins(stage, digest, put) {
       mcpServers: {
         ['naver-mail-' + mode]: {
           type: 'stdio',
-          command: 'node',
-          args: ['${PLUGIN_ROOT}/start.mjs'],
+          command: command ?? 'node',
+          args: command
+            ? ['stdio', ...(mode === 'personal' ? ['--naver'] : []), '--write']
+            : ['${PLUGIN_ROOT}/start.mjs'],
         },
       },
     };
-    const launcher = read('starter/plugin.mjs')
-      .toString()
-      .replace('__INSTALLER_SHA256__', digest)
-      .replace('__MAIL_MODE__', mode);
     const parts = new Map([
+      ['LICENSE', read('LICENSE')],
       ['plugin.json', JSON.stringify(manifest, null, 2) + '\n'],
       ['mcp.json', JSON.stringify(mcp, null, 2) + '\n'],
-      ['start.mjs', launcher],
       [skill, read('starter/organize-naver-mail/SKILL.md').toString()],
     ]);
+    if (!command) {
+      const launcher = read('starter/plugin.mjs')
+        .toString()
+        .replace('__INSTALLER_SHA256__', digest)
+        .replace('__MAIL_MODE__', mode);
+      parts.set('start.mjs', launcher);
+    }
     for (const [name, contents] of parts) {
       const path = join(dir, name);
       writeFileSync(path, contents);

@@ -14,9 +14,9 @@ if not defined NMAIL_NODE goto setup
 if "%errorlevel%"=="0" exit /b 0
 goto wait
 :setup
-echo Node.js 24.24.0 이상인 24 버전의 Windows 설치 파일과 npm이 필요합니다.
-echo Install Node.js 24.24.0 or newer 24.x for Windows with npm, then reopen this launcher.
-echo https://nodejs.org/dist/latest-v24.x/
+echo Windows용 Node.js와 npm을 설치하세요. 26.x는 26.15.1부터, 24.x는 24.24.0부터 지원합니다.
+echo Install Node.js for Windows with npm and reopen this launcher. Use 26.15.1 or later 26.x, or 24.24.0 or later 24.x.
+echo https://nodejs.org/en/download
 goto wait
 :missing
 echo GitHub의 Actions - Verify에서 시작용 ZIP을 받아 모두 풀고 그 안의 start.cmd를 여세요.

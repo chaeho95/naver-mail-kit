@@ -4,22 +4,21 @@
 
 **내 PC에서 MCP 서버를 실행하고, 연결한 AI에서 메일을 요청합니다.** 번호 메뉴는 초기 연결과 승인 설정에 씁니다. 이 프로젝트는 공용 MCP 서버나 접속 주소를 제공하지 않습니다. 웹에서 서버 URL이 필요하면 [직접 운영할 방법](HOSTING.ko.md)을 선택하세요.
 
-**0.3.0-preview.6 · 개인용**. 도메인을 사거나 Cloudflare에 가입할 필요는 없습니다. **Gemini 웹**은 웹에서 서버 주소를 등록합니다. **Antigravity CLI**는 터미널에서 `agy`로 실행합니다.
+웹 서비스와 앱은 연결 방법이 다릅니다. 터미널에서 작업한다면 [AI별 CLI 연결 안내](CLI.ko.md)를 여세요.
 
-| 사용하는 앱                                                                      | 필요한 것                                         |
-| -------------------------------------------------------------------------------- | ------------------------------------------------- |
-| [Antigravity CLI](#antigravity-cli)                                              | 내 컴퓨터의 전용 폴더                             |
-| [Claude Desktop](#claude-desktop) · [Antigravity 앱](#antigravity-app)           | 내 컴퓨터에서 복사한 설정                         |
-| [ChatGPT Desktop](#chatgpt-desktop)                                              | 로컬 MCP 플러그인 ZIP 가져오기 권한(Windows 제외) |
-| [Gemini 웹](#gemini-web) · [ChatGPT 웹](#chatgpt-web) · [Claude 웹](#claude-web) | [내 HTTPS 서버](#web)와 앱이 지원하는 인증 방식   |
+| AI                   | 컴퓨터에 설치한 앱                                  | 웹                          | [터미널에서 연결](CLI.ko.md)                       |
+| -------------------- | --------------------------------------------------- | --------------------------- | -------------------------------------------------- |
+| ChatGPT              | [Desktop 플러그인](#chatgpt-desktop) (Windows 제외) | [웹 플러그인](#chatgpt-web) | —                                                  |
+| Claude               | [Desktop](#claude-desktop)                          | [웹 커넥터](#claude-web)    | [Claude Code](CLI.ko.md#claude-code)               |
+| Gemini · Antigravity | [Antigravity 앱](#antigravity-app)                  | [Gemini 웹](#gemini-web)    | [Antigravity CLI (agy)](CLI.ko.md#antigravity-cli) |
+| Codex                | —                                                   | —                           | [Codex CLI](CLI.ko.md#codex-cli)                   |
 
 ## 먼저 연습 메일로 확인하세요
 
-1. [시작용 ZIP](START.ko.md)을 모두 풀고 [Windows](WINDOWS.ko.md)는 `start.cmd`, Mac은 `start.command`를 두 번 클릭하세요. Linux는 `bash start.sh`를 실행합니다. 전역 설치를 했다면 Windows 명령 프롬프트에서 `nmail-mcp.cmd start --lang ko`, Mac과 Linux에서는 `nmail-mcp start --lang ko`로 시작할 수 있습니다.
-2. **홈 7**로 로컬 서버의 도구 7개와 연습용 받은메일함을 확인하세요. AI 앱 연결은 다음 단계입니다.
-3. **홈 6 → 1**을 누르세요. 숫자마다 Enter를 누릅니다. 연습 메일함을 이미 열었다면 **메일함 5**에서 같은 화면이 나옵니다.
-
-4. Antigravity CLI는 **1**, Antigravity 앱이나 Claude Desktop에 직접 연결하려면 **2**, ChatGPT Desktop 플러그인은 **3**(Windows 제외), 웹 연결은 **4**를 선택하세요.
+1. Mac은 [Homebrew](START.ko.md#mac)로 설치한 뒤 `nmail-mcp start --lang ko`를 실행하세요. [Windows](WINDOWS.ko.md)는 `start.cmd`를 두 번 클릭하고 Linux에서는 [시작 파일](START.ko.md)의 압축을 풀고 `bash start.sh`를 실행합니다.
+2. **Naver Mail MCP가 열린 터미널 창**에서 **이 컴퓨터에서 연결 검사** 옆의 번호를 입력하고 Enter를 누르세요. 도구 7개와 연습용 받은메일함을 확인했다는 메시지가 나오면 준비됐습니다. 이 검사는 AI 앱에 연결하지 않습니다.
+3. 같은 창에서 **AI 에이전트 연결하기** 옆의 번호를 입력하고 Enter를 누르세요. 다음 화면에서 **연습 메일로 연결**을 같은 방법으로 선택하세요. 연습 메일함을 이미 열었다면 **AI 에이전트 연결**을 선택하세요.
+4. **AI 에이전트 연결** 화면에서 내 앱의 이름을 찾으세요. 설정을 마칠 때까지 이 창을 열어 두세요.
 
 아래에서 내 앱에 맞는 설정을 마치고 **AI 대화창**에서 이렇게 요청하세요.
 
@@ -27,31 +26,9 @@
 
 결과에 **`demo`와 `INBOX`**가 보이면 [이동 연습](#practice)으로 넘어갑니다. 앱 메뉴는 계정과 지역에 따라 다릅니다. 서비스별 로그인과 연결 검증 범위는 [검증 기록](../VERIFICATION.md)에서 확인하세요.
 
-## Antigravity CLI
-
-1. [Antigravity CLI](https://antigravity.google/docs/getting-started/?tab=cli)를 설치하고 **홈 6 → 1 → 1**을 선택합니다. 프로그램이 전용 폴더와 설정 파일을 만듭니다. 서버 URL, Client ID, 비밀번호는 필요 없습니다.
-
-2. 새 창에서 운영체제에 맞는 명령 하나만 실행합니다. 직접 만든 연습 폴더인지 확인한 뒤 로그인하고 폴더 신뢰 안내를 따르세요.
-
-**Windows 명령 프롬프트**
-
-```cmd
-cd /d "%USERPROFILE%\NaverMailPractice" && agy
-```
-
-**Mac · Linux**
-
-```sh
-cd "$HOME/NaverMailPractice" && agy
-```
-
-3. [Antigravity의 MCP 관리 화면](https://antigravity.google/docs/mcp/?tab=cli)에서 안내하는 대로 `/mcp`를 입력하고 Enter를 누릅니다. `naver-mail`과 도구 7개를 확인한 뒤 Esc로 나와 `list_folders`로 `demo`와 `INBOX`를 확인합니다. AI로 도구를 사용할 때는 `agy`를 켜 두세요.
-
-실계정은 **홈 3 → 메일함 5 → 1**로 설정한 뒤 위 명령에서 `NaverMailPractice`를 `NaverMailPersonal`로 바꾸어 실행하세요.
-
 ## Claude Desktop
 
-1. **홈 6 → 1 → 2** 또는 **연습 메일함 5 → 2**에서 연결 설정(JSON)을 복사하세요. Windows에서도 같은 번호를 사용합니다.
+1. 메일 프로그램의 **AI 에이전트 연결** 화면에서 **Antigravity 앱, Claude Desktop 등 로컬 MCP 설정 보기**를 선택하세요. 표시된 설정(JSON)의 첫 `{`부터 마지막 `}`까지 복사하세요. Windows에서도 동일합니다.
 2. [Claude Desktop 설정 안내](https://modelcontextprotocol.io/docs/develop/connect-local-servers)에 따라 **Settings → Developer → Edit Config**를 열고 원본 파일을 따로 보관하세요.
 3. 빈 파일에는 JSON 전체를 붙입니다. 기존 설정이 있으면 `mcpServers` 아래 `naver-mail` 항목만 추가하거나 교체하세요. URL이나 비밀번호를 추가할 필요가 없습니다.
 4. 저장한 뒤 앱을 완전히 종료하고 다시 엽니다. 새 채팅의 **+**에서 `naver-mail` 도구를 확인하고 `list_folders`로 `demo`와 `INBOX`를 확인합니다. 설정 오류가 나면 사본을 복원하세요.
@@ -60,7 +37,7 @@ cd "$HOME/NaverMailPractice" && agy
 
 1. [Antigravity 설정](https://antigravity.google/docs/mcp/)에서 **Plugins → Installed → MCP Servers**를 엽니다. 안 보이면 **Settings → General → Interface Layout → Software Engineering**을 확인하세요.
 
-2. **내 컴퓨터에서 연결**할 때는 Windows에서도 **홈 6 → 1 → 2** 또는 **연습 메일함 5 → 2**로 JSON을 복사합니다. **Copy Config File Path**로 경로를 복사해 설정 파일을 열고 [Claude Desktop과 같은 방법](#claude-desktop)으로 `mcpServers.naver-mail`을 추가하세요. 저장 후 서버 옆 **⋮ → Restart**를 누르고 4단계로 가세요.
+2. **내 컴퓨터에서 연결**할 때는 메일 프로그램의 **AI 에이전트 연결** 화면에서 **Antigravity 앱, Claude Desktop 등 로컬 MCP 설정 보기**를 선택하고 JSON을 복사하세요. Antigravity로 돌아와 **Copy Config File Path**로 경로를 복사해 설정 파일을 열고 [Claude Desktop과 같은 방법](#claude-desktop)으로 `mcpServers.naver-mail`을 추가하세요. 저장 후 서버 옆 **⋮ → Restart**를 누르고 4단계로 가세요.
 
 3. **원격 연결**을 원하면 **Add MCP Server (+) → + Custom**에서 **Server URL**에 [내 전체 주소](#web)를 입력하고 **Continue**를 누릅니다. 로컬 JSON은 이 칸에 넣지 않습니다. 서버에 설정한 인증 방식 하나만 선택하세요.
 
@@ -75,7 +52,7 @@ cd "$HOME/NaverMailPractice" && agy
 
 [OpenAI의 플러그인 지원 조건](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt)에서 로컬 MCP와 ZIP 가져오기가 모두 허용되는지 확인하세요. 이 프로젝트의 플러그인은 Windows용 ChatGPT Desktop에서 지원하지 않습니다.
 
-1. **메일함 5 → 3**에서 파일 이름을 확인합니다. 설치 폴더의 전용 플러그인 `plugins/NaverMail-Practice.zip`을 찾으세요. 이 ZIP은 풀지 마세요. 파일이 없다면 설치 폴더 전체를 올리지 말고 [다른 로컬 연결 방법](#claude-desktop)을 확인하세요.
+1. 메일 프로그램에서 **ChatGPT Desktop 플러그인 연결 방법**을 고르세요. Homebrew를 쓴 Mac에서는 표시된 경로를 복사하세요. 파일 선택 창에서 **Command + Shift + G**를 누른 뒤 경로를 붙여 넣을 수 있습니다. 시작 파일로 설치했다면 `plugins` 폴더에서 `NaverMail-Practice.zip`을 찾으세요. 이 파일은 풀지 마세요.
 
 2. [ChatGPT 웹의 Plugins](https://chatgpt.com/plugins)에서 **Add ZIP file**을 누르고 연습용 ZIP만 가져옵니다. 전체 소스, 계정 파일, 앱 비밀번호는 올리지 마세요.
 3. 같은 컴퓨터의 **ChatGPT Desktop**에서 같은 계정과 작업공간을 열고 `naver-mail-practice`를 설치하거나 켜세요. 새 대화에서 선택해 `list_folders`로 `demo`와 `INBOX`를 확인합니다. 이 로컬 도구는 웹이나 모바일에서 실행되지 않습니다.
@@ -83,7 +60,7 @@ cd "$HOME/NaverMailPractice" && agy
 
 ## Web
 
-**메일함 5 → 4**는 연결 방법을 보여 줍니다. 웹에서 쓸 서버는 [내 명의로 직접 만드세요](HOSTING.ko.md#vercel). GitHub Pages는 안내 문서만 제공합니다. Vercel을 쓴다면 **내 프로젝트 → Production → Domains**에서 본인에게 배정된 기본 도메인만 복사하세요. Preview 주소나 개별 배포 주소는 쓰지 않습니다.
+메일 프로그램의 **AI 에이전트 연결** 화면에서 **Gemini, ChatGPT, Claude, Antigravity 원격 커넥터 추가**를 선택하면 연결 방법이 보입니다. 웹에서 쓸 서버는 [내 명의로 직접 만드세요](HOSTING.ko.md#vercel). GitHub Pages는 안내 문서만 제공합니다. Vercel을 쓴다면 **내 프로젝트 → Production → Domains**에서 본인에게 배정된 기본 도메인만 복사하세요. Preview 주소나 개별 배포 주소는 쓰지 않습니다.
 
 | 서버                                        | AI 앱의 MCP 서버 URL                                                | 가능한 인증                                                 |
 | ------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------- |
@@ -185,10 +162,10 @@ Vercel 프로젝트 **Settings → Environment Variables**에서 **Production에
 - **내 컴퓨터 또는 공인 IP 서버**에서 `pending_owner_approval`이 나오면 해당 컴퓨터의 승인 대기열에 들어왔습니다.
 - **Vercel**에서 `requires_local_import`가 나오면 설정을 발급한 컴퓨터에서 `nmail-mcp receive --lang ko`를 실행합니다. 실계정은 `nmail-mcp receive --naver --lang ko`입니다. 입력창에 결과의 `code`만 붙여 넣으세요. 일회용 코드를 공유하지 마세요. 요청 ID가 나오면 대기열에 들어온 것입니다.
 
-대기 중인 요청이나 가져온 코드를 검토하려면 **홈 1(연습)** 또는 **홈 3(실계정)**을 열고 **메일함 3 → 요청 선택 → 1**로 내용을 검토합니다. 화면의 네 자리 숫자를 직접 입력해 승인하거나 **0**으로 취소합니다. AI에는 승인 도구가 없습니다.
+메일 프로그램 첫 화면에서 **연습 메일함 열기** 또는 **내 네이버 메일 열기**를 선택하세요. 메일함에서 **승인 대기 및 되돌리기**를 열고 해당 요청을 고르세요. **내용 검토**를 선택해 대상과 내용을 확인한 뒤 마지막 확인 화면의 네 자리 숫자를 직접 입력하면 승인됩니다. 원하지 않으면 **요청 취소**를 선택하세요. 대기 중인 요청은 AI가 승인할 수 없습니다.
 
 **요청 생성부터 승인까지 총 15분**입니다. Vercel은 코드 발급 시점부터 계산합니다. 대기열은 프로그램을 다시 열어도 원래 만료 시각까지 복구됩니다. `receive` 또는 재시작으로 시간이 늘어나지 않습니다.
 
-**자동 승인은 선택 사항입니다.** [홈 8에서 저장한 규칙](ADVANCED.ko.md#review)과 `autoApprove: true`가 모두 필요합니다. `prepare_move`는 출발·도착 폴더 쌍, `prepare_read`는 한 폴더에서 읽음·안 읽음, `prepare_send`는 받는 주소가 정확히 일치해야 합니다. 연습과 실계정 규칙은 분리되며, 같은 계정의 로컬 앱과 직접 운영하는 공인 IP 서버의 모든 쓰기 세션에 적용됩니다. Vercel은 직접 승인만 가능합니다. 중복 판정은 15분입니다. `duplicate_blocked` 또는 `result_unknown`은 재시도하지 말고 메일함을 확인하세요.
+**자동 승인은 선택 사항입니다.** 메일 프로그램 첫 화면의 [AI 자동 승인 범위 설정](ADVANCED.ko.md#review)에서 저장한 규칙과 `autoApprove: true`가 모두 필요합니다. `prepare_move`는 출발·도착 폴더 쌍, `prepare_read`는 한 폴더에서 읽음·안 읽음, `prepare_send`는 받는 주소가 정확히 일치해야 합니다. 연습과 실계정 규칙은 분리되며, 같은 계정의 로컬 앱과 직접 운영하는 공인 IP 서버의 모든 쓰기 세션에 적용됩니다. Vercel은 직접 승인만 가능합니다. 중복 판정은 15분입니다. `duplicate_blocked` 또는 `result_unknown`은 재시도하지 말고 메일함을 확인하세요.
 
 실제 계정은 [네이버 설정](NAVER.md)을 마친 뒤 연결하세요. AI가 메일과 초안을 받을 수 있고, 이 프로그램에서는 실제 발송을 취소할 수 없습니다. [발송 연습과 연결 해제](START.ko.md)

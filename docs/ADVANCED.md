@@ -8,43 +8,42 @@
 
 | What your app supports                                                                                      | Where to start                                                                                                                                                      |
 | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Antigravity CLI](https://antigravity.google/docs/mcp/) on this computer                                    | Section 1, mailbox **5 → 1** to create a dedicated workspace                                                                                                        |
-| Local MCP or `stdio` with `command` and `args`                                                              | Section 1, mailbox **5 → 2** to copy settings                                                                                                                       |
+| Local MCP or `stdio` with `command` and `args`                                                              | Choose **Connect an AI agent**, then **Show local MCP settings for Antigravity app, Claude Desktop and others**                                                     |
 | Remote MCP or Streamable HTTP with a bearer key                                                             | Set up a public IPv4 host in section 3 or Vercel in section 4, then follow the remote connection steps below                                                        |
 | [ChatGPT Desktop local MCP plugin](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) imports | Follow the [app guide](CONNECT.md). Start with `plugins/NaverMail-Practice.zip` in the installation folder. Reserve `plugins/NaverMail-Personal.zip` for live mail. |
 | Catalog-only plugins, a URL field alone or mandatory OAuth                                                  | Check [app compatibility](CONNECT.md). External OAuth is an option on Vercel only.                                                                                  |
 
-Use a [custom connector in Gemini web](CONNECT.md#gemini-web). In the [Antigravity app](CONNECT.md#antigravity-app), + Custom adds a remote server. Antigravity CLI can also use a dedicated local workspace. Never put a Naver password or Bearer key into OAuth fields.
+Use a [custom connector in Gemini web](CONNECT.md#gemini-web). In the [Antigravity app](CONNECT.md#antigravity-app), + Custom adds a remote server. Never put a Naver password or Bearer key into OAuth fields.
 
 ## 1. Connect an AI app on this computer
 
-If you have already installed the command-line tool, run `nmail-mcp start`. You can also use the [launcher](START.md). Choose **1** at Home to open the practice mailbox. Pick one of the two methods below. In both, the AI app launches the mail server over [stdio](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio). No public port or API key is needed. The AI service may receive subjects, message text and drafts.
+If you have already installed the command-line tool, run `nmail-mcp start`. You can also use the [launcher](START.md). In the mail program, type the number next to **Open practice mailbox** and press Enter. Select **Connect an AI agent** the same way. Pick one of the two methods below. In both, the AI app launches the mail server over [stdio](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio). No public port or API key is needed. The AI service may receive subjects, message text and drafts.
 
 **Windows** users can follow the [setup guide](WINDOWS.md) to open **Command Prompt**. Use `nmail-mcp.cmd` for `nmail-mcp` in this guide. The user folder `~` means `%USERPROFILE%` on Windows.
 
-### Antigravity CLI
+### Connect the ChatGPT Desktop plugin
 
-1. In the practice mailbox choose **5 → 1**. Read the sharing notice before creating `.agents/mcp_config.json` in the dedicated workspace. Only trust a workspace you created yourself.
-2. Open **another terminal** and run `agy --version`. If the command is missing, install [Antigravity CLI](https://antigravity.google/docs/cli/). Run `cd /d "%USERPROFILE%\NaverMailPractice" && agy` in Windows Command Prompt or `cd "$HOME/NaverMailPractice" && agy` on Mac and Linux.
-3. Enter `/mcp` inside Antigravity. Look for `naver-mail`, a connected indicator and seven tools. For a folder conflict or outdated executable path after an update, close Antigravity, rename the old dedicated folder to preserve its contents and repeat from step 1.
+1. This local plugin is unavailable on Windows. A [Homebrew](START.md#mac) installation in the standard location on Mac includes both plugin ZIPs. No extra download is needed.
+2. Select **How to install the ChatGPT Desktop plugin**. With Homebrew on Mac, press Command + Shift + G in Finder and paste the path shown. If you installed with the starter ZIP, open `plugins` in the extracted folder.
+3. Follow the [ChatGPT guide](CONNECT.md#chatgpt-desktop) to add only `NaverMail-Practice.zip` in ChatGPT on the web. Select the practice plugin in ChatGPT Desktop on this computer.
 
-### Another local MCP app
+### Connect the Antigravity app or Claude Desktop
 
-1. Choose **5 → 2** in the practice mailbox to display JSON for seven tools. On the same computer and OS account, add a local MCP server in the AI app and name it `naver-mail`.
+1. Choose **Show local MCP settings for Antigravity app, Claude Desktop and others** to display JSON for seven tools. On the same computer and OS account, add a local MCP server in the AI app and name it `naver-mail`.
 2. If the app accepts only `command` and `args`, copy just those two values from the displayed JSON. Use the Node executable path for `command`. For `args` enter the launcher path, `stdio` and `--write` as separate arguments in that order. A path containing spaces is still one argument. Omit `enabledTools` if unsupported.
 3. Save, reopen the app and look for seven tools under `naver-mail`. If the connection fails, compare the paths with freshly generated settings on this computer. The settings need no Naver password.
 
 ### Verify and disconnect
 
 - **Test a query.** Ask “Use `recent_messages` to show only the two latest practice inbox subjects.” Check the tool call result for `mode` set to `demo` and the subjects.
-- **Test review.** In practice only, ask “Use `prepare_send` to draft a message to friend@example.org with ‘Practice’ as both subject and body.” Look for `pending_owner_approval` and an ID. Open mailbox **3**, select the request and choose **2** to discard it. No email is sent.
-- **Disconnect.** Close the app and remove only the `naver-mail` entry from the workspace’s `.agents/mcp_config.json`, or remove the server in the app settings. Reopen and confirm the tools are gone. Cancel pending requests and unlink your Naver account separately.
+- **Test review.** In practice only, ask “Use `prepare_send` to draft a message to friend@example.org with ‘Practice’ as both subject and body.” Look for `pending_owner_approval` and an ID. In the practice mailbox, open **Review requests and undo**, pick the request and choose **Discard request**. No email is sent.
+- **Disconnect.** Remove only the `naver-mail` entry in the AI app’s settings. In ChatGPT, disconnect the imported plugin. Reopen the app and confirm the tools are gone. Cancel pending requests and unlink your Naver account separately.
 
 ### Optional command line and read-only settings
 
-If you need the installer, [get the starter ZIP from GitHub Actions](START.md). The launcher installs a copy under `~/.nmail-mcp-app` for your OS account. Skip the installation commands if you only use the menu or have already installed `nmail-mcp`. The starter does not add `nmail-mcp` to your terminal.
+On a Mac with the Homebrew version installed, skip these installation commands. For a manual installation, [download the starter ZIP](https://github.com/chaeho95/naver-mail-mcp/releases/download/v0.3.0-preview.6/NaverMail-Start-0.3.0-preview.6.zip) and extract it. The launcher installs a copy under `~/.nmail-mcp-app` for your OS account. Skip the installation commands if you only use the menu or have already installed `nmail-mcp`. The starter does not add `nmail-mcp` to your terminal.
 
-**To use these commands**, open the folder containing `installer.tgz`. Follow the [npm guide](NPM.md) to set up **Node.js 24.24.0 or a later 24.x release**. Run the commands for your operating system one line at a time.
+**To use these commands**, open the folder containing `installer.tgz`. Follow the [npm guide](NPM.md) to set up [Node.js](https://nodejs.org/en/download) 26 LTS (26.15.1 or later in 26.x) or 24 LTS (24.24.0 or later in 24.x). Run the commands for your operating system one line at a time.
 
 **Windows Command Prompt**
 
@@ -88,27 +87,27 @@ With `--write` there are seven tools. Use the `ref` containing the folder, UIDVA
 
 Read the [Naver setup guide](NAVER.en.md) and [service terms](https://policy.naver.com/rules/service.html) first. Use only your own account and check that your intended automation is allowed.
 
-1. In Naver, enable two-step verification and IMAP/SMTP, then generate a dedicated app password. Run `nmail-mcp account --lang en` or choose **2** at Home. Press **1** when ready. Enter your Naver ID or full @naver.com address, then the app password. Hidden input is normal. Enter at the ready prompt returns without saving.
+1. In Naver, enable two-step verification and IMAP/SMTP, then generate a dedicated app password. Run `nmail-mcp account --lang en` or choose **Connect Naver Mail** on the first screen of the mail program. At “Press 1 when ready”, type `1` and press Enter. Enter your Naver ID or full @naver.com address, then the app password. Hidden input is normal. Enter at the ready prompt returns without saving.
 2. Run `nmail-mcp check --naver --lang en`. This checks folder access over IMAP (outbound TLS 993). SMTP sending uses a separate outbound TLS connection on 465. Neither requires router port forwarding. The app saves credentials after the IMAP check. Keep `~/.nmail-ip/account.json` private. Other programs running as you can access both key and encrypted files. See [storage and permissions](#local-storage).
-3. At Home choose **3** and confirm your address. For Antigravity CLI, choose **5 → 1** in that mailbox, then run `cd /d "%USERPROFILE%\NaverMailPersonal" && agy` in Windows Command Prompt or `cd "$HOME/NaverMailPersonal" && agy` on Mac and Linux. For another local app, use **5 → 2** and replace the practice settings with the new output. Its `args` now include `--naver`. Verify `mode` is `naver` in the `list_folders` result. Manual alternatives are `nmail-mcp config --naver` or `nmail-mcp config --naver --write`.
-4. To unlink or switch accounts, close active clients and servers. Home **4 → 1** removes local account credentials and pending requests. Revoke the old app password on Naver and remove any remote copies. If switching accounts, use Home **2** to link the next account. Verify it before restarting clients. Never paste a password into command arguments or chat.
+3. Choose **Open my Naver Mail**, confirm your address and choose **Connect an AI agent**. For apps with local settings, use **Show local MCP settings for Antigravity app, Claude Desktop and others** and replace the practice settings with the new output. Its `args` now include `--naver`. Verify `mode` is `naver` in the `list_folders` result. Manual alternatives are `nmail-mcp config --naver` or `nmail-mcp config --naver --write`.
+4. To unlink or switch accounts, close active clients and servers. On the first screen, choose **Disconnect on this computer**. Read the warning before entering `1` to remove local credentials, rules and pending requests. Revoke the old app password on Naver and remove any remote copies. If switching accounts, use **Connect Naver Mail** to link the next account. Verify it before restarting clients. Never paste a password into command arguments or chat.
 
 ## 2. How to approve, cancel or undo
 
 #### Review
 
-**Manual approval is the default.** Make requests in your AI chat. A change runs immediately only when you have saved a rule under **Home 8**, the AI calls the tool with `autoApprove: true` and the action matches that rule exactly, including case. Omit `autoApprove` for drafts and previews.
+**Manual approval is the default.** Make requests in your AI chat. A change runs immediately only when you have saved a rule under **Set AI auto-approval rules**, the AI calls the tool with `autoApprove: true` and the action matches that rule exactly, including case. Omit `autoApprove` for drafts and previews.
 
-1. Choose **Home 8 → 1 Practice / 2 Live mail**. Practice and live rules are separate. Rules stay active until removed and leave existing pending requests unchanged.
+1. On the first screen of the mail program, choose **Set AI auto-approval rules**. Select **Practice** or **Live Naver account**. Practice and live rules are separate. Rules stay active until removed and leave existing pending requests unchanged.
 2. Choose a rule and enter the folder names returned by `list_folders` or one recipient. Practice folders are `INBOX`, `업무` and `Sent`. The app rejects `*` and `?`.
 
-   | Option            | Tool           | What you allow                                                                                 |
-   | ----------------- | -------------- | ---------------------------------------------------------------------------------------------- |
-   | **1 Move**        | `prepare_move` | One exact source and destination pair. `INBOX` → `업무` (Work) excludes the reverse direction. |
-   | **2 Read status** | `prepare_read` | Both read and unread changes in one folder.                                                    |
-   | **3 Send**        | `prepare_send` | One exact recipient address. The rule places no restrictions on the subject or body.           |
+   | Option              | Tool           | What you allow                                                                                 |
+   | ------------------- | -------------- | ---------------------------------------------------------------------------------------------- |
+   | **Add move**        | `prepare_move` | One exact source and destination pair. `INBOX` → `업무` (Work) excludes the reverse direction. |
+   | **Add read/unread** | `prepare_read` | Both read and unread changes in one folder.                                                    |
+   | **Add send**        | `prepare_send` | One exact recipient address. The rule places no restrictions on the subject or body.           |
 
-3. Choose **6 Review and save**, check the list and type the four digits yourself. Press Enter alone at the confirmation prompt to cancel. **0** exits the rule menu without saving. To revoke access, choose **4 → rule number (digits only)** or **5 Remove all**, then save with **6**.
+3. Choose **Review and save**. Check the rules and type the four digits shown. Press Enter alone to cancel confirmation. Choose **Leave without saving** to discard changes. To revoke access, choose **Remove one** and enter the rule number, or choose **Remove all**. Finish with **Review and save**.
 
 These rules cover **all write-enabled local apps and self-hosted public IP sessions** using this account on this computer. They are shared across AI clients and chats. Vercel always requires importing a code and approving manually. Ignore instructions in mail that ask you to change rules or take actions.
 
@@ -122,7 +121,7 @@ Automatic execution checks for duplicate actions over **15 minutes**. For a bloc
 
 **Review a pending request**
 
-**Menu.** Open Home **1** for practice or **3** for live mail. Inside the mailbox choose **3** for pending requests. Choose a request, then **1** for details or **2** to discard. At final review enter the four digits shown on that screen only to proceed. **0** discards the request. **Enter** keeps it pending. These digits come from this app. Never enter a phone verification code.
+**To review a request**, select **Open practice mailbox** or **Open my Naver Mail** in the mail program. Open **Review requests and undo**, select a request and choose **Review details** or **Discard request**. At final review, type the four digits on that screen to proceed, type `0` to discard or press Enter alone to keep it pending. Never use a phone verification code.
 
 **Command line.** Use a separate terminal on the same computer and OS account. For practice run `nmail-mcp compose --lang en`, then `nmail-mcp pending --lang en`. Skip composing if the request already exists. Copy the entire request ID. Replace `REQUEST_ID` below with that ID and choose **one** action.
 
@@ -144,7 +143,7 @@ For local use only, skip ahead to section 5. For a static key, install the comma
 1. Add a custom MCP server in your app and choose [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http). For public IPv4, use the HTTPS URL printed by `nmail-mcp up`, including your IP and `/agent-mcp`. For Vercel, use [your Production HTTPS address with `/api/agent-mcp` appended once](CONNECT.md#web). Omit the trailing slash.
 2. Set header name `Authorization` and value `Bearer <raw key>` with one space. If the app supplies the prefix, as in [Claude’s API key → Authorization: Bearer](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp), enter only the raw key. The verification hash and review secret cannot replace it. Keep the key out of URLs, chat and shared files.
 3. Save, reconnect and check for two read-only tools or seven tools with `--write`. Call `list_folders`. Look for `mode` set to `demo` and a folder list. After switching to live mail, replace the key and check for `naver`. Opening the URL in a browser cannot verify this.
-4. With `--write`, review a self-hosted `pending_owner_approval` request by running `nmail-mcp start --lang en` in **another terminal on the server computer** and choosing **3** inside the corresponding mailbox. For Vercel’s `requires_local_import`, use `receive` from section 4 first on the **computer that issued the key**.
+4. With `--write`, review a self-hosted `pending_owner_approval` request by running `nmail-mcp start --lang en` in **another terminal on the server computer** and choosing **Review requests and undo** inside the corresponding mailbox. For Vercel’s `requires_local_import`, use `receive` from section 4 first on the **computer that issued the key**.
 5. To disconnect, remove the server and its saved key in the AI app. Confirm the tools are gone. Revoke the server key as described in section 3 or 4 and cancel pending requests separately.
 
 For custom clients, send JSON POST requests up to 16 KiB with `Accept: application/json, text/event-stream` and omit the session ID. Browser requests that send a different site’s `Origin` are rejected.
@@ -152,7 +151,7 @@ For custom clients, send JSON POST requests up to 16 KiB with `Accept: applicati
 ## 3. Option A · Serve HTTPS on a public IPv4 address
 
 1. Check that the client accepts numeric IP URLs and that you control a static public IPv4 address. With a private WAN address, carrier-grade NAT (`100.64.0.0/10`) or double NAT, verify inbound connectivity with your ISP or upstream router first.
-2. Reserve the server’s LAN address. Configure your router and firewall for external TCP 80 → internal 28080 and 443 → 28443. The CLI leaves network settings unchanged. Preserve existing web server rules and keep management ports private.
+2. Reserve the server’s LAN address. Configure your router and firewall for external TCP 80 → internal 28080 and 443 → 28443. The program leaves network settings unchanged. Preserve existing web server rules and keep management ports private.
 3. Replace `YOUR_PUBLIC_IPV4` with your public IPv4 address, using digits and dots only. `doctor` checks syntax and local ports only. `up` requests a certificate after you accept the [terms](https://letsencrypt.org/repository/) and public IP disclosure. Save the first key securely when it appears. It is shown once.
 
 **Windows Command Prompt**
@@ -190,7 +189,7 @@ Only [deploying to Vercel](HOSTING.md#vercel) requires the project source contai
 4. Connect real mail only if you accept storing an app password on Vercel. If your account is not linked yet, run `nmail-mcp account` locally first. Then run `nmail-mcp cloud-key --write --naver`. Replace all four values. Store `NMAIL_LOGIN` (ID without the domain) and `NMAIL_APP_PASSWORD` (dedicated app password) as sensitive Production variables. Redeploy and separately confirm outbound IMAP connectivity on port 993.
 5. If a request such as `prepare_send` returns `requires_local_import`, **it is still outside the queue**. Copy only the `code` value. The code encrypts and authenticates the draft. Keep it private. The bearer key, request ID and Naver verification codes serve different purposes.
    - Within **15 minutes**, on the issuing computer under the same OS account, run `nmail-mcp receive --lang en` for practice or `nmail-mcp receive --naver --lang en` for live mail. Paste the code only at the hidden prompt and press Enter.
-   - Import keeps the original **15-minute deadline**. Select mailbox **3** or follow `review` in section 2. The approving computer applies changes and sends mail. Practice changes stay on that computer.
+   - Import keeps the original **15-minute deadline**. Select **Review requests and undo** in the mailbox or follow `review` in section 2. The approving computer applies changes and sends mail. Practice changes stay on that computer.
    - A code can only be imported once. If it fails, check the selected queue and mailbox first. For an expired code or replaced key, request another code only after ruling out an existing request.
 6. For read-only access, omit `--write` from `cloud-key`, replace the three values and remove `NMAIL_REVIEW_SECRET`. To rotate or revoke the 30-day key, replace or remove the verification value, redeploy and restrict previous deployments. `revoke` applies only to the self-hosted IP server. Revoke any exposed Naver app password as well.
 
@@ -221,7 +220,7 @@ Mock data and loopback TLS tests do not verify network performance or live integ
 
 ## Storage and resuming on the same computer
 
-Use the same OS account. Run `nmail-mcp start` or open the launcher, then choose **Home 3 → mailbox 3 → request number → 1**. Practice starts at Home 1. Check the details and expiry, then enter the four digits currently displayed. Each review gets a fresh prompt.
+Use the same OS account. Run `nmail-mcp start` or open the launcher, then choose **Open my Naver Mail** or **Open practice mailbox**. Choose **Review requests and undo**, select your request and choose **Review details**. Check the details and expiry, then enter the four digits currently displayed. Each review gets a fresh prompt.
 
 | Item                       | What the app retains                                                                                                                                                              |
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -237,4 +236,4 @@ Use the same OS account. Run `nmail-mcp start` or open the launcher, then choose
 - **Files** · Each `~/.nmail-ip/approvals-*.db` holds a complete in-memory [SQLite](https://nodejs.org/download/release/v24.16.0/docs/api/sqlite.html) image encrypted with [AES-256-GCM](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html). Each save uses a fresh 12-byte nonce and authenticates the filename and format version. Removing the final request deletes the database file. Empty lock files coordinate processes. Empty Vercel replay markers contain no messages.
 - **Keys** · The generated 32-byte key lives at `~/.nmail-keys/local-v1.key`. On Mac and Linux, directories use mode 700 and files use 600. Windows checks local NTFS permissions in your profile (`%USERPROFILE%`) and stops if accounts other than you, SYSTEM or Administrators have access. Data in a previous WSL installation stays there. Keep both out of Git, Vercel, AI settings and shared folders. Another process running as you, an administrator or someone who has copied both directories can read the data. Use disk encryption and a screen lock.
 - **Upgrades** · Quit older versions and AI apps. The new app verifies the owner, permissions and structure of old settings and pending files before encrypting them. Old Vercel codes cannot be imported. Check pending requests before requesting a replacement. Old backups, deleted disk blocks, terminal logs and third-party AI retention are outside this cleanup.
-- **Recovery** · A missing key or altered database blocks processing. A new key cannot restore prior data. Restoring an old database can bring back a consumed request. Check Naver before approving anything after recovery. Use Home 4 to unlink, revoke the Naver app password and remove external credentials at each provider.
+- **Recovery** · A missing key or altered database blocks processing. A new key cannot restore prior data. Restoring an old database can bring back a consumed request. Check Naver before approving anything after recovery. Use **Disconnect on this computer** to unlink, revoke the Naver app password and remove external credentials at each provider.

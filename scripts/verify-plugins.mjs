@@ -17,7 +17,8 @@ const starter = resolve(
 const prefix = folder + '/plugins/';
 const variants = ['Practice', 'Personal'];
 const skill = 'skills/organize-naver-mail/SKILL.md';
-const parts = ['mcp.json', 'plugin.json', skill, 'start.mjs'];
+const license = readFileSync(join(root, 'LICENSE'));
+const parts = ['LICENSE', 'mcp.json', 'plugin.json', skill, 'start.mjs'];
 const schema = 'https://agent-plugins.org/schemas/1.0.0/';
 const home = mkdtempSync(join(root, '.plugin-test-'));
 const env = { HOME: home, PATH: dirname(process.execPath), NMAIL_LANG: 'ko' };
@@ -39,11 +40,12 @@ function extract(variant, digest) {
   const file = dir + '.zip';
   writeFileSync(file, unzip('-p', starter, prefix + 'NaverMail-' + variant + '.zip'));
   assert.deepEqual(entries(file), parts);
-  // Only materialize the four known files. Ignore paths and attributes supplied by the archive.
+  // Only materialize the known files. Ignore paths and attributes supplied by the archive.
   for (const part of parts) {
     const target = join(dir, part);
     mkdirSync(dirname(target), { recursive: true });
     const bytes = unzip('-p', file, part);
+    if (part === 'LICENSE') assert.deepEqual(bytes, license);
     assert.ok(
       !/@naver\.com|NMAIL_|Bearer\s+\S+|PRIVATE KEY|\/(?:home|Users)\/|__MAIL_MODE__|__INSTALLER_SHA256__/i.test(
         bytes.toString(),
@@ -130,6 +132,7 @@ async function checkPlugin(params, refusal) {
 
 try {
   const names = entries(starter);
+  assert.deepEqual(unzip('-p', starter, folder + '/LICENSE'), license);
   assert.ok(!names.some((name) => /\.html$/iu.test(name)), 'Unexpected web page in the starter');
   assert.deepEqual(
     names.filter((f) => f.startsWith(prefix)),

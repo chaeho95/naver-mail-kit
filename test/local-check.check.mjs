@@ -58,7 +58,7 @@ async function runMenu(t, base, entry, lang) {
 
 for (const lang of ['ko', 'en']) {
   test(
-    lang + ' 홈 7번은 실제 stdio 서버에서 도구 7개와 연습용 받은메일함을 확인한다',
+    lang + ' 이 컴퓨터에서 연결 검사는 실제 stdio 서버에서 도구 7개와 연습용 받은메일함을 확인한다',
     async (t) => {
       const text = await runMenu(t, setup(t), launcher, lang);
       assert.match(
@@ -68,8 +68,8 @@ for (const lang of ['ko', 'en']) {
       assert.match(
         text,
         lang === 'ko'
-          ? /연결 검사 성공.*도구 7개.*연습용 받은메일함.*홈 6번/
-          : /Local check passed.*7 tools.*practice inbox.*Home 6/,
+          ? /연결 검사 성공.*도구 7개.*연습용 받은메일함.*AI 에이전트 연결하기.*연습 메일로 연결/
+          : /Local check passed.*7 tools.*practice inbox.*Connect an AI agent.*Try sample mail/,
       );
     },
   );

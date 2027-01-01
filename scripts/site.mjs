@@ -15,6 +15,7 @@ const escape = (str) =>
 const roots = {
   START: 'install',
   CONNECT: 'connect',
+  CLI: 'cli',
   HOSTING: 'hosting',
   WINDOWS: 'windows',
   NPM: 'npm',
@@ -75,7 +76,8 @@ function chapters(lang) {
     return parts;
   }
   const start = document('START', 11),
-    connect = document('CONNECT', 8),
+    connect = document('CONNECT', 7),
+    cli = document('CLI', 3),
     hosting = document('HOSTING', 2),
     advanced = document('ADVANCED', 7),
     windows = document('WINDOWS', 5),
@@ -94,7 +96,7 @@ function chapters(lang) {
     return parts;
   };
   const os = subparts(start[3], 4),
-    web = subparts(connect[6], 3),
+    web = subparts(connect[5], 3),
     practice = subparts(start[8], 4);
   const pages = [];
   let group;
@@ -104,14 +106,29 @@ function chapters(lang) {
   group = t('시작하기', 'Get started');
   add('overview', '내 AI로 네이버 메일 정리하기', 'Organize Naver Mail with your AI', 'connect');
   group = t('AI 연결', 'Connect your AI');
-  add('connect', '내 앱 선택', 'Choose your app', 'install', intro(connect));
-  add('chatgpt-desktop', 'ChatGPT Desktop', 'ChatGPT Desktop', 'verify', body(connect[5]));
+  add(
+    'connect',
+    '내 앱 선택',
+    'Choose your app',
+    'install',
+    intro(connect),
+    sections(connect, 1, 1),
+  );
+  add('cli', '터미널에서 연결하기', 'Terminal clients', 'install', intro(cli));
+  group = 'ChatGPT';
+  add('chatgpt-desktop', 'ChatGPT Desktop', 'ChatGPT Desktop', 'verify', body(connect[4]));
   add('chatgpt-web', 'ChatGPT 웹', 'ChatGPT Web', 'verify', body(web[2]));
-  add('claude-desktop', 'Claude Desktop', 'Claude Desktop', 'verify', body(connect[3]));
+  group = 'Claude';
+  add('claude-desktop', 'Claude Desktop', 'Claude Desktop', 'verify', body(connect[2]));
   add('claude-web', 'Claude 웹', 'Claude Web', 'verify', body(web[3]));
+  add('claude-code', 'Claude Code', 'Claude Code', 'verify', body(cli[2]));
+  group = 'Gemini · Antigravity';
   add('gemini-web', 'Gemini 웹', 'Gemini Web', 'verify', body(web[1]));
-  add('antigravity-app', 'Antigravity 앱', 'Antigravity App', 'verify', body(connect[4]));
-  add('antigravity-cli', 'Antigravity CLI', 'Antigravity CLI', 'verify', body(connect[2]));
+  add('antigravity-app', 'Antigravity 앱', 'Antigravity App', 'verify', body(connect[3]));
+  add('antigravity-cli', 'Antigravity CLI (agy)', 'Antigravity CLI (agy)', 'verify', body(cli[3]));
+  group = 'Codex';
+  add('codex-cli', 'Codex CLI', 'Codex CLI', 'verify', body(cli[1]));
+  group = t('연결 확인', 'Check connection');
   add('windows-app', 'Windows 앱 연결', 'Windows app setup', 'verify', sections(windows, 4, 5));
   add(
     'verify',
@@ -119,8 +136,8 @@ function chapters(lang) {
     'Check the connection in AI chat',
     'practice',
     t(
-      '연습용 연결을 선택하고 **새 AI 대화**에서 아래 문장을 한 번에 하나씩 보내세요. **홈 7**은 이 컴퓨터의 서버와 도구를 검사합니다. AI 앱 연결은 아래에서 확인하세요.',
-      'Select your practice connection and send these prompts one at a time in **a new AI chat**. **Home 7** checks the local server and tools. Use the steps below to test your AI connection.',
+      '연습용 연결을 선택하고 **새 AI 대화**에서 아래 문장을 한 번에 하나씩 보내세요. 메일 프로그램의 **이 컴퓨터에서 연결 검사**는 PC에서만 실행되므로 AI 연결을 따로 확인하세요.',
+      'Select your practice connection and send these prompts one at a time in **a new AI chat**. **Test the local MCP server** checks only your computer. Use the prompts below to test the AI connection.',
     ),
     t('## 1. 연습 메일함이 맞는지 확인하기', '## 1. Check the mailbox'),
     t(
@@ -142,26 +159,22 @@ function chapters(lang) {
     ),
     t('## 3. 이동이나 발송을 요청한 뒤에는', '## 3. After requesting a move or send'),
     t(
-      '기본은 직접 승인입니다. [홈 8에서 미리 허용한 규칙](#review)에 정확히 맞고 AI가 `autoApprove: true`로 요청할 때만 자동으로 처리합니다. 이동은 출발과 도착 폴더, 읽음 상태는 대상 폴더, 발송은 받는 주소를 지정하세요. 연습과 실제 계정은 별도로 설정합니다.',
-      'Review each request yourself by default. Automatic execution requires both `autoApprove: true` and an exact [rule you saved in Home 8](#review). Choose a folder pair for moves, one folder for read status, or one recipient for sending. Practice and real accounts have separate rules.',
+      '기본은 직접 승인입니다. 메일 프로그램 첫 화면의 [AI 자동 승인 범위 설정](#review)에 저장한 규칙에 정확히 맞고 AI가 `autoApprove: true`로 요청할 때만 자동으로 처리합니다. 이동은 출발과 도착 폴더, 읽음 상태는 대상 폴더, 발송은 받는 주소를 지정하세요. 연습과 실제 계정은 별도로 설정합니다.',
+      'Review each request yourself by default. Automatic execution requires both `autoApprove: true` and an exact rule saved under [Set AI auto-approval rules](#review) on the first screen of the mail program. Choose a folder pair for moves, one folder for read status, or one recipient for sending. Practice and real accounts have separate rules.',
     ),
     t(
-      '- `pending_owner_approval`이면 요청 후 15분 안에 **연습 메일함 3**에서 검토하세요.\n- `requires_local_import`이면 [Vercel 코드 가져오기](#vercel) 후 직접 승인하세요. Vercel은 자동 승인을 지원하지 않으며 코드 발급부터 승인까지 총 15분입니다.\n- `auto_executed`는 이미 실행됐습니다. `duplicate_blocked`는 중복 차단, `result_unknown`은 결과 미확인입니다. 세 경우 모두 **다시 요청하지 말고 메일함을 확인하세요.**',
-      '- `pending_owner_approval` means you have 15 minutes to review the request in **practice mailbox 3**.\n- `requires_local_import` means [import the Vercel code](#vercel) and review it yourself. Vercel always requires manual approval within 15 minutes of code creation.\n- `auto_executed` means the action ran. `duplicate_blocked` means a repeat was blocked. `result_unknown` means the outcome is uncertain. In all three cases, **check your mailbox and do not retry.**',
+      '- `pending_owner_approval`이면 요청 후 15분 안에 메일 프로그램의 **연습 메일함 열기**를 선택하고 **승인 대기 및 되돌리기**에서 검토하세요.\n- `requires_local_import`이면 [Vercel 코드 가져오기](#vercel) 후 직접 승인하세요. Vercel은 자동 승인을 지원하지 않으며 코드 발급부터 승인까지 총 15분입니다.\n- `auto_executed`는 이미 실행됐습니다. `duplicate_blocked`는 중복 차단, `result_unknown`은 결과 미확인입니다. 세 경우 모두 **다시 요청하지 말고 메일함을 확인하세요.**',
+      '- `pending_owner_approval` means you have 15 minutes to review the request in the mail program. Choose **Open practice mailbox**, then **Review requests and undo**.\n- `requires_local_import` means [import the Vercel code](#vercel) and review it yourself. Vercel always requires manual approval within 15 minutes of code creation.\n- `auto_executed` means the action ran. `duplicate_blocked` means a repeat was blocked. `result_unknown` means the outcome is uncertain. In all three cases, **check your mailbox and do not retry.**',
     ),
   );
   group = t('설치', 'Install');
   add(
     'install',
-    '설치 파일 준비',
-    'Get the installer',
+    '운영체제별 설치',
+    'Choose your system',
     'check',
-    intro(start)
-      .split('\n\n')
-      .filter((s, i) => i === 0 || i === 3)
-      .join('\n\n'),
-    sections(start, 1, 2),
-    os[0],
+    body(start[1]),
+    sections(start, 2, 2),
   );
   add(
     'windows',
@@ -171,7 +184,7 @@ function chapters(lang) {
     intro(windows),
     sections(windows, 1, 3),
   );
-  add('mac', 'Mac에서 실행', 'Start on Mac', 'check', os[0], body(os[2]));
+  add('mac', 'Mac · Homebrew', 'Mac · Homebrew', 'check', body(os[2]));
   add('linux', 'Linux에서 실행', 'Start on Linux', 'check', os[0], body(os[3]));
   add('npm', 'npm으로 설치', 'Install with npm', 'check', intro(npm), sections(npm, 1, 5));
   add(
@@ -182,8 +195,8 @@ function chapters(lang) {
     body(os[4]),
     t('## 내 앱의 연결 설정 열기', '## Get your app settings'),
     t(
-      '**홈 6 → 1**을 선택하고 숫자마다 Enter를 누르세요. 이미 연습 메일함을 열었다면 **메일함 5**를 누르세요. 아래에서 내 앱을 고르고 설정을 마친 뒤 [AI 대화창에서 연결을 확인](#verify)합니다.',
-      'Choose **Home 6 → 1**, pressing Enter after each number. If your practice mailbox is open, choose **5**. Select your app below, finish setup, then [test in AI chat](#verify).',
+      '메일 프로그램이 열린 터미널에서 **AI 에이전트 연결하기** 옆의 번호를 입력하고 Enter를 누르세요. 다음 화면에서 **연습 메일로 연결**을 같은 방법으로 고르세요. 이미 연습 메일함을 열었다면 **AI 에이전트 연결**을 선택하세요. 아래에서 내 앱을 고르고 설정을 마친 뒤 [AI 대화창에서 연결을 확인](#verify)합니다.',
+      'In the mail program’s terminal window, type the number beside **Connect an AI agent** and press Enter. Choose **Try sample mail** the same way. If your practice mailbox is open, choose **Connect an AI agent** there. Select your app below, finish setup, then [test in AI chat](#verify).',
     ),
   );
   group = t('메일 정리', 'Organize mail');
@@ -230,7 +243,7 @@ function chapters(lang) {
   add('web', '웹에서 필요한 것', 'Web requirements', 'hosting', web[0]);
   add('hosting', '서버 선택', 'Choose a server', 'vercel', intro(hosting));
   add('vercel', 'Vercel에 배포', 'Deploy on Vercel', 'oauth', body(hosting[1]));
-  add('oauth', 'OAuth와 클라이언트 ID', 'OAuth and client IDs', 'connect', body(connect[7]));
+  add('oauth', 'OAuth와 클라이언트 ID', 'OAuth and client IDs', 'connect', body(connect[6]));
   add('bearer', '고정 키 사용', 'Use a bearer key', 'connect', body(advanced[3]));
   add(
     'ip',
@@ -286,7 +299,9 @@ export function site() {
   );
   const script = html.match(/<script>([\s\S]+?)<\/script>/u)[1];
   const hash = createHash('sha256').update(script).digest('base64');
-  return html.replace('SCRIPT_HASH', hash);
+  return html
+    .replace('SCRIPT_HASH', hash)
+    .replace('<head>', () => '<head>\n    <!--\n' + read('LICENSE') + '    -->');
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const dir = new URL('../public/', import.meta.url);

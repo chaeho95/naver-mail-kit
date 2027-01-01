@@ -2,7 +2,7 @@
 
 [한국어](HOSTING.ko.md) · **English** · [Home](../README.en.md) · [Connect your AI app](CONNECT.md) · [Advanced setup](ADVANCED.md)
 
-**This project does not provide a hosted MCP server or a shared endpoint.** [Local apps such as Antigravity CLI](CONNECT.md#antigravity-cli) can connect directly on your computer. If [Gemini web](CONNECT.md#gemini-web) or another app asks for a server URL, first check [which authentication methods it supports](CONNECT.md#web).
+**This project does not provide a hosted MCP server or a shared endpoint.** [Local apps such as Antigravity CLI](CLI.md#antigravity-cli) can connect directly on your computer. If [Gemini web](CONNECT.md#gemini-web) or another app asks for a server URL, first check [which authentication methods it supports](CONNECT.md#web).
 
 **0.3.0-preview.6 · Personal use**. Neither option requires buying a domain or signing up for Cloudflare. GitHub Pages serves documentation only.
 
@@ -11,7 +11,7 @@
 | [Your Vercel project](#vercel) | Personal Vercel account and your repository or source folder. No router changes | `/api/agent-mcp`     |
 | [Your public IP](#ip)          | Static public IPv4, always-on computer and inbound TCP ports 80 and 443         | `/agent-mcp`         |
 
-Append the path to **your own HTTPS address**. Vercel always requires manual approval on your computer. The public IP server supports [optional preapproval](ADVANCED.md#review). The package is marked `UNLICENSED`. Check [GitHub’s guidance on redistribution](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository). If you lack permission to deploy, [practice locally](START.md).
+Append the path to **your own HTTPS address**. Vercel always requires manual approval on your computer. The public IP server supports [optional preapproval](ADVANCED.md#review).
 
 ## Vercel
 
@@ -27,6 +27,7 @@ Append the path to **your own HTTPS address**. Vercel always requires manual app
 Check that **your GitHub repository** or **existing source folder** contains `package.json`, `vercel.json`, `pnpm-lock.yaml`, `api/`, `src/` and `scripts/` together. Check who can access the deployed site separately from the repository. **Never upload `.env`, `.vercel`, `.nmail-ip`, `.nmail-keys`, passwords, keys, mail or logs.**
 
 **Option A · Import your GitHub repository**
+If you do not have a repository, sign in to GitHub and open the [project repository](https://github.com/chaeho95/naver-mail-mcp). Select **Fork** at the top right, choose your account as **Owner** and select **Create fork**. Keep passwords and environment variables out of your public copy.
 
 1. In [Vercel import](https://vercel.com/new/import), choose your repository and select **Import**. For organization-owned repositories, check [Hobby import restrictions](https://vercel.com/docs/git) first.
 2. If `package.json` is at the top level, keep **Root Directory** at `./`. Set **Application Preset** to **Other** and Node.js to **24.x**. Keep the installation, build and output settings from `vercel.json`. Select **Deploy**. Changes to the production branch trigger automatic deployments.
@@ -75,15 +76,15 @@ Choose one method supported by [your app](CONNECT.md#web) and run its command on
 **In practice mode only**, if you used `--write`, ask the AI to “Use `prepare_send` to draft an email to friend@example.org with Practice as both subject and body.” The result `requires_local_import` means nothing has been sent.
 
 1. On the same computer and OS account that generated the key, run `nmail-mcp receive --lang en`. Paste only the returned `code` at the prompt.
-2. Once you see a request ID, run `nmail-mcp start --lang en`. Choose **Home 1 → mailbox 3 → select request**. Use **2** to discard or **1** to review and enter the four digits yourself. Practice changes stay on this computer.
+2. Once you see a request ID, run `nmail-mcp start --lang en` in a terminal. Choose **Open practice mailbox**, then **Review requests and undo**. Select the request. Choose **Discard request** or open **Review details** and enter the four digits yourself. Practice changes stay on this computer.
 
-**You have 15 minutes total from code issuance to approval.** The single-use code and local queue use AES-256-GCM authenticated encryption to detect tampering. Keep the code private. Unexpired requests survive restarts. Importing or restarting does not extend the deadline. Vercel cannot execute an action automatically, even with Home 8 rules.
+**You have 15 minutes total from code issuance to approval.** The single-use code and local queue use AES-256-GCM authenticated encryption to detect tampering. Keep the code private. Unexpired requests survive restarts. Importing or restarting does not extend the deadline. Vercel cannot execute an action automatically, even with local preapproval rules.
 
 ### 6. Switch accounts or shut down
 
-**Only proceed if you accept storing a Naver app password on Vercel.** Follow [Naver setup](NAVER.en.md) and link your account using **Home 2 → 1**. Add `--naver` to your step 4 command and replace the settings with the new values. Set `NMAIL_LOGIN` to the username before `@naver.com` and `NMAIL_APP_PASSWORD` to your dedicated app password. Mark both as **Sensitive**.
+**Only proceed if you accept storing a Naver app password on Vercel.** Follow [Naver setup](NAVER.en.md) and link your account using **Connect Naver Mail** in the mail program. Add `--naver` to your step 4 command and replace the settings with the new values. Set `NMAIL_LOGIN` to the username before `@naver.com` and `NMAIL_APP_PASSWORD` to your dedicated app password. Mark both as **Sensitive**.
 
-Redeploy, reconnect and verify `naver` in the result. Import live requests with `nmail-mcp receive --naver --lang en` and review under **Home 3 → mailbox 3**. You cannot undo a send.
+Redeploy, reconnect and verify `naver` in the result. Import live requests with `nmail-mcp receive --naver --lang en` and review in the mail program. Choose **Open my Naver Mail**, then **Review requests and undo**. You cannot undo a send.
 
 - **To renew**, regenerate the values, replace them together and redeploy. Settings last up to 30 days.
 - [To pause](https://vercel.com/docs/projects/managing-projects), select **Settings → General → Pause Project**.
@@ -114,9 +115,9 @@ nmail-mcp up --write --ip "$PUBLIC_IP"
 
 3. Continue only if you accept the [Let’s Encrypt terms](https://letsencrypt.org/repository/) and public disclosure of your IP. The server tries staging first, then obtains the live certificate. Save the key securely when it appears once and leave the server running.
 4. On a computer using a different internet connection, use the first line to set the same address. Run `nmail-mcp.cmd probe --ip "%PUBLIC_IP%"` on Windows or `nmail-mcp probe --ip "$PUBLIC_IP"` on Mac and Linux. Check for an unauthenticated 401 and compare the certificate fingerprint with the one on the server.
-5. In the AI app, put `https://` before your public IPv4 and append **`/agent-mcp`**. This path **omits `/api`**. Enter the Bearer key and confirm `demo` with `list_folders`. For `pending_owner_approval`, open another terminal on the server computer and choose **Home 1 → mailbox 3** within 15 minutes of request creation.
+5. In the AI app, put `https://` before your public IPv4 and append **`/agent-mcp`**. This path **omits `/api`**. Enter the Bearer key and confirm `demo` with `list_folders`. For `pending_owner_approval`, open another terminal on the server computer and run `nmail-mcp start --lang en`. Choose **Open practice mailbox**, then **Review requests and undo** within 15 minutes of request creation.
 6. [IP certificates](https://letsencrypt.org/2026/01/15/6day-and-ip-general-availability) last 160 hours. The server starts renewal halfway through. Renewals also need [external port 80](https://letsencrypt.org/docs/challenge-types/). The server stops if the certificate expires. See [Advanced setup, section 3](ADVANCED.md) for live mail and replacing the 30-day key.
 
-**Preapproval on a public IP server** covers all write-enabled sessions for that account. It requires both an [exact rule under Home 8](ADVANCED.md#review) and an AI request with `autoApprove: true`. An `auto_executed` action has already run. The duplicate check covers 15 minutes. If the outcome is unclear, do not retry.
+**Preapproval on a public IP server** covers all write-enabled sessions for that account. It requires both an [exact rule under Set AI auto-approval rules](ADVANCED.md#review) and an AI request with `autoApprove: true`. An `auto_executed` action has already run. The duplicate check covers 15 minutes. If the outcome is unclear, do not retry.
 
 **To stop**, press **Ctrl+C** in the server window and run `nmail-mcp revoke` to invalidate the practice key. Use `nmail-mcp revoke --naver` for a live key. Disconnect the AI app, remove the port forwarding rules you added and discard pending requests.
