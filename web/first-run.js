@@ -56,8 +56,8 @@ export function firstRun(parts) {
     tag(
       'p',
       t(
-        '본인 Vercel 프로젝트에서 Storage를 열고 Upstash for Redis의 Free 플랜을 Production에 연결하세요. Free가 없거나 결제 수단을 요구하면 먼저 요금과 유료 전환 조건을 확인하세요.',
-        'Open Storage in your Vercel project. Connect Upstash for Redis on the Free plan to Production. If Free is missing or a payment method is requested, check the price and upgrade terms first.',
+        '본인 Vercel 프로젝트에서 Storage를 열고 Upstash for Redis의 Free 플랜을 Production에 연결하세요. Free가 없거나 결제 수단을 요구하면 멈추고 요금을 확인하세요. 실수로 선택한 유료 플랜도 본인에게 청구될 수 있습니다.',
+        'Open Storage in your Vercel project. Connect Upstash for Redis on the Free plan to Production. If Free is missing or a payment method is requested, stop and check the price. You may be billed even if you choose a paid plan by mistake.',
       ),
     ),
     tag('h2', t('2. 두 값 저장', '2. Save both values')),
@@ -98,6 +98,7 @@ export function firstRun(parts) {
         'Open Deployments in Vercel. Click the three dots beside the Production deployment and select Redeploy. Once you see Ready, open the production URL under Domains and enter your setup code.',
       ),
     ),
+    link('security', t('비용 부담과 환불 절차', 'Charges and refund requests')),
     link('vercel', t('설치 방법 보기', 'View setup guide')),
   );
 }

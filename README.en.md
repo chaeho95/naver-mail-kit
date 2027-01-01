@@ -66,6 +66,8 @@ This one-time plan only moves existing messages. Automatic approval can stay off
 
 This assumes personal, non-commercial use of dedicated Vercel Hobby and Upstash Redis Free resources with ample capacity, one source folder and batches of 100. Paid plans, add-ons, retries and usage by other projects can change the result. Test a small folder and check each provider’s plan and usage first.
 
+**You are generally responsible for third-party charges, even if you selected a paid plan or add-on by mistake.** The maintainers do not cover those charges unless required by law. Contact the billing provider for cancellation or a refund.
+
 [Possible charges and security alerts](https://chaeho95.github.io/naver-mail-kit/#en/security) | [Disconnect or recover](https://chaeho95.github.io/naver-mail-kit/#en/help) | [Verification](VERIFICATION.md)
 
 This community project is independent of Naver.

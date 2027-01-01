@@ -72,6 +72,7 @@ test('README는 npm 정식 설치와 한영 웹 연결을 구분하고 실제 �
           : 'Free operation and completion are not guaranteed',
       ),
     );
+    assert.ok(main.includes(lang === 'ko' ? '실수로 유료 플랜' : 'paid plan or add-on by mistake'));
     assert.doesNotMatch(main, noOtherGuides);
     assert.ok(
       main.includes(
@@ -300,6 +301,10 @@ test('한영 웹 가이드의 대량 정리, 승인 범위와 사용량 안내�
       'queues/pricing',
       'upgrade-database',
       'spend-management',
+      lang === 'ko' ? '실수로 선택한 경우' : 'including by mistake',
+      lang === 'ko' ? '법령상 책임' : 'unless required by law',
+      lang === 'ko' ? '결제처 고객센터' : 'billing provider',
+      lang === 'ko' ? '유료 구독은 해지되지 않습니다' : 'does not cancel subscriptions',
       'plans/pro-plan',
       lang === 'ko' ? '사용료가 0원이라는 보장은 없습니다' : 'Free operation is not guaranteed',
       lang === 'ko' ? '예상 범위' : 'Conservative estimate',
