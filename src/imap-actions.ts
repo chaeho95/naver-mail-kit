@@ -268,7 +268,11 @@ export async function messageText(credentials: Account, ref: MailRef): Promise<s
       { uid: true },
     );
     if (!row || row.uid !== uid || String(box.uidValidity) !== uidValidity) throw new Error();
-    if ((row.envelope?.subject ?? '').normalize('NFKC').includes('Naver Mail MCP 이메일 인증'))
+    if (
+      (row.envelope?.subject ?? '')
+        .normalize('NFKC')
+        .match(/Naver Mail MCP(?: 이메일 인증|\]? 보안 알림)/u)
+    )
       return '[민감 정보 보호]';
     const part = plainPart(row.bodyStructure);
     if (!part) return '';

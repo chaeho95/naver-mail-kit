@@ -60,6 +60,24 @@ The server attempts to email you a security alert when you grant access. Deliver
 
 Keep both services on their free plans. Quotas can interrupt service. Check pricing again before upgrading. This project needs no continuously running server or background mailbox polling.
 
+### Email security alerts
+
+No setup or separate address is required. Notifications go only to your verified Naver address. They contain no passwords, verification or recovery codes, or sign-in links.
+
+| Event                 | Meaning                                                                                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Installation complete | Both email verification and initial passkey registration succeeded. Deployment alone sends nothing.                                                     |
+| Passkey replaced      | Registration of a replacement revoked prior browser sessions and AI connections.                                                                        |
+| AI access granted     | The notice identifies the AI and whether you enabled requests.                                                                                          |
+| Repeated failures     | Five rejected setup codes, passkey verifications, recovery codes or MCP credentials within five minutes. This does not establish that anyone signed in. |
+| Reused credentials    | A used authorization code or refresh token was presented again. The server revoked that connection. Retries can also cause this.                        |
+
+The server attempts delivery during the request that detects the event. Failure alerts have a 30-minute cooldown and replay alerts a one-minute cooldown. Each is capped at five emails per 24 hours. Access checks and revocation still run when email is limited. No security alerts go to unverified addresses.
+
+Select **My AI connections → Pending requests → Refresh** and open **Security alerts** to see the latest eight notices from the past 24 hours. **Accepted by mail server** confirms SMTP acceptance. Spam filters, outages, storage errors and quotas can delay or prevent detection or delivery.
+
+If activity is unfamiliar, open your bookmark and [disconnect or recover](NAVER.en.md#help). Avoid sign-in links in email.
+
 ### Protect your mail and credentials
 
 - The app encrypts the app password, passkey public key and authorization state with AES-256-GCM before storage. Vercel holds the encryption key. Trust only your own deployment and administrators. Enable two-factor authentication on GitHub and Vercel. Keep production secrets away from previews and untrusted code.

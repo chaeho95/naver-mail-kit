@@ -364,3 +364,63 @@ test('설치 코드를 교체하거나 제거하면 진행하던 등록도 닫�
     stage: 'enroll',
   });
 });
+
+test('이메일 확인 뒤 패스키 등록과 교체가 확정된 경우에만 설치·복구 알림을 본인에게 보낸다', async () => {
+  const { call, mailbox, form, setup, ctx } = fixture();
+  const { options, cookie } = await setup();
+  const otp = mailbox[0].text.match(/\d{6}/)[0];
+  assert.equal(mailbox.length, 1);
+  const data = { response: authenticator().register(options), to: 'other@example.org' };
+  const first = await call('enroll', data, cookie);
+  assert.equal(first.body.notice, 'sent');
+  await assert.rejects(call('enroll', data, cookie));
+  assert.equal(mailbox.length, 2);
+  assert.match(mailbox[1].subject, /설치/);
+  const restore = await call('recover', { code: first.body.recovery });
+  const opts = await call('enrollOptions', {}, restore.cookie);
+  const second = await call(
+    'enroll',
+    { response: authenticator().register(opts.body) },
+    restore.cookie,
+  );
+  assert.equal(second.body.notice, 'sent');
+  assert.equal(mailbox.length, 3);
+  assert.match(mailbox[2].subject, /복구/);
+  for (const letter of mailbox.slice(1)) {
+    assert.equal(letter.to, form.email);
+    assert.match(letter.text, /KST/);
+    for (const secret of [
+      form.password,
+      form.setup,
+      otp,
+      first.body.recovery,
+      second.body.recovery,
+      cookie,
+      'other@example.org',
+    ])
+      assert.ok(!JSON.stringify(letter).includes(secret));
+  }
+  const events = (await ctx.vault.read()).security.events;
+  assert.deepEqual(
+    events.map((e) => e.kind),
+    ['installed', 'recovered'],
+  );
+});
+test('설치 알림의 SMTP 오류가 등록을 취소하거나 복구 코드 표시를 막지 않는다', async () => {
+  const { setup, ctx, call } = fixture();
+  const { options, cookie } = await setup();
+  const result = await handleOwner(
+    ctx,
+    'enroll',
+    { response: authenticator().register(options) },
+    cookie,
+    async () => {
+      throw Error('sensitive details');
+    },
+  );
+  assert.equal(result.body.notice, 'failed');
+  assert.ok(result.body.recovery);
+  assert.equal((await call('status', {}, result.cookie)).body.stage, 'ready');
+  assert.equal((await ctx.vault.read()).security.events[0].delivery, 'failed');
+  assert.doesNotMatch(JSON.stringify(result), /sensitive/);
+});

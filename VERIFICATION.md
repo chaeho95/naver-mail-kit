@@ -18,6 +18,10 @@
 | `test/vault.check.mjs`  | Redis 명령 모형으로 암호문 변경, 동시 갱신과 만료를 확인합니다. Redis command double for tampering, concurrent updates and expiry.                 |
 | `test/web.check.mjs`    | 출처, 쿠키, 미리보기 확인값, 중복 승인과 불명확한 발송 결과. Origin, cookies, review receipts, duplicate approval and uncertain outcomes.          |
 
+**보안 알림 검증**은 `test/notices.check.mjs`, `test/owner.check.mjs`, `test/grants.check.mjs`에서 진행합니다. 본인 주소 고정, 확인 전 발송 차단, 인증 실패 합산, 토큰 재사용 차단, 중복 경보 억제와 SMTP 오류를 검사합니다. 보안 메일의 발송 서버 접수는 최종 도착을 보장하지 않습니다.
+
+**Notification tests** cover recipient binding, verified enrollment, aggregated failures, replay revocation, duplicate suppression and SMTP errors. Mail server acceptance does not guarantee inbox delivery.
+
 추가로 격리된 Redis 7.4.12에서 동시 처리와 개별 만료를 확인했습니다. Chromium의 가상 인증기로 가입, 로그인, 권한 선택, 발송 요청 거절, 연결 해제와 복구를 확인했습니다. 외부 AI와 네이버 통신은 모의 처리했습니다. Vercel 운영 배포, Upstash REST와 실계정 연동은 별도 검증이 필요합니다.
 
 Additional offline checks used an isolated Redis 7.4.12 server and Chromium with a virtual authenticator. The mail provider and external AI were simulated. These checks do not certify a production Vercel deployment, Upstash REST service, live Naver account or AI account integration.

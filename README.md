@@ -31,6 +31,8 @@
 
 [폴더만 조회](https://chaeho95.github.io/naver-mail-mcp/#ko/practice)해서 먼저 연결을 확인하세요. 실제 메일 정보가 AI에 전달될 수 있습니다. 이동, 읽음 변경, 발송은 선택 권한을 켠 뒤 **[내 웹페이지에서 15분 안에 승인](https://chaeho95.github.io/naver-mail-mcp/#ko/approval)**해야 실행됩니다.
 
+설치를 마치면 본인 네이버 주소로 확인 메일을 보냅니다. 반복된 인증 실패나 OAuth 인증 정보 재사용이 감지되면 경보를 보냅니다.
+
 [비용과 보안](https://chaeho95.github.io/naver-mail-mcp/#ko/security) | [연결 해제와 복구](https://chaeho95.github.io/naver-mail-mcp/#ko/help) | [검증 범위](VERIFICATION.md)
 
 개인 비상업용은 무료 한도 안에서 시작할 수 있습니다. AI 요금은 별도입니다. 이 안내는 GitHub의 최신 웹 버전 기준입니다. 이전 릴리스에는 자체 로그인이 없습니다.

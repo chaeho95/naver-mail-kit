@@ -86,6 +86,7 @@ try {
         'grants',
         'owner',
         'vault',
+        'notices',
       ].map((name) => 'dist/' + name + '.js'),
     ]
       .map((f) => 'package/' + f)

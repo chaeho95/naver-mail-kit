@@ -218,3 +218,16 @@ details[open] > div {
 section > code {
   user-select: all;
 }
+.security .flag {
+  margin-left: 10px;
+  font-size: 14px;
+  color: #8e3706;
+}
+.security .row {
+  font-size: 14px;
+  color: var(--muted);
+}
+.security > div > div {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}

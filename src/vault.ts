@@ -6,6 +6,7 @@ import {
   randomBytes,
   timingSafeEqual,
 } from 'node:crypto';
+import type { SecurityLog } from './notices.ts';
 import type { Owner } from './owner.ts';
 import type { Grants } from './grants.ts';
 import type { Action } from './approval.ts';
@@ -23,7 +24,7 @@ export const randomId = () => randomBytes(32).toString('base64url');
 export const digest = (value: string) => createHash('sha256').update(value).digest('base64url');
 export const equal = (a: string, b: string) =>
   timingSafeEqual(Buffer.from(digest(a)), Buffer.from(digest(b)));
-export type State = { owner: Owner; grants: Grants };
+export type State = { owner: Owner; grants: Grants; security?: SecurityLog };
 export type Job = { id: string; grant: string; action: Action; expires: number };
 export type Vault = {
   read(): Promise<State>;

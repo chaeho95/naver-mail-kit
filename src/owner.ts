@@ -1,3 +1,4 @@
+import { reserveNotice, deliverNotice } from './notices.ts';
 import { randomInt } from 'node:crypto';
 import {
   generateAuthenticationOptions,
@@ -168,7 +169,7 @@ function localResponse(value: unknown) {
   return response;
 }
 
-async function enroll(ctx: Context, session: string, value: unknown) {
+async function enroll(ctx: Context, session: string, value: unknown, send: typeof sendMail) {
   const get = (owner: Owner) => {
     const draft = pending(ctx, owner, session);
     const info = draft.registration;
@@ -198,7 +199,7 @@ async function enroll(ctx: Context, session: string, value: unknown) {
   }
   const cookie = randomId(),
     recovery = randomId();
-  await ctx.vault.change((state) => {
+  const task = await ctx.vault.change((state) => {
     const { owner } = state;
     if (get(owner).challenge !== info.challenge || owner.active?.key.id === key.id)
       throw new Fault(401, 'passkey_failed');
@@ -209,8 +210,10 @@ async function enroll(ctx: Context, session: string, value: unknown) {
       session: { token: digest(cookie), end: Date.now() + lifetime },
     };
     state.grants = {};
+    return reserveNotice(state, owner.active ? 'recovered' : 'installed');
   });
-  return { body: { recovery }, cookie };
+  const notice = task ? await deliverNotice(ctx, task, send) : 'limited';
+  return { body: { recovery, notice }, cookie };
 }
 
 async function login(ctx: Context, session: string, value: unknown) {
@@ -321,7 +324,7 @@ export async function handleOwner(
       return { body };
     }
     case 'enroll':
-      return enroll(ctx, session, data.response);
+      return enroll(ctx, session, data.response, send);
     case 'loginOptions': {
       const body = await generateAuthenticationOptions({
         rpID,

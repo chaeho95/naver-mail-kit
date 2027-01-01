@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { credentials, requireOwner } from './owner.ts';
+import { reserveNotice, deliverNotice, recentNotices, type NoticeTask } from './notices.ts';
+import type { sendMail } from './smtp.ts';
 import { type Context, type State, Fault, randomId, digest, equal } from './vault.ts';
 
 const read = 'mail:read';
@@ -153,7 +155,7 @@ type Grant = Omit<Consent, 'state' | 'browser'> & {
   accessEnd?: number;
   current?: string;
 };
-export type Grants = { pending?: Consent[]; active?: Grant[]; alerts?: number[] };
+export type Grants = { pending?: Consent[]; active?: Grant[] };
 
 function prune(store: Grants, now: number) {
   store.pending = store.pending?.filter((item) => item.expires > now) ?? [];
@@ -219,22 +221,19 @@ export async function manage(
   data: Record<string, unknown>,
   session: string,
   flow = '',
-  notify?: (
-    account: NonNullable<ReturnType<typeof credentials>>,
-    client: string,
-    prepare: boolean,
-  ) => Promise<void>,
+  notify?: typeof sendMail,
 ): Promise<object> {
-  let alert:
-    | { account: NonNullable<ReturnType<typeof credentials>>; client: string; prepare: boolean }
-    | undefined;
+  let task: NoticeTask | undefined;
   function handle(state: State) {
-    alert = undefined;
+    task = undefined;
     requireOwner(state, session);
     const now = Date.now();
     const { pending, active } = prune(state.grants, now);
     if (action === 'connections') {
-      return { connections: active.map(({ id, client, scopes }) => ({ id, client, scopes })) };
+      return {
+        connections: active.map(({ id, client, scopes }) => ({ id, client, scopes })),
+        notices: recentNotices(state),
+      };
     }
     if (action === 'disconnect') {
       state.grants.active = active.filter((g) => g.id !== data.id);
@@ -275,19 +274,15 @@ export async function manage(
         expires: now + grantLife,
       });
       target.searchParams.set('code', code);
-      const recent = (state.grants.alerts ?? []).filter((time) => time > now - 86400000);
-      const account = credentials(state);
-      if (notify && account && recent.length < 10) {
-        state.grants.alerts = [...recent, now];
-        alert = { account, client, prepare: data.prepare === true };
-      }
+      if (notify)
+        task = reserveNotice(state, 'connected', { client, prepare: data.prepare === true });
     } else throw new Fault(400, 'invalid_request');
     return { redirect: target.href };
   }
   if (action === 'connections' || action === 'consent') return handle(await ctx.vault.read());
   const response = await ctx.vault.change(handle);
   // Never send inside a retryable transaction. An SMTP failure must not repeat consent.
-  if (alert && notify) await notify(alert.account, alert.client, alert.prepare).catch(() => {});
+  if (task && notify) await deliverNotice(ctx, task, notify);
   return response;
 }
 
@@ -348,7 +343,13 @@ function mint(ctx: Context, grant: Grant, now: number) {
   };
 }
 
-async function token(ctx: Context, request: Request, p: URLSearchParams, revoke: boolean) {
+async function token(
+  ctx: Context,
+  request: Request,
+  p: URLSearchParams,
+  revoke: boolean,
+  notify?: typeof sendMail,
+) {
   const client = authenticate(ctx, request, p);
   if (!client) {
     const denied = error('invalid_client', 401);
@@ -382,7 +383,9 @@ async function token(ctx: Context, request: Request, p: URLSearchParams, revoke:
       : !id || !client.refresh
   )
     return error('invalid_grant');
+  let task: NoticeTask | undefined;
   const result = await ctx.vault.change((state) => {
+    task = undefined;
     const now = Date.now();
     const { active } = prune(state.grants, now);
     const grant = active.find((g) => g.id === id);
@@ -401,6 +404,7 @@ async function token(ctx: Context, request: Request, p: URLSearchParams, revoke:
         : !grant.current || !equal(grant.current, digest(refresh))
     ) {
       state.grants.active = active.filter((item) => item !== grant);
+      task = reserveNotice(state, 'replay');
       return;
     }
     if (p.has('scope')) {
@@ -409,6 +413,7 @@ async function token(ctx: Context, request: Request, p: URLSearchParams, revoke:
     }
     return mint(ctx, grant, now);
   });
+  if (task && notify) await deliverNotice(ctx, task, notify);
   if (result === 'invalid_scope') return error(result);
   return result ? Response.json(result, { headers }) : error('invalid_grant');
 }
@@ -458,7 +463,11 @@ async function payload(request: Request) {
   }
 }
 
-export async function oauthRequest(request: Request, ctx: Context): Promise<Response> {
+export async function oauthRequest(
+  request: Request,
+  ctx: Context,
+  notify?: typeof sendMail,
+): Promise<Response> {
   const url = new URL(request.url);
   if (
     url.origin !== ctx.origin ||
@@ -486,5 +495,7 @@ export async function oauthRequest(request: Request, ctx: Context): Promise<Resp
   }
   if (p.size > 32 || new Set(p.keys()).size !== p.size || p.has('access_token'))
     return error('invalid_request');
-  return authorizeRequest ? authorize(ctx, p) : token(ctx, request, p, pathname === '/api/revoke');
+  return authorizeRequest
+    ? authorize(ctx, p)
+    : token(ctx, request, p, pathname === '/api/revoke', notify);
 }

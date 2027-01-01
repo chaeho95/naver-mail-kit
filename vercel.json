@@ -8,6 +8,7 @@
     "api/agent-mcp.js": {
       "maxDuration": 45
     },
+    "api/token.js": { "maxDuration": 45 },
     "api/owner.js": {
       "maxDuration": 60
     }

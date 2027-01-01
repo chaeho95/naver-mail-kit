@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { auth, Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
-import { connectionNotice, webHandler } from '../src/web.ts';
+import { webHandler } from '../src/web.ts';
 import { cloudHandler, resourceHandler } from '../src/vercel.ts';
 import { access, manage, metadata, oauthRequest, hasGrant } from '../src/grants.ts';
 import { randomId, digest, memoryVault } from '../src/vault.ts';
@@ -24,7 +24,8 @@ const google = ['', '-test', '-sandbox'].flatMap((host) =>
 );
 const fake = { login: 'fixture', password: 'fake-secret' };
 const scope = 'mail:read mail:prepare';
-const request = (ctx, path, init) => oauthRequest(new Request(origin + '/api/' + path, init), ctx);
+const request = (ctx, path, init, notify) =>
+  oauthRequest(new Request(origin + '/api/' + path, init), ctx, notify);
 const register = (ctx, options = {}) =>
   request(ctx, 'register', {
     method: 'POST',
@@ -37,7 +38,7 @@ const register = (ctx, options = {}) =>
       ...options,
     }),
   });
-async function fixture(options = {}) {
+async function fixture(options = {}, notify) {
   const secret = randomId(),
     session = randomId(),
     vault = memoryVault();
@@ -95,7 +96,12 @@ async function fixture(options = {}) {
     return { id, code };
   }
   async function post(fields, endpoint = 'token', headers = {}) {
-    return request(ctx, endpoint, { method: 'POST', body: new URLSearchParams(fields), headers });
+    return request(
+      ctx,
+      endpoint,
+      { method: 'POST', body: new URLSearchParams(fields), headers },
+      notify,
+    );
   }
   const exchange = (code, changes = {}, headers = {}) =>
     post(
@@ -269,9 +275,9 @@ test('갱신마다 기존 토큰을 교체하며 재사용과 소유자 연결 �
   assert.equal((await refresh(second.refresh_token)).status, 400);
   assert.equal(await access(ctx, 'Bearer ' + second.access_token), undefined);
   assert.equal(hasGrant(await ctx.vault.read(), id), false);
-  assert.deepEqual(await manage(ctx, 'connections', {}, session), {
-    connections: [{ id: other.id, client: 'Claude', scopes: ['mail:read'] }],
-  });
+  const { connections, notices } = await manage(ctx, 'connections', {}, session);
+  assert.deepEqual(connections, [{ id: other.id, client: 'Claude', scopes: ['mail:read'] }]);
+  assert.equal(notices.length, 1);
   assert.equal((await refresh(third.refresh_token, { scope })).status, 400);
   assert.ok(await access(ctx, 'Bearer ' + third.access_token));
   await manage(ctx, 'disconnect', { id: other.id }, session);
@@ -351,15 +357,10 @@ test('실제 MCP SDK의 자동 등록, PKCE, 토큰 교환과 갱신 후 권한�
   };
   const { ctx, session } = await fixture();
   const notices = [];
-  const web = webHandler(
-      env,
-      ctx,
-      undefined,
-      connectionNotice(async (_, letter) => {
-        notices.push(letter);
-        throw Error('smtp unavailable');
-      }),
-    ),
+  const web = webHandler(env, ctx, undefined, async (_, letter) => {
+      notices.push(letter);
+      throw Error('smtp unavailable');
+    }),
     mcp = cloudHandler(env, ctx),
     discovery = resourceHandler(env);
   async function fetchFn(input, init) {
@@ -435,6 +436,7 @@ test('실제 MCP SDK의 자동 등록, PKCE, 토큰 교환과 갱신 후 권한�
       'AUTHORIZED',
     );
     const first = stored.tokens.access_token;
+    const priorRefresh = stored.tokens.refresh_token;
     assert.equal(await auth(provider, options), 'AUTHORIZED');
     assert.notEqual(stored.tokens.access_token, first);
     const client = new Client({ name: 'mcp-oauth-check', version: '1' });
@@ -454,6 +456,21 @@ test('실제 MCP SDK의 자동 등록, PKCE, 토큰 교환과 갱신 후 권한�
       assert.ok(!JSON.stringify(tools).includes(fake.password));
     } finally {
       await client.close();
+    }
+    if (method === 'none') {
+      const replay = await fetchFn(origin + '/api/token', {
+        method: 'POST',
+        body: new URLSearchParams({
+          grant_type: 'refresh_token',
+          resource,
+          client_id: stored.client.client_id,
+          refresh_token: priorRefresh,
+        }),
+      });
+      assert.equal(replay.status, 400);
+      assert.equal(notices.length, 1);
+      assert.equal(notices.pop().to, fake.login + '@naver.com');
+      assert.equal(await access(ctx, 'Bearer ' + stored.tokens.access_token), undefined);
     }
   }
 });
@@ -489,4 +506,106 @@ test('대기와 연결 수에 상한을 적용하고 만료 또는 해제한 자
   assert.equal(connections.length, 10);
   await manage(ctx, 'disconnect', { id: connections[0].id }, session);
   assert.ok((await act('allow')).redirect);
+});
+
+test('인가 코드와 갱신 토큰 재사용 시 먼저 권한을 폐기하고 본인에게 한 번만 알린다', async () => {
+  for (const kind of ['code', 'refresh']) {
+    const attempts = [];
+    const notify = async (account, letter) => {
+      attempts.push({ account, letter, active: (await ctx.vault.read()).grants.active.length });
+      if (kind === 'refresh') throw Error('fixture-mail-failure');
+    };
+    const { ctx, allow, exchange, refresh, session } = await fixture({}, notify);
+    const { code, id } = await allow();
+    const issued = await (await exchange(code)).json();
+    const wrongId = (await (await register(ctx)).json()).client_id;
+    const current = kind === 'code' ? issued : await (await refresh(issued.refresh_token)).json();
+    assert.equal((await exchange(code, { code_verifier: randomId() })).status, 400);
+    assert.equal((await refresh(issued.refresh_token, { client_id: wrongId })).status, 400);
+    assert.ok(await access(ctx, 'Bearer ' + current.access_token));
+    assert.equal(attempts.length, 0);
+    const replay = () => (kind === 'code' ? exchange(code) : refresh(issued.refresh_token));
+    for (const response of await Promise.all([replay(), replay()])) {
+      assert.equal(response.status, 400);
+      assert.deepEqual(await response.json(), { error: 'invalid_grant' });
+    }
+    assert.equal((await replay()).status, 400);
+    assert.equal(await access(ctx, 'Bearer ' + current.access_token), undefined);
+    assert.equal(attempts.length, 1);
+    assert.equal(attempts[0].active, 0);
+    assert.deepEqual(attempts[0].account, fake);
+    assert.equal(attempts[0].letter.to, fake.login + '@naver.com');
+    const { connections, notices } = await manage(ctx, 'connections', {}, session);
+    assert.deepEqual(connections, []);
+    assert.equal(notices.length, 1);
+    assert.equal(notices[0].kind, 'replay');
+    assert.equal(notices[0].delivery, kind === 'refresh' ? 'failed' : 'sent');
+    const exposed = JSON.stringify([notices, attempts[0].letter]);
+    for (const value of [
+      fake.password,
+      session,
+      code,
+      id,
+      issued.refresh_token,
+      current.refresh_token,
+      current.access_token,
+      'fixture-mail-failure',
+    ]) {
+      assert.ok(!exposed.includes(value));
+    }
+  }
+});
+
+test('재사용 경보 예약 트랜잭션이 충돌하면 재시도에서 취소된 알림을 발송하지 않는다', async () => {
+  const attempts = [];
+  const { ctx, allow, exchange } = await fixture({}, async (_, letter) => {
+    attempts.push(letter);
+  });
+  const { code } = await allow();
+  assert.equal((await exchange(code)).status, 200);
+  const change = ctx.vault.change;
+  ctx.vault.change = async (fn) => {
+    // 다른 인스턴스가 이미 연결을 폐기한 상황으로 CAS를 재시도한다.
+    fn(await ctx.vault.read());
+    await change((s) => {
+      s.grants.active = [];
+    });
+    return change(fn);
+  };
+  assert.equal((await exchange(code)).status, 400);
+  assert.deepEqual(attempts, []);
+});
+
+test('재사용 경보 메일 발송 간격과 일일 한도에 관계없이 해당 연결은 즉시 차단한다', async (t) => {
+  const start = Date.now();
+  let now = start;
+  t.mock.method(Date, 'now', () => now);
+  const notifications = [];
+  const { ctx, session, allow, exchange } = await fixture({}, async (_, letter) => {
+    notifications.push(letter);
+  });
+  for (const [elapsed, count] of [
+    [0, 1],
+    [59999, 1],
+    [60000, 2],
+    [120000, 3],
+    [180000, 4],
+    [240000, 5],
+    [300000, 5],
+    [86400001, 6],
+  ]) {
+    now = start + elapsed;
+    await ctx.vault.change((s) => {
+      s.owner.session.end = now + 900000;
+    });
+    const { code } = await allow();
+    const issued = await (await exchange(code)).json();
+    assert.equal((await exchange(code)).status, 400);
+    assert.equal(await access(ctx, 'Bearer ' + issued.access_token), undefined);
+    assert.equal(notifications.length, count);
+    if (elapsed === 300000) {
+      const { notices } = await manage(ctx, 'connections', {}, session);
+      assert.equal(notices[0].delivery, 'limited');
+    }
+  }
 });

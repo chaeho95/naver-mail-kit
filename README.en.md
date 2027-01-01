@@ -31,6 +31,8 @@ This project **does not provide a hosted MCP server**. Deploy in your own Vercel
 
 Start with a [folder check](https://chaeho95.github.io/naver-mail-mcp/#en/practice). Your AI can receive real mailbox data. To move mail, change read status or send a message, enable requests and **[approve on your own site within 15 minutes](https://chaeho95.github.io/naver-mail-mcp/#en/approval)**.
 
+Your verified Naver address receives installation confirmation and alerts for repeated authentication failures or OAuth credential reuse.
+
 [Cost and security](https://chaeho95.github.io/naver-mail-mcp/#en/security) | [Disconnect or recover](https://chaeho95.github.io/naver-mail-mcp/#en/help) | [Verification](VERIFICATION.md)
 
 Personal, non-commercial use can start within free quotas. AI plans are separate. These steps refer to the latest web version on GitHub. Earlier releases lack built-in sign-in.

@@ -1,2 +1,3 @@
 import { webHandler } from '../dist/web.js';
-export default { fetch: webHandler(process.env) };
+import { sendMail } from '../dist/smtp.js';
+export default { fetch: webHandler(process.env, undefined, undefined, sendMail) };

@@ -1,3 +1,4 @@
+import { accessMonitor } from './notices.ts';
 import { checkAction } from './actions.ts';
 import { changeMail, inspectMail } from './imap-actions.ts';
 import { sendMail } from './smtp.ts';
@@ -190,29 +191,13 @@ async function bounded(request: Request) {
   });
 }
 
-export function connectionNotice(send = sendMail): NonNullable<Parameters<typeof manage>[5]> {
-  return async (account, client, prepare) => {
-    const scope = prepare ? '조회 및 변경 요청 / Read and request changes' : '조회 / Read';
-    await send(account, {
-      to: account.login + '@naver.com',
-      subject: 'Naver Mail MCP 보안 알림',
-      text:
-        client +
-        ' 연결을 허용했습니다. / Connection approved for ' +
-        client +
-        '.\n' +
-        scope +
-        '\n본인이 아니라면 즐겨찾기에 저장한 서버에서 연결을 해제하고 네이버 앱 비밀번호를 폐기하세요.\nIf unexpected, disconnect from your bookmarked server and revoke your Naver app password.',
-    });
-  };
-}
-
 export function webHandler(
   env: NodeJS.ProcessEnv,
   ctx = configuration(env),
   owner = handleOwner,
   notify?: Parameters<typeof manage>[5],
 ) {
+  const rejected = accessMonitor(ctx, notify);
   let minute = 0,
     count = 0;
   return async function handle(request: Request): Promise<Response> {
@@ -255,7 +240,7 @@ export function webHandler(
       }
       if (++count > 90) throw new Fault(429, 'rate_limit');
       if (path !== '/api/owner') {
-        const result = await oauthRequest(request, ctx);
+        const result = await oauthRequest(request, ctx, notify);
         for (const [key, value] of Object.entries(headers)) result.headers.set(key, value);
         return result;
       }
@@ -286,6 +271,11 @@ export function webHandler(
       const result = await owner(ctx, action, data, session);
       return json(result.body, 200, result.cookie);
     } catch (e) {
+      if (
+        e instanceof Fault &&
+        ['invalid_setup', 'invalid_recovery', 'passkey_failed', 'already_setup'].includes(e.code)
+      )
+        await rejected();
       return e instanceof Fault
         ? json({ error: e.code }, e.status)
         : json({ error: 'unavailable' }, 503);

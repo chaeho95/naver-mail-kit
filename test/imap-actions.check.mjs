@@ -321,3 +321,15 @@ test('자체 인증 메일은 본문 다운로드 전에 차단한다', async (t
   assert.equal(await messageText(account, ref), '[민감 정보 보호]');
   assert.equal(m.download.callCount(), 0);
 });
+
+test('설치 확인과 비정상 접근 경보를 메일 도구로 다운로드하지 않는다', async (t) => {
+  const m = mockImap(t, {
+    fetchOne: async () => ({
+      uid: 21,
+      envelope: { subject: '[Naver Mail MCP] 보안 알림 - 설치 및 패스키 등록 완료' },
+      bodyStructure: plain,
+    }),
+  });
+  assert.equal(await messageText(account, ref), '[민감 정보 보호]');
+  assert.equal(m.download.callCount(), 0);
+});

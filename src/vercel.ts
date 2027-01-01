@@ -4,6 +4,8 @@ import { mailServer } from './mcp.ts';
 import { apiPath, metadataRoot, metadata, challenge, oauthConfig, oauthVerifier } from './oauth.ts';
 import type { Credentials } from './mail.ts';
 import { access } from './grants.ts';
+import { accessMonitor } from './notices.ts';
+import type { sendMail } from './smtp.ts';
 import { builtIn, configuration, Fault, type Context } from './vault.ts';
 import { webWorkflow } from './web.ts';
 
@@ -139,7 +141,12 @@ export function resourceHandler(env: NodeJS.ProcessEnv) {
 }
 
 // Vercel은 TLS를 종료한다. 로컬 인증서, 파일 저장소, 백그라운드 타이머를 사용하지 않는다.
-export function cloudHandler(env: NodeJS.ProcessEnv, ctx = configuration(env)) {
+export function cloudHandler(
+  env: NodeJS.ProcessEnv,
+  ctx = configuration(env),
+  notify?: typeof sendMail,
+) {
+  const rejected = accessMonitor(ctx, notify);
   const verify = oauthVerifier();
   let active = 0;
   return async function handle(request: Request): Promise<Response> {
@@ -156,8 +163,10 @@ export function cloudHandler(env: NodeJS.ProcessEnv, ctx = configuration(env)) {
       const auth = h.get('authorization') ?? '';
       try {
         const grant = await access(ctx, auth);
-        if (!grant)
+        if (!grant) {
+          if (auth) await rejected();
           return deny(401, challenge(localIssuer(ctx), auth ? 'invalid_token' : undefined));
+        }
         return await serve(
           request,
           grant.credentials,
