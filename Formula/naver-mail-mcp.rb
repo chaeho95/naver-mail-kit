@@ -2,10 +2,9 @@ class NaverMailMcp < Formula
   desc "Connect your AI to a self-hosted Naver Mail MCP server"
   homepage "https://github.com/chaeho95/naver-mail-mcp"
   url "https://github.com/chaeho95/naver-mail-mcp.git",
-      revision: "f4adea94910934ea57e4670cdbfed870d72aca4a"
-  version "0.3.0-preview.6"
+      revision: "45a6f7254fd9e23bea9dfa7e9b128703a3cad532"
+  version "0.4.0-preview.1"
   license "MIT"
-  revision 1
 
   depends_on "node@24"
 
@@ -37,13 +36,16 @@ class NaverMailMcp < Formula
       exec "#{node}/node" --preserve-symlinks-main "#{opt_libexec}/dist/cli.js" "$@"
     SH
     (bin/"nmail-mcp").chmod 0755
+    bin.install_symlink "nmail-mcp" => "naver-mail-kit"
   end
 
   test do
     assert_match "Practice mailbox folder check passed", shell_output("#{bin}/nmail-mcp check --lang en")
     entry = JSON.parse(shell_output("#{bin}/nmail-mcp config --write")).fetch("mcpServers").fetch("naver-mail")
     assert_equal %w[stdio --write], entry.fetch("args").drop(1)
-    assert_equal 7, entry.fetch("enabledTools").size
+    expected_tools = %w[get_message list_folders prepare_move prepare_read prepare_send recent_messages select_messages]
+    assert_equal expected_tools, entry.fetch("enabledTools").sort
+    assert_match "nmail-mcp #{version}", shell_output("#{bin}/naver-mail-kit help")
     system entry.fetch("command"), entry.fetch("args").first, "check"
     system bin/"nmail-mcp", "site"
     assert_path_exists testpath/"index.html"
