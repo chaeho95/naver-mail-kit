@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'"
+    />
+    <title>내 서버 | Naver Mail MCP</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong>
+        <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#08644e" />
+          <path d="M6 10h24v16H6z" fill="#b5f5cf" />
+          <path d="m6 11 12 9 12-9" fill="none" stroke="#08644e" stroke-width="2" />
+        </svg>
+        Naver Mail MCP
+      </strong>
+      <button id="language" type="button" lang="en">English</button>
+    </header>
+    <main>
+      <div id="screen">
+        <noscript>브라우저에서 JavaScript를 켜세요. Enable JavaScript to continue.</noscript>
+      </div>
+      <p id="status" role="status"></p>
+      <p id="error" role="alert" tabindex="-1"></p>
+    </main>
+    <footer>
+      <span id="server"></span>
+      <a id="guide" rel="noreferrer" target="_blank">도움말 ↗</a>
+    </footer>
+  </body>
+</html>

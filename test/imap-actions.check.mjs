@@ -246,7 +246,7 @@ test('본문은 읽기 전용으로 중첩된 평문 파트만 MIME 디코딩한
   assert.deepEqual(m.mailboxOpen.calls[0].arguments, ['INBOX', { readOnly: true }]);
   assert.deepEqual(m.fetchOne.calls[0].arguments, [
     21,
-    { uid: true, bodyStructure: true },
+    { uid: true, bodyStructure: true, envelope: true },
     { uid: true },
   ]);
   assert.deepEqual(m.download.calls[0].arguments, [
@@ -308,4 +308,16 @@ test('시간 초과 후 뒤늦게 UID 조회가 완료되어도 변경을 실행
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(m.messageMove.callCount(), 0);
   assert.equal(m.close.callCount(), 1);
+});
+
+test('자체 인증 메일은 본문 다운로드 전에 차단한다', async (t) => {
+  const m = mockImap(t, {
+    fetchOne: async () => ({
+      uid: 21,
+      envelope: { subject: 'Naver Mail MCP 이메일 인증' },
+      bodyStructure: plain,
+    }),
+  });
+  assert.equal(await messageText(account, ref), '[민감 정보 보호]');
+  assert.equal(m.download.callCount(), 0);
 });

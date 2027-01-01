@@ -70,7 +70,7 @@ function chapters(lang) {
   const html = {
     overview: '',
     ...document('CONNECT', ['chatgpt-web', 'claude-web', 'gemini-web', 'practice']),
-    ...document('HOSTING', ['vercel', 'oauth', 'bearer']),
+    ...document('HOSTING', ['vercel', 'oauth', 'security']),
     ...document('NAVER', ['naver', 'approval', 'help']),
   };
   const pages = [];
@@ -84,13 +84,13 @@ function chapters(lang) {
   for (const name of ['ChatGPT', 'Claude', 'Gemini'])
     add(name.toLowerCase() + '-web', name, 'overview', 'vercel');
   group = t('내 서버 설정', 'Set up your server');
-  add('vercel', 'Vercel', 'overview', 'oauth');
-  add('oauth', t('OAuth 로그인', 'OAuth sign-in'), 'vercel', 'practice');
-  add('bearer', t('Claude 연결 키', 'Key for Claude'), 'vercel', 'practice');
+  add('vercel', t('Vercel에 배포', 'Deploy on Vercel'), 'overview', 'naver');
+  add('naver', t('네이버와 패스키 등록', 'Naver and passkey'), 'vercel', 'oauth');
+  add('oauth', t('AI 권한 선택', 'AI permissions'), 'naver', 'practice');
+  add('security', t('비용과 보안', 'Costs and security'), 'vercel', 'help');
   group = t('메일 사용', 'Use your mail');
-  add('practice', t('연습 메일 확인', 'Check sample mail'), 'overview', 'naver');
-  add('naver', t('네이버 계정 연결', 'Connect your account'), 'practice', 'approval');
-  add('approval', t('변경 및 발송 승인', 'Approve changes and sends'), 'naver', 'help');
+  add('practice', t('연결 확인', 'Check connection'), 'oauth', 'approval');
+  add('approval', t('변경 및 발송 승인', 'Approve changes and sends'), 'practice', 'help');
   add('help', t('문제 해결 및 연결 해제', 'Troubleshoot and disconnect'), 'approval', 'overview');
   return pages;
 }

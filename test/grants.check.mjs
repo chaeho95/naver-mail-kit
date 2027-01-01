@@ -1,0 +1,492 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
+import { auth, Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
+import { connectionNotice, webHandler } from '../src/web.ts';
+import { cloudHandler, resourceHandler } from '../src/vercel.ts';
+import { access, manage, metadata, oauthRequest, hasGrant } from '../src/grants.ts';
+import { randomId, digest, memoryVault } from '../src/vault.ts';
+
+const origin = 'https://fixture.vercel.app';
+const resource = origin + '/api/agent-mcp';
+const claude = 'https://claude.ai/api/mcp/auth_callback';
+const chatgpt = 'https://chatgpt.com/connector_platform_oauth_redirect';
+const dynamic = 'https://chatgpt.com/connector/oauth/id-0001';
+const google = ['', '-test', '-sandbox'].flatMap((host) =>
+  ['r', 'a'].map(
+    (path) =>
+      'https://oauth-redirect' +
+      host +
+      '.googleusercontent.com/' +
+      path +
+      '/user_bound_custom-mcp-fixture',
+  ),
+);
+const fake = { login: 'fixture', password: 'fake-secret' };
+const scope = 'mail:read mail:prepare';
+const request = (ctx, path, init) => oauthRequest(new Request(origin + '/api/' + path, init), ctx);
+const register = (ctx, options = {}) =>
+  request(ctx, 'register', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      client_name: 'untrusted',
+      redirect_uris: [claude],
+      grant_types: ['authorization_code', 'refresh_token'],
+      token_endpoint_auth_method: 'none',
+      ...options,
+    }),
+  });
+async function fixture(options = {}) {
+  const secret = randomId(),
+    session = randomId(),
+    vault = memoryVault();
+  const ctx = {
+    origin,
+    vault,
+    sign: (input) => createHmac('sha256', secret).update(input).digest('base64url'),
+  };
+  await vault.change((s) => {
+    s.owner = {
+      active: { account: fake },
+      session: { token: digest(session), end: Date.now() + 900000 },
+    };
+  });
+  const response = await register(ctx, options);
+  assert.equal(response.status, 201);
+  const client = await response.json();
+  const { client_id, client_secret, redirect_uris } = client;
+  const code_verifier = randomId(),
+    redirect_uri = redirect_uris[0];
+  const state = randomId().repeat(32);
+  const params = {
+    response_type: 'code',
+    client_id,
+    resource,
+    redirect_uri,
+    state,
+    code_challenge_method: 'S256',
+    code_challenge: digest(code_verifier),
+  };
+  async function authorize(overrides = {}) {
+    return request(ctx, 'authorize?' + new URLSearchParams({ ...params, ...overrides }));
+  }
+  async function consent(overrides = {}) {
+    const response = await authorize(overrides);
+    assert.equal(response.status, 302);
+    const id = new URL(response.headers.get('location')).searchParams.get('consent');
+    const cookie = response.headers.get('set-cookie');
+    assert.match(
+      cookie,
+      /^__Host-nmail-flow=[A-Za-z0-9_-]{43}; HttpOnly; Secure; Path=\/; SameSite=Lax; Max-Age=300$/,
+    );
+    const flow = cookie.split(';')[0].split('=')[1];
+    const act = (action, data = {}, browser = flow) =>
+      manage(ctx, action, { id, ...data }, session, browser);
+    return { act, id };
+  }
+  async function allow(prepare = false) {
+    const { act, id } = await consent();
+    const callback = new URL((await act('allow', { prepare })).redirect);
+    assert.equal(callback.origin + callback.pathname, redirect_uri);
+    assert.equal(callback.searchParams.get('iss'), origin);
+    assert.equal(callback.searchParams.get('state'), state);
+    const code = callback.searchParams.get('code');
+    return { id, code };
+  }
+  async function post(fields, endpoint = 'token', headers = {}) {
+    return request(ctx, endpoint, { method: 'POST', body: new URLSearchParams(fields), headers });
+  }
+  const exchange = (code, changes = {}, headers = {}) =>
+    post(
+      {
+        client_id,
+        grant_type: 'authorization_code',
+        resource,
+        code_verifier,
+        redirect_uri,
+        code,
+        ...changes,
+      },
+      'token',
+      headers,
+    );
+  const refresh = (refresh_token, changes = {}) =>
+    post({ client_id, grant_type: 'refresh_token', resource, refresh_token, ...changes });
+  return {
+    ctx,
+    allow,
+    exchange,
+    authorize,
+    consent,
+    post,
+    client_id,
+    client_secret,
+    session,
+    refresh,
+  };
+}
+
+test('등록된 공급자만 허용하고 DCR의 이름, 외부 링크와 미등록 주소를 신뢰하지 않는다', async () => {
+  const as = metadata(origin);
+  assert.equal(as.issuer, origin);
+  assert.equal(as.authorization_response_iss_parameter_supported, true);
+  assert.deepEqual(as.code_challenge_methods_supported, ['S256']);
+  for (const [label, redirect_uris] of [
+    ['Gemini', google],
+    ['Claude', [claude]],
+    ['ChatGPT', [chatgpt]],
+    ['ChatGPT', [dynamic]],
+  ]) {
+    const { ctx, authorize, consent, client_id } = await fixture({ redirect_uris });
+    for (const redirect_uri of redirect_uris) {
+      const { act } = await consent({ redirect_uri, scope });
+      assert.deepEqual(await act('consent'), {
+        client: label,
+        redirect: redirect_uri,
+        scopes: scope.split(' '),
+      });
+      const target = new URL((await act('deny')).redirect);
+      assert.equal(target.searchParams.get('error'), 'access_denied');
+      assert.equal(target.searchParams.get('iss'), origin);
+      assert.equal(target.searchParams.has('code'), false);
+      await assert.rejects(act('allow'), { code: 'consent_expired' });
+    }
+    for (const redirect_uri of [dynamic + 'x', google[0] + 'x', claude + '?next=1']) {
+      const rejected = await authorize({ redirect_uri });
+      assert.equal(rejected.status, 400);
+      assert.equal(rejected.headers.get('location'), null);
+    }
+    assert.equal((await authorize({ client_id: client_id + 'x' })).status, 400);
+    assert.deepEqual((await ctx.vault.read()).grants.active, []);
+  }
+  const { ctx } = await fixture();
+  for (const uris of [
+    [],
+    [claude, chatgpt],
+    [claude + '#'],
+    [claude + '@not.example'],
+    ['https://chatgpt.com:443/connector_platform_oauth_redirect'],
+    ['https://chatgpt.com/connector/oauth/id%2Fextra'],
+    ['https://oauth-redirect.googleusercontent.com/r/another-project'],
+    ['http://localhost/'],
+    ['https://not.example/'],
+  ])
+    assert.equal((await register(ctx, { redirect_uris: uris })).status, 400);
+  assert.equal((await register(ctx, { grant_types: ['client_credentials'] })).status, 400);
+  assert.equal((await register(ctx, { scope: 'mail:any' })).status, 400);
+});
+
+test('소유자 세션, 브라우저, 요청 범위를 모두 검증하고 동의 1회만 처리한다', async () => {
+  const { ctx, authorize, consent, exchange, client_id } = await fixture({ scope: 'mail:read' });
+  for (const invalid of [
+    { resource: '' },
+    { resource: origin },
+    { response_type: 'token' },
+    { code_challenge: 'short' },
+    { code_challenge_method: 'plain' },
+    { scope },
+    { state: '' },
+  ]) {
+    assert.equal((await authorize(invalid)).status, 400);
+  }
+  const { act, id } = await consent();
+  await assert.rejects(manage(ctx, 'allow', { id }, 'unknown'), { code: 'unauthorized' });
+  await assert.rejects(act('allow', {}, randomId()), { code: 'consent_expired' });
+  await assert.rejects(act('allow', { prepare: true }), { code: 'invalid_scope' });
+  const callback = await act('allow');
+  await assert.rejects(act('allow'), { code: 'consent_expired' });
+  const code = new URL(callback.redirect).searchParams.get('code');
+  const wrongId = (await (await register(ctx)).json()).client_id;
+  assert.notEqual(client_id, wrongId);
+  for (const args of [
+    { client_id: wrongId },
+    { redirect_uri: chatgpt },
+    { code_verifier: randomId() },
+    { resource: origin },
+    { scope },
+    { grant_type: 'password' },
+  ]) {
+    assert.equal((await exchange(code, args)).status, 400);
+  }
+  const issued = await exchange(code);
+  assert.equal(issued.status, 200);
+  assert.match(issued.headers.get('cache-control'), /no-store/);
+  const token = await issued.json();
+  assert.equal(token.scope, 'mail:read');
+  assert.equal(token.expires_in, 900);
+  assert.equal(hasGrant(await ctx.vault.read(), id), false);
+  assert.equal((await exchange(code)).status, 400);
+  assert.equal(await access(ctx, 'Bearer ' + token.access_token), undefined);
+});
+
+test('인증 방식과 시크릿을 고정하고 받은 토큰으로 해당 연결만 폐기한다', async () => {
+  for (const mode of ['client_secret_post', 'client_secret_basic']) {
+    const { ctx, post, exchange, allow, client_id, client_secret } = await fixture({
+      token_endpoint_auth_method: mode,
+    });
+    const { code } = await allow();
+    const basic = {
+      authorization: 'Basic ' + Buffer.from(client_id + ':' + client_secret).toString('base64'),
+    };
+    const secret = { client_secret };
+    const useBasic = mode === 'client_secret_basic';
+    const fields = useBasic ? {} : secret;
+    const headers = useBasic ? basic : {};
+    assert.equal((await exchange(code)).status, 401);
+    assert.equal((await exchange(code, { client_secret: randomId() })).status, 401);
+    assert.equal((await exchange(code, secret, basic)).status, 401);
+    assert.equal((await exchange(code, useBasic ? secret : {}, useBasic ? {} : basic)).status, 401);
+    const response = await exchange(code, fields, headers);
+    assert.equal(response.status, 200);
+    const token = await response.json();
+    assert.ok(await access(ctx, 'Bearer ' + token.access_token));
+    assert.equal(
+      (await post({ client_id, ...fields, token: token.refresh_token }, 'revoke', headers)).status,
+      200,
+    );
+    assert.equal(await access(ctx, 'Bearer ' + token.access_token), undefined);
+  }
+});
+
+test('갱신마다 기존 토큰을 교체하며 재사용과 소유자 연결 해제는 즉시 반영한다', async () => {
+  const { ctx, allow, exchange, refresh, session } = await fixture();
+  const { code, id } = await allow(true);
+  const first = await (await exchange(code)).json();
+  const authorization = await access(ctx, 'Bearer ' + first.access_token);
+  assert.deepEqual(authorization, { id, scopes: scope.split(' '), credentials: fake });
+  assert.equal(hasGrant(await ctx.vault.read(), id), true);
+  assert.equal(await access(ctx, 'Bearer ' + first.refresh_token), undefined);
+  assert.equal((await refresh(first.access_token)).status, 400);
+  assert.equal((await refresh(first.refresh_token, { resource: origin })).status, 400);
+  const second = await (await refresh(first.refresh_token)).json();
+  assert.notEqual(first.refresh_token, second.refresh_token);
+  assert.equal(await access(ctx, 'Bearer ' + first.access_token), undefined);
+  assert.ok(await access(ctx, 'Bearer ' + second.access_token));
+  const other = await allow();
+  const third = await (await exchange(other.code)).json();
+  assert.equal((await refresh(first.refresh_token)).status, 400);
+  assert.equal((await refresh(second.refresh_token)).status, 400);
+  assert.equal(await access(ctx, 'Bearer ' + second.access_token), undefined);
+  assert.equal(hasGrant(await ctx.vault.read(), id), false);
+  assert.deepEqual(await manage(ctx, 'connections', {}, session), {
+    connections: [{ id: other.id, client: 'Claude', scopes: ['mail:read'] }],
+  });
+  assert.equal((await refresh(third.refresh_token, { scope })).status, 400);
+  assert.ok(await access(ctx, 'Bearer ' + third.access_token));
+  await manage(ctx, 'disconnect', { id: other.id }, session);
+  assert.equal(await access(ctx, 'Bearer ' + third.access_token), undefined);
+  assert.equal((await refresh(third.refresh_token)).status, 400);
+});
+
+test('5분 동의, 60초 인가 코드, 15분 액세스, 30일 갱신 만료를 연장하지 않는다', async (t) => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const { ctx, allow, consent, exchange, refresh } = await fixture();
+  const { act } = await consent();
+  now += 300000;
+  await assert.rejects(act('allow'), { code: 'consent_expired' });
+  await assert.rejects(allow(), { code: 'unauthorized' });
+  await ctx.vault.change((s) => {
+    s.owner.session.end = now + 900000;
+  });
+  const expired = await allow();
+  now += 60000;
+  assert.equal((await exchange(expired.code)).status, 400);
+  const { code } = await allow();
+  const item = await (await exchange(code)).json();
+  now += 900000;
+  assert.equal(await access(ctx, 'Bearer ' + item.access_token), undefined);
+  const next = await (await refresh(item.refresh_token)).json();
+  assert.ok(await access(ctx, 'Bearer ' + next.access_token));
+  now += 30 * 86400000 - 900000;
+  assert.equal((await refresh(next.refresh_token)).status, 400);
+  const stateless = await fixture({ grant_types: ['authorization_code'] });
+  const result = await (await stateless.exchange((await stateless.allow()).code)).json();
+  assert.equal(result.refresh_token, undefined);
+  assert.ok(result.access_token);
+});
+
+test('미등록 호스트, 잘못된 요청 형식, 변조한 토큰은 저장소 접근 없이 거절한다', async () => {
+  const { ctx, allow, exchange, refresh } = await fixture();
+  const { code } = await allow();
+  const { access_token, refresh_token } = await (await exchange(code)).json();
+  ctx.vault = {};
+  assert.equal((await register(ctx)).status, 201);
+  for (const token of [
+    '',
+    access_token.slice(1),
+    access_token + 'x',
+    'a.' + randomId() + '.' + randomId() + '.' + randomId(),
+  ]) {
+    assert.equal(await access(ctx, 'Bearer ' + token), undefined);
+  }
+  assert.equal(
+    await access({ ...ctx, origin: 'https://other.vercel.app' }, 'Bearer ' + access_token),
+    undefined,
+  );
+  assert.equal(
+    (await exchange('c.' + randomId() + '.' + randomId() + '.' + randomId())).status,
+    400,
+  );
+  assert.equal((await refresh(refresh_token.slice(0, -2) + '??')).status, 400);
+  assert.equal((await request(ctx, 'token')).status, 405);
+  assert.equal((await request(ctx, 'authorize?code=a&code=b')).status, 400);
+  assert.equal((await request(ctx, 'register', { method: 'POST', body: '{}' })).status, 415);
+  assert.equal((await register(ctx, { client_name: 'a'.repeat(8192) })).status, 413);
+  assert.equal(
+    (await request(ctx, 'register', { method: 'POST', headers: { host: 'other.example' } })).status,
+    400,
+  );
+});
+
+test('실제 MCP SDK의 자동 등록, PKCE, 토큰 교환과 갱신 후 권한별 도구 목록까지 외부 통신 없이 확인한다', async () => {
+  const env = {
+    NMAIL_AUTH: 'builtin',
+    VERCEL_ENV: 'production',
+    VERCEL_PROJECT_PRODUCTION_URL: new URL(origin).host,
+    NMAIL_VAULT_KEY: Buffer.from(randomId(), 'base64url').toString('hex'),
+    UPSTASH_REDIS_REST_URL: 'https://fixture.upstash.io',
+    UPSTASH_REDIS_REST_TOKEN: randomId(),
+  };
+  const { ctx, session } = await fixture();
+  const notices = [];
+  const web = webHandler(
+      env,
+      ctx,
+      undefined,
+      connectionNotice(async (_, letter) => {
+        notices.push(letter);
+        throw Error('smtp unavailable');
+      }),
+    ),
+    mcp = cloudHandler(env, ctx),
+    discovery = resourceHandler(env);
+  async function fetchFn(input, init) {
+    const req = new Request(input, init);
+    assert.equal(new URL(req.url).origin, origin);
+    if (req.url === resource) return mcp(req);
+    if (req.url.includes('/.well-known/oauth-protected-resource')) return discovery(req);
+    return web(req);
+  }
+  for (const [redirect_uris, method, prepare] of [
+    [[claude], 'none', true],
+    [[chatgpt], 'client_secret_post', false],
+    [google, 'client_secret_basic', true],
+    [[dynamic], undefined, false],
+  ]) {
+    const stored = {};
+    const state = method ? randomId() : null;
+    const provider = {
+      redirectUrl: redirect_uris[0],
+      clientMetadata: { redirect_uris, token_endpoint_auth_method: method },
+      ...(state ? { state: () => state } : {}),
+      clientInformation: () => stored.client,
+      saveClientInformation: (value) => {
+        stored.client = value;
+      },
+      codeVerifier: () => stored.verifier,
+      saveCodeVerifier: (value) => {
+        stored.verifier = value;
+      },
+      discoveryState: () => stored.discovery,
+      saveDiscoveryState: (value) => {
+        stored.discovery = value;
+      },
+      tokens: () => stored.tokens,
+      saveTokens: (value) => {
+        stored.tokens = value;
+      },
+      redirectToAuthorization: (value) => {
+        stored.url = value;
+      },
+    };
+    const options = { serverUrl: resource, fetchFn };
+    assert.equal(await auth(provider, options), 'REDIRECT');
+    assert.equal(stored.url.searchParams.get('scope'), scope);
+    assert.equal(stored.url.searchParams.get('resource'), resource);
+    const consent = await fetchFn(stored.url);
+    assert.equal(consent.status, 302);
+    const id = new URL(consent.headers.get('location')).searchParams.get('consent');
+    const flow = consent.headers.get('set-cookie').split(';')[0];
+    const allow = await fetchFn(origin + '/api/owner', {
+      method: 'POST',
+      headers: {
+        origin,
+        'content-type': 'application/json',
+        cookie: flow + '; __Host-nmail-owner=' + session,
+      },
+      body: JSON.stringify({ action: 'allow', id, prepare }),
+    });
+    assert.equal(allow.status, 200);
+    assert.equal(notices.length, 1);
+    const letter = notices.pop();
+    assert.equal(letter.to, fake.login + '@naver.com');
+    assert.ok(!JSON.stringify(letter).includes(fake.password));
+    assert.ok(!JSON.stringify(letter).includes(id));
+    const params = new URL((await allow.json()).redirect).searchParams;
+    assert.equal(params.get('state'), state);
+    assert.equal(
+      await auth(provider, {
+        ...options,
+        authorizationCode: params.get('code'),
+        iss: params.get('iss'),
+      }),
+      'AUTHORIZED',
+    );
+    const first = stored.tokens.access_token;
+    assert.equal(await auth(provider, options), 'AUTHORIZED');
+    assert.notEqual(stored.tokens.access_token, first);
+    const client = new Client({ name: 'mcp-oauth-check', version: '1' });
+    try {
+      await client.connect(
+        new StreamableHTTPClientTransport(new URL(resource), {
+          fetch: fetchFn,
+          authProvider: provider,
+        }),
+      );
+      const { tools } = await client.listTools();
+      assert.ok(tools.some((tool) => tool.name === 'list_folders'));
+      assert.equal(
+        tools.some((tool) => tool.name.includes('send')),
+        prepare,
+      );
+      assert.ok(!JSON.stringify(tools).includes(fake.password));
+    } finally {
+      await client.close();
+    }
+  }
+});
+
+test('동시 코드 교환과 갱신은 한 번만 성공하고 재사용된 연결을 닫는다', async () => {
+  const { ctx, allow, exchange, refresh } = await fixture();
+  const { code } = await allow();
+  const codes = await Promise.all([exchange(code), exchange(code)]);
+  assert.deepEqual(codes.map((r) => r.status).sort(), [200, 400]);
+  const first = await codes.find((r) => r.ok).json();
+  assert.equal(await access(ctx, 'Bearer ' + first.access_token), undefined);
+  const { refresh_token } = await (await exchange((await allow()).code)).json();
+  const refreshed = await Promise.all([refresh(refresh_token), refresh(refresh_token)]);
+  assert.deepEqual(refreshed.map((r) => r.status).sort(), [200, 400]);
+  const second = await refreshed.find((r) => r.ok).json();
+  assert.equal(await access(ctx, 'Bearer ' + second.access_token), undefined);
+});
+
+test('대기와 연결 수에 상한을 적용하고 만료 또는 해제한 자리를 다시 쓴다', async (t) => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const { ctx, authorize, session, allow, consent, exchange } = await fixture();
+  for (let i = 0; i < 6; i++) assert.equal((await authorize()).status, 302);
+  await assert.rejects(authorize(), { status: 429 });
+  now += 300000;
+  await ctx.vault.change((s) => {
+    s.owner.session.end = now + 900000;
+  });
+  for (let i = 0; i < 10; i++) assert.equal((await exchange((await allow()).code)).status, 200);
+  const { act } = await consent();
+  await assert.rejects(act('allow'), { code: 'connection_limit' });
+  const { connections } = await manage(ctx, 'connections', {}, session);
+  assert.equal(connections.length, 10);
+  await manage(ctx, 'disconnect', { id: connections[0].id }, session);
+  assert.ok((await act('allow')).redirect);
+});

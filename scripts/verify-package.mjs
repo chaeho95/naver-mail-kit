@@ -29,10 +29,7 @@ function checkGuides(files) {
     if (/^package\/docs\/HOSTING(?:\.ko)?\.md$/u.test(entry)) {
       assert.ok(guide.includes('https://vercel.com/new/clone?repository-url='), entry);
       assert.ok(guide.includes('/api/agent-mcp'), entry);
-      assert.ok(
-        guide.includes('/releases/download/v' + pkg.version + '/naver-mail-mcp.tgz'),
-        entry,
-      );
+      assert.ok(guide.includes('NMAIL_VAULT_KEY') && guide.includes('NMAIL_SETUP_CODE'), entry);
       assert.doesNotMatch(guide, /^\s*npm (?:install|exec|pack) .*@chaeho95\//mu);
     }
   }
@@ -85,6 +82,10 @@ try {
         'state',
         'tls',
         'vercel',
+        'web',
+        'grants',
+        'owner',
+        'vault',
       ].map((name) => 'dist/' + name + '.js'),
     ]
       .map((f) => 'package/' + f)

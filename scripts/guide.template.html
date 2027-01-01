@@ -714,13 +714,7 @@
             .map(({ id, title }) =>
               link(
                 id,
-                '<b>' +
-                  title +
-                  '</b><span>' +
-                  (id === 'claude-web'
-                    ? t('고정 키 또는 OAuth', 'Key or OAuth')
-                    : t('OAuth 로그인', 'OAuth sign-in')) +
-                  '</span>',
+                '<b>' + title + '</b><span>' + t('연결 방법 보기', 'How to connect') + '</span>',
                 title,
               ),
             )
@@ -735,18 +729,23 @@
           ) +
           '</li><li>' +
           link('vercel', t('내 Vercel에 서버를 만들고', 'Deploy to your Vercel account')) +
-          t(' 받은 주소를 AI에 등록하세요.', ', then add your own server address to the AI.') +
+          t(' ', ' and ') +
+          link('naver', t('네이버 메일과 패스키', 'register Naver Mail and a passkey')) +
+          t('를 등록하세요.', '.') +
           '</li><li>' +
-          link('practice', t('연습 메일', 'Check sample mail')) +
-          t('로 확인한 다음 ', ', then ') +
-          link('naver', t('네이버 계정', 'connect your Naver account')) +
-          t('을 연결하세요.', '.') +
+          link(
+            'oauth',
+            t('AI에 주소를 넣고 권한을 선택', 'Connect your AI and choose permissions'),
+          ) +
+          t('한 다음 ', ', then ') +
+          link('practice', t('폴더 조회로 확인', 'check your folders')) +
+          t('하세요.', '.') +
           '</li></ol><div class="notice"><span>' +
           t(
             '이 프로젝트는 공용 MCP 서버나 접속 주소를 제공하지 않습니다. GitHub Pages는 안내 전용입니다. Vercel에서 이동, 읽음 변경, 발송은 15분 안에 ',
             'This project does not provide a hosted MCP server. GitHub Pages only hosts this guide. On Vercel, moves, read status changes and sending need ',
           ) +
-          link('approval', t('PC에서 직접 승인', 'your approval on a computer')) +
+          link('approval', t('내 웹페이지에서 승인', 'your approval on your own site')) +
           t('해야 합니다.', ' within 15 minutes.') +
           '</span></div>'
         );
@@ -771,34 +770,10 @@
       function setupTools() {
         const article = main.querySelector('article');
         if (!article) return;
-        const optional = [...article.querySelectorAll('h2')].find((el) =>
-          /^(선택 사항|Optional)/u.test(el.textContent),
-        );
-        if (optional) {
-          const extra = document.createElement('details'),
-            label = document.createElement('summary');
-          label.textContent = optional.textContent;
-          extra.append(label);
-          optional.replaceWith(extra);
-          while (extra.nextSibling) extra.append(extra.nextSibling);
-          extra.open = page.id === 'vercel' && /\/(?:bearer|approval)$/u.test(previous);
-        }
-        if (page.id === 'oauth') {
-          const key = [...article.querySelectorAll('tr')].find(
-            (row) => row.cells[0]?.textContent === 'NMAIL_EXPIRES',
-          );
-          if (key) {
-            const expires = new Date(Date.now() + 29 * 86400000).toISOString();
-            key.cells[1].append(valueRow(t('조회용 UTC', 'Read-only UTC'), expires));
-          }
-        }
         if (
           data.host &&
           location.origin === 'https://' + data.host &&
-          (page.id === 'vercel' ||
-            page.id === 'oauth' ||
-            page.id.endsWith('-web') ||
-            page.id === 'bearer')
+          (page.id === 'vercel' || page.id === 'oauth' || page.id.endsWith('-web'))
         ) {
           const target = page.id === 'vercel' ? article.querySelectorAll('h2')[1] : null;
           const rows = [
@@ -809,7 +784,7 @@
           else article.prepend(...rows);
         }
       }
-      let previous = '';
+
       function expandMenu(show) {
         nav.classList.toggle('open', show);
         menu.setAttribute('aria-expanded', String(show));
@@ -854,7 +829,7 @@
           '</button></div>';
         const trails =
           page.id === 'vercel'
-            ? jump(['oauth', 'bearer'])
+            ? jump(['naver', 'security'])
             : '<div class="trails">' +
               link(back, '<small>← ' + t('돌아가기', 'Back to') + '</small>' + byId(back).title) +
               link(
@@ -877,7 +852,7 @@
           link('help', t('도움말', 'Help')) +
           '</footer>';
         setupTools();
-        previous = location.hash;
+
         for (const table of main.querySelectorAll('table')) {
           const div = document.createElement('div');
           div.className = 'table';

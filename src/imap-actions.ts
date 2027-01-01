@@ -262,8 +262,14 @@ export async function messageText(credentials: Account, ref: MailRef): Promise<s
   const { folder, uid, uidValidity } = ref;
   return session(credentials, folder, true, async (client, box, signal) => {
     if (String(box.uidValidity) !== uidValidity) throw new Error();
-    const row = await client.fetchOne(uid, { uid: true, bodyStructure: true }, { uid: true });
+    const row = await client.fetchOne(
+      uid,
+      { uid: true, bodyStructure: true, envelope: true },
+      { uid: true },
+    );
     if (!row || row.uid !== uid || String(box.uidValidity) !== uidValidity) throw new Error();
+    if ((row.envelope?.subject ?? '').normalize('NFKC').includes('Naver Mail MCP 이메일 인증'))
+      return '[민감 정보 보호]';
     const part = plainPart(row.bodyStructure);
     if (!part) return '';
     signal.throwIfAborted();

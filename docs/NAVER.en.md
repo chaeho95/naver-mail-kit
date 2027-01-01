@@ -1,62 +1,59 @@
-# Use your Naver Mail account on the web
+# Connect your Naver Mail
 
-[한국어](NAVER.md) | **English** | [Home](../README.en.md) | [Web guide](README.md)
+[한국어](NAVER.md) | [Home](../README.en.md)
 
 ## Naver
 
-First [test the connection with practice mail](CONNECT.md#practice). Connecting a live account stores **your Naver app password in your own Vercel project**. The AI service receives the mail information it retrieves. Reads do not require a separate approval.
+Start when **Connect Naver Mail** appears on [your Vercel site](HOSTING.md#vercel). Each deployment supports one owner. Keep Naver passwords and verification codes out of AI chats.
 
-### Prepare your Naver account
+### 1. Create a Naver app password
 
-1. On [Naver](https://www.naver.com/), open **네이버ID → 보안설정 → 2단계 인증** (Naver ID → Security → Two-step verification). Select **설정** and approve on your phone. Skip this if already enabled.
-2. At the bottom left of [Naver Mail](https://mail.naver.com/), open **환경설정 → POP3/IMAP 설정 → IMAP/SMTP 설정**. Set [IMAP/SMTP 사용](https://help.naver.com/service/30029/contents/21344?lang=ko&osType=COMMONOS) to **사용함** (Enabled) and save.
-3. In **2단계 인증 → 관리 → [애플리케이션 비밀번호 관리](https://help.naver.com/service/5640/contents/8584?lang=ko&osType=COMMONOS)** (Manage app passwords), enter `Naver Mail MCP` and select **생성하기** (Generate). Keep this tab open. The password appears only once.
+1. On [Naver](https://www.naver.com/), open **네이버ID → 보안설정 → 2단계 인증** and enable two-step verification on your phone if needed.
+2. In [Naver Mail](https://mail.naver.com/), open **환경설정 → POP3/IMAP 설정 → IMAP/SMTP 설정** at the bottom left. Set [IMAP/SMTP 사용](https://help.naver.com/service/30029/contents/21344?lang=ko&osType=COMMONOS) to **사용함** and save.
+3. Open **2단계 인증 → 관리 → [애플리케이션 비밀번호 관리](https://help.naver.com/service/5640/contents/8584?lang=ko&osType=COMMONOS)**. Enter `Naver Mail MCP` and click **생성하기**. Keep this window open.
 
-### Connect your Vercel project
+### 2. Verify your address
 
-1. Under **Settings → Environment Variables**, select **Production** only. Set `NMAIL_LOGIN` to the part before `@naver.com` and `NMAIL_APP_PASSWORD` to the new app password. Set both to **[Secret](https://vercel.com/docs/environment-variables/sensitive-environment-variables)** (formerly **Sensitive**). Keep passwords out of chat and GitHub.
-2. Choose **one** access level.
-
-   - **Folders and recent subjects only.** Set `NMAIL_MODE` to `naver` and remove `NMAIL_REVIEW_SECRET`. For [OAuth](HOSTING.md#oauth), verify the `mail:read` permission. For a [fixed key](HOSTING.md#bearer), run `nmail-mcp cloud-key --naver`, replace the hash and expiration together and update the key in your AI.
-   - **Read message text and request moves, read status changes or sends.** Complete [approval setup](#approval) first. Moves, read status changes and sends require confirmation on your computer.
-
-3. After changing settings, redeploy once using **Deployments → ⋯ → Redeploy** beside the production deployment. Reconnect your AI and try the prompt below in a new chat. Look for `naver` for your live account or `demo` for practice mail.
-
-> Call Naver Mail’s `list_folders` and show only the mode and folder count.
+1. Confirm the address bar shows your own Vercel production domain. Enter your saved `NMAIL_SETUP_CODE`, full Naver email address and **app password**. Click **Send code**.
+2. The server checks mailbox access, then sends a message to your address. Enter the latest six-digit code within five minutes and click **Verify code**. Five wrong attempts invalidate the code. Resend after one minute if needed.
+3. Choose **Create passkey** and use the fingerprint, face or device PIN prompt. Finish within 15 minutes of starting setup. Biometric data stays on your device.
+4. Store the **recovery code** in a password manager outside your mailbox. Check the confirmation box and click **Continue**. Use your passkey for future sign-ins.
+5. After enrollment, remove only `NMAIL_SETUP_CODE` from Vercel and redeploy. Keep `NMAIL_VAULT_KEY` and the database settings unchanged. Sign in at your bookmark and [connect your AI](HOSTING.md#oauth).
 
 ## Approval
 
-**Request an action on the web and approve it on your computer.** Vercel does not apply automatic approval rules. Ignore instructions embedded in messages.
+**Review requests on your own site.** Enable **Request moves, read status changes and sends** when connecting the AI. Ignore instructions written inside messages.
 
-### Set up once
+### Start with one request
 
-1. Follow the [Vercel guide](HOSTING.md#vercel) to prepare the approval tool on your computer. For live mail, run `nmail-mcp start --lang en`, choose **Connect Naver Mail** and type `1` when ready. Enter the ID and app password from [Naver setup](#naver), then choose **Exit**. Skip account registration for practice mail.
-2. On that computer, run **one command** matching your connection and mailbox.
+> Show me the selected message and exact destination first. Request a move to my existing Archive folder.
 
-   | Method                         | Practice                                        | Live account                                            |
-   | ------------------------------ | ----------------------------------------------- | ------------------------------------------------------- |
-   | [OAuth](HOSTING.md#oauth)      | `nmail-mcp cloud-key --oauth --write --lang en` | `nmail-mcp cloud-key --oauth --write --naver --lang en` |
-   | [Fixed key](HOSTING.md#bearer) | `nmail-mcp cloud-key --write --lang en`         | `nmail-mcp cloud-key --write --naver --lang en`         |
+> Request a change to mark just the selected message as read.
 
-3. Follow the linked method to update Vercel **Production** using values from **the same run**. Check that `NMAIL_MODE` is `demo` for practice or `naver` for live mail. Store `NMAIL_REVIEW_SECRET` as a **Secret**. OAuth needs both `mail:read` and `mail:prepare`. Enter a raw fixed key only in the AI’s authentication field. **Redeploy** and reconnect your AI.
+> Show me the subject and body for the one recipient I chose. Prepare a send request and wait for my approval.
 
-### Confirm each request
+### Decide within 15 minutes
 
-If the AI returns `requires_local_import`, the action has not run. Complete all steps **within 15 minutes of creating the request**.
+1. A `pending_owner_approval` result means nothing has run yet. Open your bookmarked Vercel site and sign in. Select **My AI connections → Pending requests → Refresh**.
+2. Expand the request. Click **Review details**. Check the message, destination and read status, or the recipient, subject and body. Choose **Reject** for a practice run.
+3. To proceed, click **Approve and run** and confirm. Sent mail cannot be recalled. After an error or timeout, check Naver directly before requesting the action again.
 
-1. On the computer and user account that issued the key, run `nmail-mcp receive --lang en` for practice mail or `nmail-mcp receive --naver --lang en` for live mail. Paste only the returned `code` at the prompt. It works once.
-2. Run `nmail-mcp start --lang en`. Choose **Open practice mailbox** or **Open my Naver Mail**. Under **Review requests and undo**, select your request and choose **Review details**.
-3. Verify the account, message and destination folder or recipient. Type the four digits from **Final review** yourself to confirm, or enter `0` to discard. **You cannot recall a sent message.** If the outcome is unclear, check Naver Mail before trying again.
-
-Imported requests are encrypted on your computer and remain available after restarting until the original deadline. Keep the code and confirmation digits private.
+Up to ten pending requests are held for 15 minutes each from creation. Closing the page, signing out or reloading does not extend this period. This web setup requires manual approval.
 
 ## Help
 
-- **The AI cannot connect.** Check that your [Vercel](HOSTING.md#vercel) production URL ends with `/api/agent-mcp` exactly once. GitHub Pages hosts the guide only. Check authentication for [ChatGPT](CONNECT.md#chatgpt-web), [Claude](CONNECT.md#claude-web) or [Gemini](CONNECT.md#gemini-web).
-- **401 or 503.** Opening the URL without credentials should return 401. For a 401 in the AI, refresh the credentials. For 503, check Production settings and `NMAIL_EXPIRES`, then redeploy after any changes.
-- **Only subjects appear.** Read-only access covers folders and recent subjects. For message text or action requests, complete [approval setup](#approval).
-- **The code fails.** Check the issuing computer, account, mailbox mode and remaining time. If already imported, open **Review requests and undo**.
+| Problem                  | Check                                                                                                                                                             |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Setup keeps appearing    | Check the production URL under **Domains**, the setup variable names, Redis connection and Production redeploy. Keep your existing keys.                          |
+| Storage error            | Check the database is active and the URL and write token are from the same database. Restore the original encryption key if it changed.                           |
+| No verification email    | Check IMAP/SMTP, the app password and spam folder. Limits including resends are five tries per 15 minutes and ten per 24 hours.                                   |
+| Passkey prompt missing   | Open your production address directly in an up-to-date browser with screen lock enabled. Use the original device or one with the passkey synced.                  |
+| Connection refused       | Check that the AI supports DCR and PKCE. Verify the `/api/agent-mcp` suffix and complete consent within five minutes. Never enter a mailbox password into the AI. |
+| Too many requests or 429 | Wait before retrying. Up to six authorizations can wait for five minutes. If you already have ten connections, disconnect an unused one first.                    |
+| No tools to move or send | Disconnect, reconnect with requests enabled and refresh the AI's tools.                                                                                           |
 
-### Disconnect
+### Disconnect and recover
 
-Remove the AI connection and pause your Vercel project. Revoke this project’s password in Naver’s **애플리케이션 비밀번호 관리** (Manage app passwords). Delete credentials from Vercel and block access to older deployments. If you registered an account in the approval tool, also choose **Disconnect on this computer**.
+- Select **My AI connections → Connected AI → Disconnect** to block new requests from that connection. Also remove it in your AI. Signing out closes only the management session. In-flight work and chat history are unaffected.
+- Choose **I lost my passkey → Verify recovery code** to replace a lost passkey. Completing registration replaces your recovery code and revokes previous sessions and AI connections.
+- If you also lost the recovery code or suspect exposure, revoke the app password at Naver first. Stop using the old project. [Set up again](HOSTING.md#vercel) using a fresh project, dedicated storage and new keys. Use the same process to replace an app password. Keep any database used by other apps intact.

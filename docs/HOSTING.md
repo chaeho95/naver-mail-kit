@@ -1,112 +1,72 @@
-# Connect your AI to a web server you own
+# Deploy a personal server
 
-**English** | [Home](../README.en.md) | [Guides](README.md) | [Choose your AI](CONNECT.md)
-
-**This project does not provide a hosted MCP server or a shared endpoint.** Deploy to your Vercel account to get an HTTPS address. GitHub Pages hosts the guide only.
+[한국어](HOSTING.ko.md) | [Home](../README.en.md)
 
 ## Vercel
 
-### 1. Create a server in your account
+You need your own GitHub and Vercel accounts. Vercel supplies HTTPS. You can skip domain purchases, Cloudflare and a separate sign-in provider. First [check your AI's connector menu](CONNECT.md). Keep this guide open.
 
-**With OAuth, you can check practice folders and recent subjects in your browser.** No software installation or domain purchase is required. First check whether [ChatGPT](CONNECT.md#chatgpt-web), [Claude](CONNECT.md#claude-web) or [Gemini](CONNECT.md#gemini-web) lets you add a custom connection.
+### 1. Deploy
 
-1. Open [Deploy to my Vercel account](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fchaeho95%2Fnaver-mail-mcp) and sign in. Connect GitHub and create a copy of the repository in your account. Choose **Private** if available.
-2. Name your project, keep the default build settings and choose **Deploy**. Leave passwords and keys out of this step.
-3. When the deployment is **Ready**, go to **Production → Domains** in your project. Open your default domain ending in `.vercel.app`. Avoid Preview and individual deployment URLs.
+1. Open [Deploy to Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fchaeho95%2Fnaver-mail-mcp). Check the source is `chaeho95/naver-mail-mcp` and connect GitHub.
+2. Choose your own account and make a copy of the repository. Select **Private** if available. Keep the build settings and click **Deploy**.
+3. Select **Continue to Dashboard**. Open the production address under **Domains** in a new tab. Switch to English and look for **Set up your server**. Bookmark this address. Preview URLs cannot sign you in.
 
-[Vercel Hobby](https://vercel.com/docs/plans/hobby) is free for personal, noncommercial use and has usage limits. Your AI app and [Auth0](https://auth0.com/pricing) may charge for some features.
+### 2. Connect free storage
 
-### 2. Copy your server address
+1. In your Vercel project, open **Storage → Create Database** and find **Upstash for Redis**. If missing, follow the **Install** link in [Upstash's guide](https://upstash.com/docs/redis/howto/vercelintegration).
+2. Select **Free** explicitly. Create one dedicated database in a nearby region. If no free option appears, [check costs](#security) before proceeding.
+3. Use **Connect Project** to select this project and **Production** only. Check for `KV_REST_API_URL` and `KV_REST_API_TOKEN` under **Settings → Environment Variables**. Leave out any extra prefix. You can leave the values hidden.
 
-Open the **Vercel** guide on the site you just deployed and copy the MCP URL. If the copy button is missing, build it as follows.
+### 3. Save two setup values
 
-| Where to enter it                                 | What to use                                                                                          |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `NMAIL_HOST` in Vercel                            | Your lowercase default domain only. Omit `https://` and the path.                                    |
-| MCP server URL in your AI and Identifier in Auth0 | Put `https://` before your default domain and append `/api/agent-mcp` once. Omit the trailing slash. |
+1. In your server tab click **Generate setup values**. Your browser creates both values locally. Save them in a password manager before reloading or the ten-minute display timeout.
+2. In Vercel open **Settings → Environment Variables → Add**. Add each value under its exact name below. Select only **Production** and enable **Secret** or **Sensitive**. Keep these values out of GitHub, AI chats and URLs.
 
-**Next, set up authentication.** The server rejects requests until you configure it. Choose one option.
+| Name               | Purpose                                                                               |
+| ------------------ | ------------------------------------------------------------------------------------- |
+| `NMAIL_VAULT_KEY`  | Protects stored settings. Losing or changing it makes the existing data inaccessible. |
+| `NMAIL_SETUP_CODE` | Proves you control the deployment. Use this value in the **Setup code** field.        |
 
-- [Sign in with OAuth](#oauth) — For ChatGPT, Claude or Gemini. Requires an Auth0 account.
-- [Use a fixed key with Claude](#bearer) — If Claude offers **API key**, you can skip Auth0.
+3. Under **Deployments**, select **⋯ → Redeploy** next to Production. Wait for **Ready**, reopen your bookmark and [connect Naver](NAVER.en.md#naver).
 
-### Optional helper for issuing keys or reviewing changes
-
-**Skip this step if you only want to check folders and recent subjects with OAuth.** You need the helper to issue a Claude key, open message bodies or request moves, read status changes and sends. [Review changes yourself](NAVER.en.md#approval) within 15 minutes.
-
-Install [Node.js LTS](https://nodejs.org/en/download) on a personal computer. Run the command below once in **Command Prompt** on Windows or **Terminal** on Mac or Linux. Skip installation if you already have `nmail-mcp`.
-
-```sh
-npm install --global --ignore-scripts https://github.com/chaeho95/naver-mail-mcp/releases/download/v0.3.0-preview.6/naver-mail-mcp.tgz
-```
+If migrating from Auth0 or a fixed key, use a separate project and fresh database. Mixing old variables with the new configuration blocks authentication.
 
 ## OAuth
 
-### 1. Register your server and account in Auth0
+### Copy your MCP URL into the AI
 
-Have your [Vercel MCP server URL](#vercel) ready. Checking practice folders and recent subjects requires no Naver account or software installation.
+1. [Connect Naver](NAVER.en.md#naver), then choose **My AI connections → Copy MCP URL**. The URL ends in `/api/agent-mcp`.
+2. Paste it in [ChatGPT](CONNECT.md#chatgpt-web), [Claude](CONNECT.md#claude-web) or [Gemini](CONNECT.md#gemini-web). Select **OAuth**. Automatic registration (DCR) handles the Client ID and Client secret if needed. Leave manual fields empty.
+3. Verify your production address, AI name and return address. **Deny** unexpected requests. Use your passkey if prompted. New connections require a sign-in within the past five minutes.
+4. Select the permissions you need, click **Allow connection** and [check your folders](CONNECT.md#practice).
 
-1. In the [Auth0 Dashboard](https://manage.auth0.com/), create or select a personal workspace called a tenant. Go to **Applications → APIs → Create API**. Name your API, paste the full MCP server URL into **Identifier** and choose **RS256**.
-2. In the API’s **Permissions**, add `mail:read`.
-3. In the tenant’s **Settings → Advanced → Settings**, enable both [Resource Parameter Compatibility Profile and Include Issuer in Authorization Responses](https://auth0.com/ai/docs/mcp/guides/resource-param-compatibility-profile).
-4. In **User Management → Users**, create or select the account you will use to sign in. Copy the full **User ID**. Do not substitute an email address or Naver ID. If role-based access control is enabled, grant your user the permission above.
+| Permission              | Access                                                                                                                            |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Mail access `mail:read` | Lists folders, subjects and read status, and reads plain-text excerpts of selected messages. You will not be asked for each read. |
+| Requests `mail:prepare` | Off by default. Queues moves, read status changes and sends. You [approve each action](NAVER.en.md#approval).                     |
 
-### 2. Allow your AI to sign in
+The server attempts to email you a security alert when you grant access. Delivery failure does not cancel approval. Complete consent in the same browser. Keep consent links private. The owner session lasts 15 minutes. AI access tokens last up to 15 minutes. Clients requesting refresh can stay connected up to 30 days from approval. Reconnect in your AI after expiry.
 
-1. In **Applications → Applications → Create Application**, create one **Regular Web Applications** client per AI service. Use **Authorization Code** and **PKCE (S256)**.
-2. Copy **Client ID** and **Client Secret** from the application’s **Settings** into the corresponding AI’s OAuth fields. **Keep the Client Secret out of Vercel and chat.**
-3. Follow the [ChatGPT](CONNECT.md#chatgpt-web), [Claude](CONNECT.md#claude-web) or [Gemini](CONNECT.md#gemini-web) instructions to find the **Redirect URI** used after sign-in. Save only that exact address in Auth0’s **Allowed Callback URLs** for this client. Stop if you cannot confirm it. Never use a guessed address, a wildcard or the MCP server URL.
+## Security
 
-### 3. Save the sign-in settings in Vercel
+### Stay within free plans
 
-Open **Settings → Environment Variables** in your project. Select **Production only**. Add one row per setting below. Delete any previous `NMAIL_KEY_SHA256` and `NMAIL_REVIEW_SECRET` entries entirely.
+| Service                                                 | Check                                                                                                                                                       |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Vercel Hobby](https://vercel.com/docs/plans/hobby)     | Personal, non-commercial use. Check **Usage** for monthly limits including one million function invocations, CPU and data transfer.                         |
+| [Upstash Redis Free](https://upstash.com/pricing/redis) | One free database, 500,000 commands a month. A single sign-in or mail request can use multiple commands. Paid databases do not include this free allowance. |
+| Naver and AI                                            | Naver SMTP sends your verification email. No separate sending service is needed. AI subscription and connector availability depend on your account.         |
 
-| Key                     | Value                                                                                          |
-| ----------------------- | ---------------------------------------------------------------------------------------------- |
-| `NMAIL_MODE`            | `demo`                                                                                         |
-| `NMAIL_AUTH`            | `oauth`                                                                                        |
-| `NMAIL_HOST`            | Your default domain only                                                                       |
-| `NMAIL_EXPIRES`         | The complete UTC timestamp 29 days from now, copied from the OAuth guide on your deployed site |
-| `NMAIL_OAUTH_ISSUER`    | Your Auth0 application’s **Settings → Domain** with `https://` before it and `/` at the end    |
-| `NMAIL_OAUTH_SUBJECT`   | Your complete Auth0 **User ID**                                                                |
-| `NMAIL_OAUTH_CLIENT_ID` | Your Auth0 application’s **Client ID**. Separate multiple IDs with commas.                     |
+Keep both services on their free plans. Quotas can interrupt service. Check pricing again before upgrading. This project needs no continuously running server or background mailbox polling.
 
-Save, then open **Deployments → …** beside your production deployment and select **Redeploy**. When it is **Ready**, return to your AI and sign in with your own Auth0 account. Start a new chat and ask “Call `list_folders` and show the mode and folder names.” Look for **`demo` and `INBOX`**. [Troubleshooting](NAVER.en.md#help)
+### Protect your mail and credentials
 
-### Optional access to practice message bodies and change requests
+- The app encrypts the app password, passkey public key and authorization state with AES-256-GCM before storage. Vercel holds the encryption key. Trust only your own deployment and administrators. Enable two-factor authentication on GitHub and Vercel. Keep production secrets away from previews and untrusted code.
+- The app database does not archive incoming message bodies or attachments. Pending changes include message identifiers. Outgoing drafts include the address and content. Each encrypted request expires within 15 minutes. Your mail provider and AI have their own retention policies for sent mail and conversations.
+- Your AI can read selected mail. Sensitive text filters are imperfect. Keep verification messages, financial details and passwords out of AI requests.
+- Your server is publicly reachable. Reading mail requires authorization. Request size, concurrency, verification attempts and queue capacity are limited. Unwanted traffic can still exhaust free quotas. Monitor Vercel **Firewall** and **Usage**. [Disconnect suspicious clients](NAVER.en.md#help).
 
-Install the [helper](#vercel) and run the following command on the computer where you will review changes. Add `mail:prepare` to your Auth0 API and grant your account both `mail:read` and `mail:prepare`.
+### Unexpected traffic
 
-```sh
-nmail-mcp cloud-key --oauth --write
-```
-
-Apply all four printed settings together in the same Vercel project’s **Production** environment. Save `NMAIL_REVIEW_SECRET` as a **Secret** (formerly **Sensitive**). **Use the expiry printed by this same command.** Replacing it with the guide’s 29-day timestamp breaks approval. Redeploy and sign in again.
-
-Settings last up to 30 days. Generating a new review secret invalidates earlier transfer codes. [Review changes](NAVER.en.md#approval) | [Connect real Naver Mail](NAVER.en.md#naver)
-
-## Bearer
-
-### 1. Generate a key for your mail server
-
-Use the helper to create a key for your own server. You do not need an Anthropic API key.
-
-Set up [your server and helper](#vercel) first. Use this method only if Claude offers **API key**. Run just one command.
-
-- To check folders and recent subjects, run `nmail-mcp cloud-key`.
-- To also open messages and request moves, read status changes and sends, run `nmail-mcp cloud-key --write`.
-
-The last line shows your **original Bearer key once**. Enter it **only in Claude’s API key field**. Finish setup before closing your terminal. Keep the key out of chats, URLs, repositories and Vercel. Never share this connection.
-
-### 2. Save the verification value in Vercel
-
-1. In your project, go to **Settings → Environment Variables** and select **Production only**. If switching from OAuth, delete `NMAIL_AUTH` and all entries beginning with `NMAIL_OAUTH_`.
-2. Enter only your default domain in `NMAIL_HOST`. Save `NMAIL_MODE`, `NMAIL_KEY_SHA256` and `NMAIL_EXPIRES` from the same command. Use the text before the equals sign as **Key** and the text after it as **Value**.
-3. If you used `--write`, also save `NMAIL_REVIEW_SECRET` from that run as a **Secret** (formerly **Sensitive**). Delete this entry for folder and subject access only.
-4. Open **Deployments → …** beside your production deployment. Choose **Redeploy** and wait for **Ready**.
-
-### 3. Check the connection in Claude
-
-Paste your MCP server URL into the [Claude connector](CONNECT.md#claude-web). Choose **API key → Send as → Authorization: Bearer** and paste the original key alone. Claude adds the prefix. In a new chat, ask “Call `list_folders` and show the mode and folder names.” Check for **`demo` and `INBOX`**.
-
-Keys last up to 30 days. To renew or replace a lost key, generate fresh settings, replace the full set, redeploy and update Claude’s key. [Review changes](NAVER.en.md#approval) | [Connect real Naver Mail](NAVER.en.md#naver) | [Troubleshooting](NAVER.en.md#help)
+Inspect the affected paths in **Firewall** in your Vercel project. If using [WAF rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting), consider starting with the owner path `/api/owner` only, for example 60 requests per minute per IP. Applying this to every API can block legitimate AI traffic from shared IPs. Check [pricing](https://vercel.com/docs/vercel-firewall/vercel-waf/usage-and-pricing) first.

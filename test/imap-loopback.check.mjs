@@ -128,9 +128,18 @@ async function loopback(t) {
           request === 'UID FETCH ' + uid + ' (UID FLAGS ENVELOPE INTERNALDATE)')
       ) {
         fetch(metadata);
-      } else if (active && request === 'UID FETCH ' + uid + ' (UID BODYSTRUCTURE)') {
+      } else if (
+        active &&
+        [
+          'UID FETCH ' + uid + ' (UID BODYSTRUCTURE)',
+          'UID FETCH ' + uid + ' (UID ENVELOPE BODYSTRUCTURE)',
+          'UID FETCH ' + uid + ' (UID BODYSTRUCTURE ENVELOPE)',
+        ].includes(request)
+      ) {
         fetch(
-          'BODYSTRUCTURE ("TEXT" "PLAIN" ("CHARSET" "UTF-8") NIL NIL "BASE64" ' +
+          'ENVELOPE ' +
+            envelope +
+            ' BODYSTRUCTURE ("TEXT" "PLAIN" ("CHARSET" "UTF-8") NIL NIL "BASE64" ' +
             encoded.length +
             ' 1)',
         );

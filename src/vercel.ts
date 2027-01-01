@@ -3,6 +3,20 @@ import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/
 import { mailServer } from './mcp.ts';
 import { apiPath, metadataRoot, metadata, challenge, oauthConfig, oauthVerifier } from './oauth.ts';
 import type { Credentials } from './mail.ts';
+import { access } from './grants.ts';
+import { builtIn, configuration, Fault, type Context } from './vault.ts';
+import { webWorkflow } from './web.ts';
+
+function localIssuer(ctx: Context) {
+  return {
+    issuer: ctx.origin,
+    metadata: ctx.origin + metadataRoot + apiPath,
+    resource: ctx.origin + apiPath,
+    scopes: ['mail:read', 'mail:prepare'],
+    subject: 'owner',
+    clients: [],
+  };
+}
 
 const ttl = 30 * 86400000;
 const field = /^[^\p{Cc}\p{Z}]{1,256}$/u;
@@ -99,7 +113,12 @@ function settings(env: NodeJS.ProcessEnv) {
 // 두 공개 경로와 Vercel 재작성 후 경로는 메타데이터만 반환한다.
 export function resourceHandler(env: NodeJS.ProcessEnv) {
   return function resource(request: Request): Response {
-    const config = settings(env);
+    const ctx = configuration(env);
+    const config = builtIn(env)
+      ? ctx
+        ? { origin: ctx.origin, host: new URL(ctx.origin).host, oauth: localIssuer(ctx) }
+        : undefined
+      : settings(env);
     if (!config?.oauth) return deny(404);
     const { origin, host, oauth } = config;
     if (
@@ -120,14 +139,39 @@ export function resourceHandler(env: NodeJS.ProcessEnv) {
 }
 
 // Vercel은 TLS를 종료한다. 로컬 인증서, 파일 저장소, 백그라운드 타이머를 사용하지 않는다.
-export function cloudHandler(env: NodeJS.ProcessEnv) {
+export function cloudHandler(env: NodeJS.ProcessEnv, ctx = configuration(env)) {
   const verify = oauthVerifier();
   let active = 0;
   return async function handle(request: Request): Promise<Response> {
+    const h = request.headers;
+    if (builtIn(env)) {
+      if (!ctx) return deny(503);
+      const { origin } = ctx;
+      if (
+        request.url !== origin + apiPath ||
+        (h.has('host') && h.get('host') !== new URL(origin).host)
+      )
+        return deny(404);
+      if (h.has('origin') && h.get('origin') !== origin) return deny(403);
+      const auth = h.get('authorization') ?? '';
+      try {
+        const grant = await access(ctx, auth);
+        if (!grant)
+          return deny(401, challenge(localIssuer(ctx), auth ? 'invalid_token' : undefined));
+        return await serve(
+          request,
+          grant.credentials,
+          webWorkflow(ctx, grant.id, grant.scopes),
+          grant.scopes,
+        );
+      } catch (e) {
+        return deny(e instanceof Fault ? e.status : 503);
+      }
+    }
     const config = settings(env);
     if (!config) return deny(503);
     const { host, origin, credentials, oauth, secret } = config;
-    const h = request.headers;
+
     if (request.url !== origin + apiPath || (h.has('host') && h.get('host') !== host))
       return deny(404);
     if (h.has('origin') && h.get('origin') !== origin) return deny(403);
@@ -145,13 +189,22 @@ export function cloudHandler(env: NodeJS.ProcessEnv) {
       )
     )
       return deny(401, 'Bearer realm="nmail-vercel"');
+    return serve(request, credentials, secret ? { secret } : undefined, oauth?.scopes);
+  };
+  async function serve(
+    request: Request,
+    credentials: Credentials,
+    flow: Parameters<typeof mailServer>[1],
+    scopes?: string[],
+  ) {
+    const h = request.headers;
     if (request.method !== 'POST') return deny(405);
     if (h.has('mcp-session-id')) return deny(400);
     if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(h.get('content-type') ?? ''))
       return deny(415);
     if (Number(h.get('content-length')) > 16384) return deny(413);
     if (active >= 4) return deny(429);
-    const mcp = mailServer(credentials, secret ? { secret } : undefined, oauth?.scopes);
+    const mcp = mailServer(credentials, flow, scopes);
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
@@ -170,5 +223,5 @@ export function cloudHandler(env: NodeJS.ProcessEnv) {
       active--;
       await mcp.close();
     }
-  };
+  }
 }

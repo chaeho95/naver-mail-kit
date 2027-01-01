@@ -12,10 +12,10 @@ const routes = [
   'overview',
   ...apps,
   'vercel',
-  'oauth',
-  'bearer',
-  'practice',
   'naver',
+  'oauth',
+  'security',
+  'practice',
   'approval',
   'help',
 ];
@@ -136,39 +136,45 @@ test('한국어와 영어의 웹 가이드 목록과 링크가 모두 유효하�
     }
     assert.match(page('chatgpt-web'), /Client ID/);
     assert.match(page('gemini-web'), /Redirect URI/i);
-    assert.match(page('claude-web'), /Authorization: Bearer/);
+    assert.match(page('claude-web'), /Automatic registration \(DCR\)/);
     assert.ok(
       page('vercel').includes(
         'https://vercel.com/new/clone?repository-url=' +
           encodeURIComponent('https://github.com/chaeho95/naver-mail-mcp'),
       ),
     );
-    assert.ok(
-      page('vercel').includes('/releases/download/v' + pkg.version + '/naver-mail-mcp.tgz'),
-    );
     for (const key of [
-      'NMAIL_HOST',
-      'NMAIL_EXPIRES',
-      'NMAIL_OAUTH_ISSUER',
-      'NMAIL_OAUTH_SUBJECT',
-      'NMAIL_OAUTH_CLIENT_ID',
-      'mail:read',
-      'mail:prepare',
+      'NMAIL_VAULT_KEY',
+      'NMAIL_SETUP_CODE',
+      'KV_REST_API_URL',
+      'KV_REST_API_TOKEN',
+      'Production',
+      'Redeploy',
+      'Upstash',
     ])
+      assert.ok(page('vercel').includes(key), key);
+    for (const key of ['mail:read', 'mail:prepare', 'DCR', '/api/agent-mcp'])
       assert.ok(page('oauth').includes(key), key);
-    assert.match(page('bearer'), /NMAIL_KEY_SHA256/);
-    for (const word of ['list_folders', 'demo', 'INBOX'])
-      assert.ok(page('practice').includes(word), word);
+    for (const key of ['AES-256-GCM', 'Vercel Hobby', 'Upstash Redis Free'])
+      assert.ok(page('security').includes(key), key);
+    for (const key of ['list_folders', 'naver', 'INBOX'])
+      assert.ok(page('practice').includes(key), key);
     for (const key of [
-      'requires_local_import',
+      'pending_owner_approval',
       '15',
-      'nmail-mcp receive',
-      '--naver',
-      'NMAIL_REVIEW_SECRET',
+      lang === 'ko' ? '승인하고 실행' : 'Approve and run',
     ])
       assert.ok(page('approval').includes(key), key);
-    for (const key of ['NMAIL_LOGIN', 'NMAIL_APP_PASSWORD', 'Secret'])
+    for (const key of [
+      'IMAP/SMTP',
+      'NMAIL_SETUP_CODE',
+      lang === 'ko' ? '패스키 만들기' : 'Create passkey',
+    ])
       assert.ok(page('naver').includes(key), key);
+    assert.doesNotMatch(
+      JSON.stringify(pages),
+      /requires_local_import|NMAIL_REVIEW_SECRET|nmail-mcp receive|NMAIL_APP_PASSWORD|NMAIL_EXPIRES/,
+    );
   }
 });
 test('가이드에는 메일, 인증 정보 입력, 외부 스크립트, 외부 호출이 없고 스크립트 해시가 일치한다', () => {

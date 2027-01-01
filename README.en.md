@@ -7,26 +7,30 @@
 [![Verify](https://github.com/chaeho95/naver-mail-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/chaeho95/naver-mail-mcp/actions/workflows/ci.yml)
 [![Pages](https://github.com/chaeho95/naver-mail-mcp/actions/workflows/pages.yml/badge.svg?branch=main)](https://chaeho95.github.io/naver-mail-mcp/#en/overview)
 
-**Organize Naver Mail with ChatGPT, Claude or Gemini on the web.**
+**Organize your Naver Mail with ChatGPT, Claude or Gemini on the web.**
 
-> Group my recent emails by subject into work, deliveries and promotions. List uncertain ones separately. Don’t move anything yet.
+> Group the last ten inbox subjects into work, deliveries and promotions. Flag anything uncertain. Do not move anything yet.
 
-## Which AI do you use?
+This project **does not provide a hosted MCP server**. Deploy in your own Vercel account to get a personal HTTPS URL. GitHub Pages hosts the guide only.
 
-| Web service                                                          | Connection                                                       |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| [ChatGPT](https://chaeho95.github.io/naver-mail-mcp/#en/chatgpt-web) | Add your MCP server in Plugins                                   |
-| [Claude](https://chaeho95.github.io/naver-mail-mcp/#en/claude-web)   | Choose an API key or OAuth for your custom connector             |
-| [Gemini](https://chaeho95.github.io/naver-mail-mcp/#en/gemini-web)   | Add your server address and OAuth settings in a custom connector |
+## 1. Check your AI first
 
-**This project does not provide a hosted MCP server.** [Deploy in your Vercel account](https://chaeho95.github.io/naver-mail-mcp/#en/vercel) to get your own HTTPS address. No domain purchase or Cloudflare account is required. GitHub Pages hosts the guide only.
+| Your AI                                                              | Look for                                                   |
+| -------------------------------------------------------------------- | ---------------------------------------------------------- |
+| [ChatGPT](https://chaeho95.github.io/naver-mail-mcp/#en/chatgpt-web) | Plugins → Add custom MCP server                            |
+| [Claude](https://chaeho95.github.io/naver-mail-mcp/#en/claude-web)   | Connectors → Add custom connector                          |
+| [Gemini](https://chaeho95.github.io/naver-mail-mcp/#en/gemini-web)   | Connected Apps → Custom apps. Regional restrictions apply. |
 
-## First connection
+## 2. Set up your server
 
-1. Choose your AI above and check whether your account has the required menu.
-2. [Deploy your server](https://chaeho95.github.io/naver-mail-mcp/#en/vercel), connect it to your AI and [try sample mail](https://chaeho95.github.io/naver-mail-mcp/#en/practice).
-3. Once the tool returns `demo` and `INBOX`, [connect your Naver account](https://chaeho95.github.io/naver-mail-mcp/#en/naver).
+1. [Deploy on Vercel](https://chaeho95.github.io/naver-mail-mcp/#en/vercel) and connect the Free plan of Upstash for Redis.
+2. [Connect Naver Mail](https://chaeho95.github.io/naver-mail-mcp/#en/naver), verify your email and create a passkey.
+3. In **My AI connections**, select **Copy MCP URL**. Choose your AI in the table above, paste the URL and [review permissions](https://chaeho95.github.io/naver-mail-mcp/#en/oauth).
 
-**Vercel requires [manual approval on your computer](https://chaeho95.github.io/naver-mail-mcp/#en/approval) for moves, read status changes and sending.** Review each request within 15 minutes. For real mail, you store a Naver app password in your Vercel project. Your AI service may receive the mail information it retrieves.
+## 3. Verify and organize
 
-[Web documentation](docs/README.md) | [Verification](VERIFICATION.md) | [MIT license](LICENSE)
+Start with a [folder check](https://chaeho95.github.io/naver-mail-mcp/#en/practice). Your AI can receive real mailbox data. To move mail, change read status or send a message, enable requests and **[approve on your own site within 15 minutes](https://chaeho95.github.io/naver-mail-mcp/#en/approval)**.
+
+[Cost and security](https://chaeho95.github.io/naver-mail-mcp/#en/security) | [Disconnect or recover](https://chaeho95.github.io/naver-mail-mcp/#en/help) | [Verification](VERIFICATION.md)
+
+Personal, non-commercial use can start within free quotas. AI plans are separate. These steps refer to the latest web version on GitHub. Earlier releases lack built-in sign-in.
