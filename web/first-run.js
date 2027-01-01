@@ -57,8 +57,8 @@ export function firstRun(parts) {
     tag(
       'p',
       t(
-        '처음 설치할 때만 아래 버튼을 누르세요. 이 브라우저에서 두 값을 만듭니다. Vercel의 Settings → Environment Variables에 같은 이름으로 각각 추가하고 Production만 선택하세요.',
-        'For a new installation only, generate two values in this browser. In Vercel, go to Settings → Environment Variables and add each under its exact name for Production only.',
+        '처음 설치할 때만 암호화 키와 설치 코드를 만드세요. Vercel 프로젝트의 ‘Settings’에서 ‘Environment Variables’를 여세요. 두 값을 화면에 나온 이름으로 하나씩 저장하세요. 적용할 환경은 ‘Production’만 선택하세요.',
+        'Generate a key and a setup code only on your first visit. In your Vercel project, open Settings and select Environment Variables. Save each value under the name shown here. Choose Production only.',
       ),
     ),
     ...(secrets
@@ -87,8 +87,8 @@ export function firstRun(parts) {
     tag(
       'p',
       t(
-        'Vercel에서 Deployments → Production 옆 ⋯ → Redeploy를 누르세요. 완료 후 Domains의 운영 주소를 열고 설치 코드를 입력하세요.',
-        'In Vercel, select Deployments → ⋯ next to Production → Redeploy. Once ready, open the production URL under Domains and enter your setup code.',
+        'Vercel에서 ‘Deployments’를 여세요. ‘Production’ 배포 옆의 점 세 개를 누르고 ‘Redeploy’를 선택하세요. ‘Ready’가 표시되면 ‘Domains’에 있는 운영 주소를 열고 설치 코드를 입력하세요.',
+        'Open Deployments in Vercel. Click the three dots beside the Production deployment and select Redeploy. Once you see Ready, open the production URL under Domains and enter your setup code.',
       ),
     ),
     link('vercel', t('설치 방법 보기', 'View setup guide')),

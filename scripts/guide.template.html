@@ -721,32 +721,37 @@
             .join('') +
           '</div>' +
           '<h2>' +
-          t('처음 연결한다면', 'First connection') +
+          t('처음 연결할 때', 'First steps') +
           '</h2><ol><li>' +
           t(
             '위에서 내 AI를 선택해 계정에 연결 메뉴가 있는지 확인하세요.',
             'Choose your AI above and check that your account can add a connector.',
           ) +
           '</li><li>' +
-          link('vercel', t('내 Vercel에 서버를 만들고', 'Deploy to your Vercel account')) +
-          t(' ', ' and ') +
-          link('naver', t('네이버 메일과 패스키', 'register Naver Mail and a passkey')) +
-          t('를 등록하세요.', '.') +
-          '</li><li>' +
+          link('vercel', t('Vercel에 서버를 만드세요', 'Deploy your server on Vercel')) +
+          '.</li><li>' +
+          link(
+            'naver',
+            t(
+              '네이버 메일을 연결하고 패스키를 만드세요',
+              'Connect Naver Mail and create a passkey',
+            ),
+          ) +
+          '.</li><li>' +
           link(
             'oauth',
-            t('AI에 주소를 넣고 권한을 선택', 'Connect your AI and choose permissions'),
+            t('AI에 서버 주소를 등록하고 권한을 선택', 'Connect your AI and choose permissions'),
           ) +
-          t('한 다음 ', ', then ') +
-          link('practice', t('폴더 조회로 확인', 'check your folders')) +
+          t('한 뒤 ', ', then ') +
+          link('practice', t('메일함 목록을 확인', 'check your folders')) +
           t('하세요.', '.') +
           '</li></ol><div class="notice"><span>' +
           t(
-            '이 프로젝트는 공용 MCP 서버나 접속 주소를 제공하지 않습니다. GitHub Pages는 안내 전용입니다. Vercel에서 이동, 읽음 변경, 발송은 15분 안에 ',
+            '이 프로젝트는 공용 MCP 서버나 접속 주소를 제공하지 않습니다. GitHub Pages에는 사용 방법만 안내합니다. 메일 이동, 읽음 변경, 발송은 요청 후 15분 안에 ',
             'This project does not provide a hosted MCP server. GitHub Pages only hosts this guide. On Vercel, moves, read status changes and sending need ',
           ) +
-          link('approval', t('내 웹페이지에서 승인', 'your approval on your own site')) +
-          t('해야 합니다.', ' within 15 minutes.') +
+          link('approval', t('내 서버에서 승인', 'your approval on your own site')) +
+          t('해야 실행됩니다.', ' within 15 minutes.') +
           '</span></div>'
         );
       }

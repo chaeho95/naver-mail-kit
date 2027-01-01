@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { marked } from 'marked';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -68,6 +69,27 @@ test('README는 한영 웹 연결만 소개하고 실제 서비스 주소를 예
   for (const name of readdirSync('docs').filter((n) => n.endsWith('.md')))
     assert.doesNotMatch(read('docs/' + name), noOtherGuides, name);
 });
+test('한영 설치 안내에 마크다운 기호가 노출되지 않고 도움말 링크와 설정 단계가 구분된다', () => {
+  const data = guideData();
+  for (const [lang, path] of [
+    ['ko', 'README.md'],
+    ['en', 'README.en.md'],
+  ]) {
+    const chapters = [
+      { id: path, html: marked.parse(read(path), { async: false }) },
+      ...data[lang],
+    ];
+    for (const { id, html } of chapters) {
+      const visible = html.replace(/<[^>]+>/gu, '');
+      assert.doesNotMatch(visible, /\*\*|\]\(|→/u, lang + '/' + id);
+    }
+    const naver = data[lang].find(({ id }) => id === 'naver').html;
+    assert.match(naver, /<li>[^\n]*애플리케이션 비밀번호 관리/u);
+    assert.match(naver, /<p><a href="https:\/\/help\.naver\.com\/service\/5640\/contents\/8584\?/u);
+    assert.doesNotMatch(naver, /<li>[^\n]*contents\/8584/u);
+  }
+});
+
 test('문서 파일과 문단 링크가 실제로 존재한다', () => {
   for (const path of [
     'README.md',
