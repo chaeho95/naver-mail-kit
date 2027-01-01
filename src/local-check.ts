@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -99,7 +99,8 @@ export async function checkLocal(
   try {
     const home = await mkdtemp(join(tmpdir(), 'nmail-probe-'));
     try {
-      return await probe(launcher, home, timeout);
+      // macOS may resolve a temporary directory through a symlink when setting cwd.
+      return await probe(launcher, await realpath(home), timeout);
     } finally {
       await rm(home, { recursive: true, force: true });
     }
