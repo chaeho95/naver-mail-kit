@@ -15,7 +15,13 @@ export function sortScope({ folders, destinations, rules }) {
   const plan = styled(
     'div',
     'sort-scope',
-    tag('h3', t('정리할 폴더', 'Source folders')),
+    tag(
+      'h3',
+      t(
+        '정리할 원본 폴더 ' + formatNumber(folders.length) + '개',
+        'Source folders (' + formatNumber(folders.length) + ')',
+      ),
+    ),
     styled('ul', 'sort-folders', ...folders.map((name) => tag('li', tag('bdi', name)))),
     tag('h3', t('분류별 이동 경로', 'Where mail will move')),
     tag(
@@ -123,10 +129,13 @@ export function sortProgress(job) {
       '네이버 발송 서버가 안내 메일을 접수했습니다.',
       'Naver accepted the notification for delivery.',
     ),
-    failed: t('안내 메일 발송을 확인하지 못했습니다.', 'Notification delivery is unconfirmed.'),
+    failed: t(
+      '결과 메일 발송 여부가 불분명해 다시 보내지 않습니다. 위의 처리 건수를 확인하세요.',
+      'Delivery is unconfirmed. To avoid duplicate emails, we will not retry. Check the counts above.',
+    ),
     limited: t(
-      '발송 한도에 도달해 안내 메일을 보내지 않았습니다.',
-      'Notification skipped due to the sending limit.',
+      '이번 달 결과 메일 발송 한도인 30회에 도달해 메일을 보내지 않았습니다.',
+      'No email was sent because the monthly limit of 30 sorting notifications was reached.',
     ),
     pending: t('안내 메일을 발송하고 있습니다.', 'Sending the notification.'),
   };

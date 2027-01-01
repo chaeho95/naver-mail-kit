@@ -138,6 +138,30 @@ function fixture() {
   return { ctx, mailbox, inspections, form, account, call, code, setup, enroll };
 }
 
+test('서버에 등록한 코드만 유효하며 설치 코드 삭제 안내는 인증한 소유자에게만 표시한다', async () => {
+  const { ctx, call, enroll, form, mailbox, inspections } = fixture();
+  const visitor = fixture();
+  await assert.rejects(
+    call('setup', { ...form, setup: visitor.ctx.setup }),
+    fault('invalid_setup'),
+  );
+  assert.deepEqual(inspections, []);
+  assert.deepEqual(mailbox, []);
+  assert.deepEqual(await call('status'), { body: { stage: 'setup' } });
+  const { session } = await enroll();
+  for (const enabled of [true, false]) {
+    if (!enabled) ctx.setup = '';
+    for (const cookie of ['', randomId()]) {
+      assert.deepEqual(await call('status', {}, cookie), { body: { stage: 'login' } });
+    }
+    const { body } = await call('status', {}, session);
+    assert.equal(body.setupEnabled, enabled);
+    assert.equal(body.stage, 'ready');
+    assert.equal(JSON.stringify(body).includes(form.setup), false);
+  }
+  await assert.rejects(call('setup', form), fault('invalid_setup'));
+});
+
 test('소유자만 본인 네이버 주소로 인증 메일 한 통을 보낼 수 있다', async () => {
   const { ctx, call, mailbox, inspections, form, code } = fixture();
   assert.deepEqual(await call('status'), { body: { stage: 'setup' } });
@@ -260,7 +284,12 @@ test('등록과 로그인은 1회용이며 복제된 카운터와 잘못된 서�
   requireOwner(state, session);
   await assert.rejects(call('setup', form), fault('already_setup'));
   assert.deepEqual(await call('status', {}, session), {
-    body: { stage: 'ready', email: form.email, sessionExpires: state.owner.session.end },
+    body: {
+      stage: 'ready',
+      email: form.email,
+      sessionExpires: state.owner.session.end,
+      setupEnabled: true,
+    },
   });
   assert.deepEqual(await call('status'), { body: { stage: 'login' } });
   const logout = await call('logout', {}, session);

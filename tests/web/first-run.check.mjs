@@ -5,6 +5,7 @@ test('설치용 값은 화면에 노출하지 않고 지우기, 페이지 이탈
   t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: Date.now() });
   const events = new EventTarget();
   const writes = [];
+  const requests = t.mock.method(globalThis, 'fetch', async () => assert.fail('서버 요청 금지'));
   const clipboard = { writeText: async (value) => writes.push(value) };
   const nodes = new Map();
   function element(name) {
@@ -18,7 +19,9 @@ test('설치용 값은 화면에 노출하지 않고 지우기, 페이지 이탈
         this.children = items;
       },
       focus() {},
-      setAttribute() {},
+      setAttribute(key, value) {
+        this[key] = value;
+      },
       removeAttribute() {},
     };
   }
@@ -102,4 +105,34 @@ test('설치용 값은 화면에 노출하지 않고 지우기, 페이지 이탈
   await suspended();
   assert.equal(writes.length, 3);
   assert.ok(find(screen, 'button', '설치용 값 만들기'));
+
+  await t.test(
+    '다른 모듈에 앞선 값이 전달되지 않고 생성과 복사는 서버 설정을 바꾸지 않는다',
+    async () => {
+      const other = await import('../../web/views/first-run/index.js?other');
+      const offset = writes.length;
+      firstRun();
+      assert.ok(find(screen, 'p', '설정을 변경할 권한'));
+      await generate();
+      assert.ok(find(screen, 'p', '자동으로 지워지지 않습니다'));
+      for (const name of ['NMAIL_VAULT_KEY', 'NMAIL_SETUP_CODE']) {
+        const control = find(find(screen, 'section', name), 'button', '복사');
+        assert.equal(control['aria-label'], name + ' 복사');
+        await control.onclick();
+      }
+      other.firstRun();
+      assert.equal(find(screen, 'button', '복사'), undefined);
+      await generate();
+      await copy('NMAIL_VAULT_KEY')();
+      await copy('NMAIL_SETUP_CODE')();
+      assert.equal(new Set(writes.slice(offset)).size, 4);
+      hidden();
+      firstRun();
+      await copy('NMAIL_VAULT_KEY')();
+      await copy('NMAIL_SETUP_CODE')();
+      assert.ok(writes[offset] === writes.at(-2) && writes[offset + 1] === writes.at(-1));
+      assert.equal(requests.mock.callCount(), 0);
+      events.dispatchEvent(new Event('pagehide'));
+    },
+  );
 });

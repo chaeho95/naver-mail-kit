@@ -9,6 +9,8 @@ import {
   type State,
   requireOwner,
   sortSummary,
+  monthlySortBudget,
+  sortLimits,
   policyFor,
   savedPages,
   setAutomation,
@@ -161,9 +163,13 @@ export async function manage(
     return { redirect: target.href };
   }
   if (action === 'connections') {
-    const result = handle(await ctx.vault.read());
+    const state = await ctx.vault.read();
+    const result = handle(state);
     const usage = await ctx.vault.usage?.().catch(() => null);
-    return { ...result, usage: usage ?? null };
+    if (!usage) return { ...result, usage: null };
+    const { month, commands } = usage;
+    const { ticks, bytes } = monthlySortBudget(state, month);
+    return { ...result, usage: { month, commands, ticks, bytes, limits: sortLimits } };
   }
   if (action === 'consent') return handle(await ctx.vault.read());
   const response = await ctx.vault.change(handle);

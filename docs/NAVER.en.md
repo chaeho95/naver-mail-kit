@@ -31,11 +31,13 @@ You’ll use this app password on your own server in the next step. Keep passwor
 
 Return to the “Connect Naver Mail” tab. Check that the address bar shows your own Vercel production URL.
 
-| Field               | What to enter                              |
-| ------------------- | ------------------------------------------ |
-| Setup code          | The `NMAIL_SETUP_CODE` you saved in Vercel |
-| Naver email address | Your full address, including `@naver.com`  |
-| Naver app password  | The password you just copied from Naver    |
+Someone with the setup code could register first, so keep it private. Use the original code from your password manager. A fresh value generated in another tab won’t work. **Never enter the encryption key (`NMAIL_VAULT_KEY`) on this screen.**
+
+| Field               | What to enter                             |
+| ------------------- | ----------------------------------------- |
+| Setup code          | The original value of `NMAIL_SETUP_CODE`  |
+| Naver email address | Your full address, including `@naver.com` |
+| Naver app password  | The password you just copied from Naver   |
 
 1. Click **Send code**. Your server checks that it can access the mailbox and sends you an email.
 2. Enter the latest six-digit code within five minutes and click **Verify code**.
@@ -46,23 +48,28 @@ Five wrong attempts invalidate the code. You can request another code after one 
 
 1. Click **Create passkey** and follow your device’s fingerprint, face or screen lock PIN prompt. Finish within 15 minutes of your first code request.
 2. You’ll only see your recovery code once. Save it in a password manager outside your mailbox. Check the box to confirm and click **Continue**.
-3. Check your Naver inbox for the installation confirmation. Use your passkey next time you sign in. Biometric data stays on your device.
+3. Use your passkey next time you sign in. Biometric data stays on your device. If the installation email doesn’t arrive, check “Security alerts” under “My AI connections” for its delivery status.
 
-In your Vercel project, open Settings and select Environment Variables. Remove only `NMAIL_SETUP_CODE` and [redeploy](HOSTING.md#vercel). Keep `NMAIL_VAULT_KEY` and your database settings unchanged. Open your bookmarked site and [connect your AI](HOSTING.md#oauth).
+### 5. Remove the setup code and redeploy
+
+1. After registering your passkey and saving the recovery code, open Settings in your Vercel project and select Environment Variables.
+2. **Remove only `NMAIL_SETUP_CODE`.** Keep your encryption key (`NMAIL_VAULT_KEY`) and storage settings unchanged.
+3. [Redeploy to Production](HOSTING.md#vercel). When you see “Ready”, open your bookmarked production URL and [connect your AI](HOSTING.md#oauth).
 
 ## Approval
 
-You can read and sort mail into suggested groups with read access alone. To move messages, change read status or send mail, select **Request moves, read status changes and sends** (`mail:prepare`) when you [connect your AI](HOSTING.md#oauth). Initially, each request waits for your approval.
+With read access alone, your AI can repeatedly retrieve subjects and message excerpts and suggest categories without your approval for each read. To move messages, change read status or send mail, select **Request moves, read status changes and sends** (`mail:prepare`) when you [connect your AI](HOSTING.md#oauth). Initially, each request waits for your approval.
 
 ### One-time background approval
 
-[Request a plan](CONNECT.md#practice) and review “Background mail sorting” on your server. Your passkey sign-in must be less than five minutes old. This approval covers one plan. The separate automatic approval settings below do not start a background run.
+[Request a plan](CONNECT.md#practice) and review “Background mail sorting” on your server. If you see unexpected folders or rules, click “Reject sorting plan”. You have up to 15 minutes from the request to approve. Your passkey sign-in must be less than five minutes old. This approval covers one plan. The separate automatic approval settings below do not start a background run.
 
 - **Reject sorting plan** discards an unapproved plan. **Stop sorting** prevents further operations. A move in progress may finish. Completed moves cannot be undone here.
 - Temporary read and delivery failures are retried automatically. If the server cannot confirm a move, it checks the original IDs and skips a repeat. Inspect uncertain results in Naver.
 - If five consecutive mail attempts fail, check your Naver connection and folders. If the queue appears stalled for 15 minutes, refresh. Click “Resume sorting” only after checking the reason. For a budget pause, check [the app’s monthly limits and both providers](HOSTING.md#security). After seven days from approval, request a new plan for the remaining mail.
 - Closing the chat, signing out or letting the access token expire leaves this owner-approved job running. To stop it, use “Stop sorting” on the server. Disconnecting the issuing AI there or recovering your passkey also stops future moves.
-- If the folder was recreated or the plan expired, stop any remaining job, inspect the mailbox and request a fresh plan for the remaining work. A missing report does not mean the move failed. Check progress before making a new request.
+- If the folder was recreated or the plan expired, stop any remaining job, inspect the mailbox and request a fresh plan for the remaining work.
+- Your server attempts up to 30 report emails per month. It skips automatic retries if delivery is uncertain. If the report doesn’t arrive, click “Check progress” before making a new request.
 
 ### Try one message first
 
@@ -104,9 +111,9 @@ Automatic approval is off by default for every connection. Within the rules you 
 
 Moves, read status changes and sends share one action limit. Moving 100 messages uses 100 actions. Marking those messages as read uses another 100. Automatic approval stops when you run out of actions, time or access. Saving again replaces the rules and starts a new time and action allowance.
 
-All AI connections together can send up to ten messages automatically in any 24 hours. Changing rules leaves this limit in place. The server deducts actions before attempting them, even if the outcome is uncertain.
+All AI connections together can send up to ten messages automatically in any 24 hours. This app limit only applies to automatic sends. Manually approved mail, verification codes and security alerts are separate. Naver’s own limits may also apply. Changing rules leaves this limit in place. The server deducts actions before attempting them, even if the outcome is uncertain.
 
-Click **Refresh** beside “Pending requests” to check remaining actions and expiry. Click **Turn off automatic approval** to return to manual review, or **Disconnect** to stop read access too. Enabling, editing or disabling a rule triggers a [security alert](HOSTING.md#security).
+Click **Refresh** beside “Pending requests” to check remaining actions and expiry. Click **Turn off automatic approval** to return to manual review, or **Disconnect** to stop read access too. Your server tries to send a [security alert](HOSTING.md#security) whenever you enable, edit or disable a rule.
 
 ### If the result is unclear
 
@@ -124,15 +131,21 @@ The following responses mean the automatic request didn’t run. Don’t retry a
 
 ## Help
 
-| Problem                  | What to check                                                                                                                                                           |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Setup keeps appearing    | Check the production URL under Domains, the names in Environment Variables and the Redis connection. Redeploy to Production. Keep your existing keys.                   |
-| Storage error            | Check that Redis is active and that the URL and write token belong to the same database. Restore the original encryption key if it changed.                             |
-| No verification email    | Check your spam folder, IMAP/SMTP and the app password. Including resends, you can request five codes per 15 minutes and ten per 24 hours.                              |
-| No passkey prompt        | Enable screen lock. Open your production URL directly in a current browser on the device that created your passkey or one that synced it.                               |
-| Connection refused       | Check that your URL ends in `/api/agent-mcp` and that your AI supports DCR and PKCE. Complete consent within five minutes. Never enter your mailbox password in the AI. |
-| Too many requests or 429 | Wait before retrying. Up to six connection requests can wait for five minutes. If you already have ten connections, disconnect an unused one first.                     |
-| No tools to move or send | Disconnect, reconnect with requests enabled and refresh the AI’s tools.                                                                                                 |
+**If you already set up your server, don’t replace your encryption key.** The “Set up your server” screen can reappear while your account data is still encrypted with the original key.
+
+| Problem                  | What to check                                                                                                                                                                 |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Setup keeps appearing    | Check the production URL under Domains, the names in Environment Variables and the Redis connection. Redeploy to Production.                                                  |
+| Storage error            | Check that Redis is active and that the URL and write token belong to the same database. Restore the original encryption key if it changed.                                   |
+| No verification email    | Check your spam folder, IMAP/SMTP and the app password. Including resends, you can request five codes per 15 minutes and ten per 24 hours.                                    |
+| No passkey prompt        | Enable screen lock. Open your production URL directly in a current browser on the device that created your passkey or one that synced it.                                     |
+| Connection refused       | Check that your URL ends in `/api/agent-mcp` and that your AI supports DCR and PKCE. Finish within five minutes. If the request expired, start a new connection from your AI. |
+| Too many requests or 429 | Wait before retrying. Up to six connection requests can wait for five minutes. If you already have ten connections, disconnect an unused one first.                           |
+| No tools to move or send | Disconnect, reconnect with requests enabled and refresh the AI’s tools.                                                                                                       |
+
+### If you shared the setup code
+
+Someone with the code could try to register first. Stop and check for unfamiliar registrations or changes to your deployment. Restrict access to deployments that still have the exposed code. If your server is still unregistered, use a new setup code in a fresh Production deployment. If you registered your own account, remove only the setup code and redeploy. If someone else has already registered, keep your Naver credentials off that server.
 
 ### Upgrading an existing server
 

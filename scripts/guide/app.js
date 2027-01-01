@@ -66,7 +66,11 @@ function overview() {
         'Create a private repository and deploy on Vercel',
       ),
     ) +
-    '.</li><li>' +
+    t(
+      '. ‘설치용 값 만들기’는 내 Vercel 프로젝트의 Domains에 표시된 Production 주소에서 찾을 수 있습니다.',
+      '. Find Generate setup values at the Production URL under Domains in your Vercel project.',
+    ) +
+    '</li><li>' +
     link(
       'naver',
       t('네이버 메일을 연결하고 패스키를 만드세요', 'Connect Naver Mail and create a passkey'),
@@ -84,8 +88,8 @@ function overview() {
     '</h2><p>' +
     link('practice', t('AI에 전체 정리를 한 번 요청', 'Ask your AI for one plan')) +
     t(
-      '하고 내 서버에서 일괄 승인하세요. ‘정리 중’이 보이면 창을 닫아도 됩니다. ',
-      ' and approve it on your server. Once you see “Running”, you can close the window. ',
+      '하세요. 처음에는 받은메일함만 원본으로 지정하고, 옮길 폴더와 범위를 내 서버에서 확인한 뒤 승인하세요. ‘정리 중’이 보이면 창을 닫아도 됩니다. ',
+      '. Start with the inbox only. Check the source and destination on your server before approving. Once you see “Running”, you can close the window. ',
     ) +
     link('security', t('비용과 예상 사용량 확인', 'Check costs and usage estimates')) +
     '</p><div class="notice"><span>' +

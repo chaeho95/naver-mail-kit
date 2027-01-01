@@ -2,17 +2,17 @@ import { readAccess } from '../../entities/connection/index.js';
 import { logout } from '../../features/passkey/index.js';
 import { ownerSignal } from '../../shared/api/owner.js';
 import { t } from '../../shared/lib/locale.js';
-import { row, badge, tag, done, link } from '../../shared/ui/elements.js';
+import { row, badge, tag, done, link, notice } from '../../shared/ui/elements.js';
 import { page, button } from '../../shared/ui/screen.js';
 import { connection } from '../../widgets/connection/index.js';
 import { pendingPanel } from '../../widgets/pending/index.js';
 import { securityPanel } from '../../widgets/security/index.js';
 import { sortPanel } from '../../widgets/sorting/index.js';
-import { usagePanel } from '../../widgets/usage/index.js';
+import { usageAlert, usagePanel } from '../../widgets/usage/index.js';
 
 export function dashboard(
   email,
-  { connections, notices, usage, sort, sortingAvailable },
+  { connections, notices, usage, sort, sortingAvailable, setupEnabled },
   items,
   load,
 ) {
@@ -20,6 +20,14 @@ export function dashboard(
   page(
     t('내 AI 연결', 'My AI connections'),
     row(badge(email), button(t('로그아웃', 'Sign out'), logout)),
+    setupEnabled === true &&
+      notice(
+        t(
+          '등록을 마쳤습니다. Vercel의 Production 환경 변수에서 NMAIL_SETUP_CODE만 삭제한 뒤 다시 배포하세요. NMAIL_VAULT_KEY와 저장소 설정은 그대로 두세요.',
+          'Registration is complete. Remove only NMAIL_SETUP_CODE from your Vercel Production environment variables and redeploy. Keep NMAIL_VAULT_KEY and the storage settings unchanged.',
+        ),
+      ),
+    usageAlert(usage),
     sort && sortPanel(sort, sortingAvailable, load),
     tag(
       'p',

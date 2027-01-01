@@ -29,6 +29,7 @@ export function stage(ctx: Context, owner: Owner, session: string) {
       stage: 'ready',
       email: owner.active.account.login + '@naver.com',
       sessionExpires: owner.session.end,
+      setupEnabled: Boolean(ctx.setup),
     };
   const draft = draftFor(ctx, owner, session);
   if (draft) return { stage: draft.otp ? 'verify' : 'enroll' };

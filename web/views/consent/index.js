@@ -38,13 +38,20 @@ export function consent(consentId, email, { client, redirect, scopes }) {
       'section',
       tag('h2', t('메일 조회 (필수)', 'Mail access (required)')),
       tag('p', readAccess()),
+      tag(
+        'p',
+        t(
+          '민감한 정보도 AI에 전달될 수 있습니다. 로그아웃해도 연결은 유지됩니다. 메일 조회를 막으려면 내 서버의 ‘연결된 AI’에서 ‘연결 해제’를 누르세요.',
+          'Your AI may receive sensitive information. Signing out leaves the connection active. To stop access, select Disconnect under Connected AI on this server.',
+        ),
+      ),
       optional && tag('label', prepare, prepareAccess() + t(' (선택)', ' (optional)')),
       optional &&
         tag(
           'p',
           t(
-            '처음에는 이 서버에서 직접 승인합니다. 연결한 뒤 원하는 작업에만 자동 승인을 켤 수 있습니다.',
-            'You review requests here by default. After connecting, you can enable automatic approval for specific actions.',
+            '기본 설정에서는 변경할 때 직접 승인합니다. 연결 후 자동 승인을 켜면 허용 범위 안에서 추가 확인 없이 실행합니다. 전체 정리 계획은 별도로 승인해야 합니다.',
+            'You approve changes here by default. If you later enable automatic approval, matching requests run without further confirmation. Each background sorting plan still requires separate approval.',
           ),
         ),
       tag('p', t('연결 후 돌아갈 주소', 'Return address')),

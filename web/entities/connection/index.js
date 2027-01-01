@@ -2,8 +2,8 @@ import { t, formatNumber } from '../../shared/lib/locale.js';
 
 export const readAccess = () =>
   t(
-    '메일함 이름과 건수, 제목, 본문 일부를 AI에 전달합니다.',
-    'Your AI can receive folder names, counts, subjects and message excerpts.',
+    'AI가 메일함 이름과 건수, 제목, 읽음 상태, 본문 일부를 여러 번 조회할 수 있습니다. 이 서버는 메일을 읽을 때마다 승인을 받지 않습니다.',
+    'Your AI can repeatedly read folder names, message counts, subjects, read status and message excerpts. This server does not ask you to approve each read.',
   );
 export const prepareAccess = () =>
   t('이동, 읽음 변경, 발송 요청', 'Request moves, read status changes and sends');

@@ -28,7 +28,7 @@ export const sortFields = {
     .max(100)
     .optional()
     .describe(
-      'Exact existing source folders. Omit for the inbox and all eligible ordinary folders at request time.',
+      'Specify exact source folders, e.g. ["INBOX"]. Omitting this includes all eligible ordinary folders, even ones already organized.',
     ),
   destinations: z
     .strictObject({
@@ -47,7 +47,9 @@ export const sortFields = {
     .array(matches)
     .max(30)
     .optional()
-    .describe('Exact sender or domain hints. Conflicts and sensitive subjects stay in place.'),
+    .describe(
+      'Exact sender or domain hints. Conflicts and masked subjects stay in place. Bodies are not inspected.',
+    ),
 };
 export const sortInputSchema = z.strictObject(sortFields);
 export type SortInput = z.infer<typeof sortInputSchema>;

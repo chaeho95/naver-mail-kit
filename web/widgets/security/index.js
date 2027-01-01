@@ -47,8 +47,8 @@ export function securityPanel(notices) {
       tag(
         'p',
         t(
-          '최근 24시간의 알림과 이메일 발송 상태입니다. 위의 새로고침을 누르면 최신 8건을 확인할 수 있습니다.',
-          'Up to 8 alerts from the past 24 hours with email status. Use Refresh above to update.',
+          '최근 24시간의 알림을 최대 8건까지 표시합니다. 메일이 오지 않으면 위의 ‘새로고침’을 눌러 발송 상태를 확인하세요. ‘발송 서버 접수’ 후에도 배달이 지연되거나 누락될 수 있습니다.',
+          'Up to 8 alerts from the past 24 hours. If an email is missing, select Refresh above to check its status. Delivery may be delayed or fail even if the mail server accepted it.',
         ),
       ),
       events.length &&

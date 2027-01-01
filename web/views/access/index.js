@@ -17,8 +17,14 @@ export function accessViews(load, consentId) {
       tag(
         'p',
         t(
-          '내가 배포한 주소인지 주소창에서 확인하세요. 본인 메일로 인증번호를 보냅니다.',
-          'Check that the address bar shows your own deployment. A code will go to your inbox.',
+          '주소창이 내 Vercel 프로젝트의 Production 주소와 일치하는지 확인하세요. 입력한 네이버 주소로 인증번호를 보냅니다.',
+          'Check the address against the Production URL in your Vercel project. A verification code will go to the Naver address you enter.',
+        ),
+      ),
+      notice(
+        t(
+          'Vercel의 Production에 저장한 설치 코드를 입력하세요. 방문자가 화면에서 새로 만든 값만으로는 등록할 수 없습니다. 실제 설치 코드를 아는 사람이 먼저 등록할 수 있으니 공유하지 마세요.',
+          'Enter the setup code saved in Vercel for Production. Generating a new value on the site is not enough to register. Someone with your actual setup code could register first, so keep it private.',
         ),
       ),
       form(
@@ -55,8 +61,8 @@ export function accessViews(load, consentId) {
       tag(
         'p',
         t(
-          '네이버 메일로 받은 숫자 6자리를 5분 안에 입력하세요. 5번까지 시도할 수 있습니다.',
-          'Enter the six digits from your Naver inbox within 5 minutes. You have 5 attempts.',
+          '네이버 메일로 받은 숫자 6자리를 5분 안에 입력하세요. 5번까지 시도할 수 있습니다. 처음 인증번호를 요청한 뒤 15분 안에 패스키 등록까지 마치세요.',
+          'Enter the six digits from your Naver inbox within 5 minutes. You have 5 attempts. Finish creating your passkey within 15 minutes of the first code request.',
         ),
       ),
       form(
@@ -138,6 +144,13 @@ export function accessViews(load, consentId) {
         ),
       ),
       tag('code', secret),
+      tag(
+        'p',
+        t(
+          '복구 코드를 보관한 뒤 Vercel의 Environment Variables에 NMAIL_SETUP_CODE가 남아 있다면 이 항목만 삭제하고 Production을 다시 배포하세요. NMAIL_VAULT_KEY와 Redis 설정은 그대로 두세요.',
+          'After saving the recovery code, check Environment Variables in Vercel. If NMAIL_SETUP_CODE is still there, delete only that variable and redeploy Production. Keep NMAIL_VAULT_KEY and the Redis settings.',
+        ),
+      ),
       form(
         t('계속하기', 'Continue'),
         load,

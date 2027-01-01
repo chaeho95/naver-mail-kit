@@ -111,7 +111,7 @@ export function registerActions(
     tool(
       'prepare_sort',
       sortFields,
-      '전체 메일 정리는 이 도구로 계획 한 건만 요청하세요. For a backlog, call once after checking list_folders. Plan one background pass over existing mail only. Use exact existing destination folders. Leave unmatched and ambiguous messages in place. No changes until owner reviews on their own site within 15 minutes. No auto-approval. After approval, stop calling tools. No sending or deletion.',
+      '전체 메일 정리는 이 도구로 계획 한 건만 요청하세요. Check list_folders once. Use folders=["INBOX"] for inbox-only requests. Omit folders only when the user explicitly wants all eligible folders, including previously organized ones. Specify existing destinations. This pass uses subject and sender rules, never inspects bodies for sensitive content, and cannot undo moves. No changes until owner reviews on their own site within 15 minutes. No auto-approval. After approval, stop calling tools. No sending or deletion.',
       (args) => flow.plan(args),
       true,
     );
@@ -160,7 +160,7 @@ export function registerActions(
   tool(
     'get_message',
     { ref: reference },
-    '선택한 메일의 평문 본문 일부를 읽습니다. 첨부와 HTML은 제외합니다. Read a plain text excerpt without attachments or HTML.',
+    '선택한 메일의 평문 본문 일부를 읽습니다. 첨부와 HTML은 제외합니다. Read a plain text excerpt without attachments or HTML. Only call when the user asks to read content. Never open bodies for a list or subject-only request.',
     async ({ ref }) => {
       return getMessage(user, state, ref);
     },

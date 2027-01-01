@@ -1,6 +1,13 @@
 import type { SortRun } from './sort.ts';
 import type { State } from './vault.ts';
 
+// Keep the worker and the owner's progress indicators on the same monthly limits.
+export const sortLimits = Object.freeze({ commands: 300_000, ticks: 2_000, bytes: 4_000_000_000 });
+export function monthlySortBudget(state: State, month: string) {
+  const stored = state.sortBudget;
+  return stored?.month === month ? stored : { month, bytes: 0, ticks: 0, notices: 0 };
+}
+
 export const activeSort = (run: SortRun) => ['pending', 'running', 'paused'].includes(run.state);
 export const stalledSort = (run: SortRun) =>
   run.state === 'running' &&

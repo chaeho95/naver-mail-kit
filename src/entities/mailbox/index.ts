@@ -29,7 +29,13 @@ export {
   identical,
 } from './model/reservations.ts';
 export type { Kind } from './model/security-log.ts';
-export { sortSummary, activeSort, stalledSort } from './model/sort-summary.ts';
+export {
+  sortSummary,
+  activeSort,
+  stalledSort,
+  monthlySortBudget,
+  sortLimits,
+} from './model/sort-summary.ts';
 export {
   sortFields,
   type SortInput,
@@ -48,5 +54,6 @@ export {
   randomId,
   equal,
   digest,
+  utcMonth,
   type Job,
 } from './model/vault.ts';

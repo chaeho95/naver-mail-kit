@@ -10,6 +10,9 @@ import {
   type Enqueue,
   randomId,
   stopSort,
+  monthlySortBudget,
+  sortLimits,
+  utcMonth,
 } from '../../entities/mailbox/index.ts';
 import { parseTicket, ticket } from './plan.ts';
 import { type Account, stage } from './stage.ts';
@@ -17,13 +20,17 @@ import { type Account, stage } from './stage.ts';
 const live = { pageMail, changeBatch, inspectRemaining, sendMail };
 type Services = typeof live;
 function charge(s: State, run: SortRun, used: number, month: string) {
-  const stored = s.sortBudget;
-  const meter = stored?.month === month ? stored : { month, bytes: 0, ticks: 0, notices: 0 };
+  const meter = monthlySortBudget(s, month);
   // Leave substantial headroom for the rest of the installation. This is a
   // conservative payload estimate, not visibility into other apps or a bill.
   const changes = 3 + 2 * new Set(Object.values(run.destinations)).size;
   const bytes = (Buffer.byteLength(JSON.stringify(s)) + 6000) * 5 * changes;
-  if (used >= 300000 || meter.ticks >= 2000 || meter.bytes + bytes > 4000000000) return false;
+  if (
+    used >= sortLimits.commands ||
+    meter.ticks >= sortLimits.ticks ||
+    meter.bytes + bytes > sortLimits.bytes
+  )
+    return false;
   meter.bytes += bytes;
   meter.ticks++;
   s.sortBudget = meter;
@@ -188,6 +195,9 @@ export async function runTicket(
         throw new Stale();
       }
       if (r.lease && r.lease.until > now) throw new Busy();
+      // If UTC rolled over after reading the counters, retry with the new month
+      // before reserving work. Never overwrite the new budget with an old one.
+      if (usage.month !== utcMonth()) throw new Busy();
       if (!charge(s, r, usage.commands, usage.month)) {
         r.state = 'paused';
         r.reason = 'budget';
@@ -224,12 +234,13 @@ export async function runTicket(
       if (!r.groups.length && r.index >= r.sources.length) {
         r.state = 'completed';
         // Reserve at most one notice per completed job before SMTP.
-        const budget = s.sortBudget;
-        if (!budget || budget.notices >= 30) {
+        const budget = monthlySortBudget(s, utcMonth());
+        if (!s.sortBudget || budget.notices >= 30) {
           r.alert = 'limited';
           return;
         }
         budget.notices++;
+        s.sortBudget = budget;
         r.alert = 'pending';
         return { finished: r };
       }

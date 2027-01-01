@@ -35,8 +35,8 @@ export function sortPanel(job, available, load) {
         tag(
           'p',
           t(
-            'AI에 정리할 폴더와 이동 기준을 알려 주세요. 여기서 한 번 승인하면 대화를 닫아도 정리가 이어집니다.',
-            'Tell your AI which folders and sorting rules to use. Once you approve the plan here, sorting can continue after you close the chat.',
+            '처음에는 AI에 원본 폴더 하나와 옮길 폴더 하나를 지정하세요. 원본을 생략하면 이미 정리한 폴더도 포함될 수 있습니다.',
+            'Start with one source folder and one destination. If you leave out the source, the plan may include folders you already organized.',
           ),
         ),
       );
@@ -82,8 +82,8 @@ export function sortPanel(job, available, load) {
         'time',
         state === 'pending'
           ? t(
-              timestamp(expires) + '까지 승인 (요청 후 15분)',
-              'Approve by ' + timestamp(expires) + ' (15 minutes after the request)',
+              timestamp(expires) + '까지 승인 (요청 후 최대 15분)',
+              'Approve by ' + timestamp(expires) + ' (up to 15 minutes after the request)',
             )
           : t(timestamp(expires) + '까지 실행 가능', 'Authorized until ' + timestamp(expires)),
       ),
@@ -106,34 +106,48 @@ export function sortPanel(job, available, load) {
       tag(
         'p',
         t(
-          '이제 대화와 브라우저를 닫아도 됩니다. 최신 결과는 ‘진행 상황 확인’을 누르면 볼 수 있습니다.',
-          'You can now close the chat and browser. Use Check progress for the latest counts.',
+          '대화창을 닫거나 로그아웃해도 정리가 계속됩니다. 멈추려면 ‘정리 중지’를 누르세요. 결과 메일이 오지 않으면 ‘진행 상황 확인’을 누르세요.',
+          'Sorting continues when you close the chat or sign out. Use Stop sorting to stop the job. If the results email does not arrive, select Check progress.',
         ),
       ),
     );
   const reason = sortReason(job.reason);
   if (reason) panel.append(notice(reason));
   if (state === 'pending' || state === 'paused') {
+    if (job.folders.some((folder) => folder.toUpperCase() !== 'INBOX'))
+      panel.append(
+        notice(
+          state === 'pending'
+            ? t(
+                '받은메일함 외의 폴더가 포함되어 있습니다. 이미 정리한 메일도 이동할 수 있습니다. 원하지 않는 폴더가 있으면 ‘정리 계획 거절’을 누르고 원본을 지정해 다시 요청하세요.',
+                'This plan includes folders other than INBOX. Previously sorted mail may move again. If the list is wrong, select Reject sorting plan and ask for a new plan with specific source folders.',
+              )
+            : t(
+                '받은메일함 외의 폴더가 포함되어 있습니다. 남은 메일을 계속 옮기기 전에 원본 폴더를 다시 확인하세요.',
+                'This plan includes folders other than INBOX. Check the sources before resuming.',
+              ),
+        ),
+      );
     panel.append(
       sortScope(job),
       tag(
         'p',
         t(
-          '요청 후 도착한 메일은 제외합니다. 기준이 모호한 메일은 원래 폴더에 남깁니다.',
-          'New arrivals are excluded. Unclear matches stay in the original folder.',
+          '요청 전에 도착한 메일만 제목과 발신자 조건으로 분류합니다. 제목이 가려졌거나 여러 기준에 해당하면 옮기지 않습니다. 본문에 민감한 정보가 있는지는 검사하지 않습니다.',
+          'Sorting uses subjects and any sender rules. New arrivals, masked subjects and conflicting matches stay in place. The sorter does not check bodies for sensitive information.',
         ),
       ),
       notice(
         t(
-          '분류가 틀릴 수 있습니다. 승인하면 최대 7일간 추가 확인 없이 이동하며 여기서 되돌릴 수 없습니다. ‘정리 중’으로 바뀐 뒤 창을 닫으세요.',
-          'Mail can be misclassified. Approval allows moves for up to 7 days without further confirmation. You cannot undo them here. Wait for Running before closing the window.',
+          '분류가 틀릴 수 있습니다. 처음 승인한 시점부터 최대 7일간 추가 확인 없이 이동합니다. 이 화면에서 이동을 되돌릴 수 없습니다. ‘정리 중’으로 바뀐 뒤 창을 닫으세요.',
+          'Mail can be misclassified. Moves can run without further confirmation for up to 7 days from the first approval. You cannot undo them here. Wait for Running before closing the window.',
         ),
       ),
       tag(
         'p',
         t(
-          '표시된 사용량은 예상치입니다. 승인 후 대화를 닫아도 작업이 이어지며 요금제와 사용량에 따라 비용이 발생할 수 있습니다.',
-          'Usage figures are estimates. Approved jobs can keep running after you close the chat and may incur charges based on your plan and usage.',
+          '사용량은 예상치입니다. 대화창을 닫거나 로그아웃해도 작업이 이어지며 요금제와 사용량에 따라 비용이 발생할 수 있습니다.',
+          'Usage figures are estimates. Jobs can continue after you close the chat or sign out and may incur charges depending on your plan and usage.',
         ),
       ),
       link('security', t('비용과 예상 사용량 확인', 'Check costs and usage estimates')),

@@ -124,7 +124,13 @@ Web users can approve one background pass. Interactive moves and read-status cha
 
 These are local synthetic measurements. One source was sorted into six destinations with a page size of 100. Real Redis 7.4.12 ran the production Lua and encrypted state operations. The queue, mail and notification providers were simulated. Accelerated time used independent 60-second quota windows. Totals span plan creation through completion notification status. JSON sizes exclude headers, transport overhead and IMAP. The 100,000-message control had 6,000 simulated moves and no skipped or repeated UIDs. The interrupted run lost a read and a move response, resumed, and left 17 results unconfirmed without replaying the move. This does not measure live speed, classification quality or a guaranteed free allowance.
 
-### 중단과 보안 / Recovery and security
+### 폴더 수에 따른 사용량 검증 / Folder count and usage
+
+`tests/sorting/background-sort.check.mjs`에서 메모리 저장소와 가상 시계로 사용자 가이드의 예시를 다시 확인합니다. 메일 5,000통을 원본 한 곳에서 처리하면 작업 전달 50회와 명령 추정치 6,142회입니다. 같은 메일을 50통씩 원본 100곳으로 나누면 작업 전달 100회와 명령 추정치 12,248회입니다. 한 원본에 20,000통이 있으면 작업 전달 200회와 명령 추정치 24,461회입니다. 이 수치에는 가이드의 재시도 여유분이 들어 있지 않습니다. 실제 서비스의 통신량과 요금을 측정한 결과가 아닙니다.
+
+An in-memory regression test with a virtual clock checks the guide examples. At 5,000 messages, switching from one source to 100 folders of 50 messages changes deliveries from 50 to 100 and estimated Redis commands from 6,142 to 12,248. One source with 20,000 messages takes 200 deliveries and an estimated 24,461 commands. These simulated counts exclude the extra margin used in the guide. They do not measure network usage or provider bills.
+
+## 중단과 보안 / Recovery and security
 
 `node --test tests/sorting/background-sort.check.mjs tests/sorting/sort-bounds.check.mjs tests/sorting/queue-transport.check.mjs`
 

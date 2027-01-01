@@ -306,9 +306,28 @@ test('한영 웹 가이드의 대량 정리, 승인 범위와 사용량 안내�
       lang === 'ko' ? '별도 구독료는 남습니다' : 'separate subscriptions in place',
       'plans/pro-plan',
       lang === 'ko' ? '사용료가 0원이라는 보장은 없습니다' : 'Free operation is not guaranteed',
-      lang === 'ko' ? '예상 범위' : 'Conservative estimate',
+      lang === 'ko' ? '계산 예시' : 'two examples',
+      '6,142',
+      '12,248',
+      '240,000',
+      '300,000',
+      '400,000',
+      '500,000',
+      '1,600',
+      '2,000',
+      '3.2',
+      lang === 'ko' ? '실제 청구량은 측정하지 않았습니다' : 'We did not measure real bills',
     ])
       assert.ok(page('security').includes(text), text);
+    for (const [id, ko, en] of [
+      ['vercel', '프로젝트의 설정을 변경할 권한', 'can edit this project'],
+      ['vercel', '클립보드', 'clipboard'],
+      ['vercel', '새 배포에만 적용', 'only to new deployments'],
+      ['oauth', '반복해서 조회', 'repeatedly request'],
+      ['oauth', '로그아웃해도', 'Signing out does not revoke'],
+      ['security', '예상 Redis 통신량', 'Estimated Redis traffic'],
+    ])
+      assert.ok(page(id).includes(lang === 'ko' ? ko : en), lang + '/' + id);
     const headings = Array.from(page('security').matchAll(/<h2>(.*?)<\/h2>/gu), (m) => m[1]);
     const alerts = headings.indexOf(
       lang === 'ko' ? '본인에게 오는 보안 알림' : 'Email security alerts',

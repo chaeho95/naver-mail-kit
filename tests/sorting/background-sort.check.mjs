@@ -20,7 +20,7 @@ const routes = {
 };
 const titles = ['업무 회의', '택배', '[광고] 행사', '쇼핑', '정산서', '뉴스레터'];
 const folders = Object.values(routes);
-async function setup(count = 150) {
+async function setup(count = 150, sourceCount = 1) {
   const vault = memoryVault(),
     id = randomId(),
     session = randomId(),
@@ -52,14 +52,20 @@ async function setup(count = 150) {
     queue.push({ value, delay });
   };
   const plan = (input = { destinations: routes }) =>
-    prepareSort(ctx, id, input, async () => [
-      { folder: 'INBOX', total: count, uidValidity: '8', before: count + 1 },
-    ]);
+    prepareSort(ctx, id, input, async () =>
+      Array.from({ length: sourceCount }, (_, i) => ({
+        folder: i ? 'Folder' + i : 'INBOX',
+        total: count / sourceCount,
+        uidValidity: '8',
+        before: count / sourceCount + 1,
+      })),
+    );
+  const messageId = (folder, uid) => (folder === 'INBOX' ? uid : folder + ':' + uid);
   const act = (action, run, send = enqueue) =>
     manageSort(ctx, action, { id: run.id }, session, send);
   const mail = {
     async pageMail(_, folder, n, cursor) {
-      assert.equal(folder, 'INBOX');
+      assert.ok(folder === 'INBOX' || (sourceCount > 1 && /^Folder[0-9]+$/u.test(folder)));
       assert.equal(cursor.uidValidity, '8');
       const messages = Array.from({ length: n }, (_, i) => cursor.before - 1 - i).map((uid) => ({
         uid,
@@ -77,12 +83,12 @@ async function setup(count = 150) {
       assert.equal(batch.change.type, 'move');
       for (const uid of batch.uids) {
         assert.equal(batch.change.destination, folders[uid % 6]);
-        assert.ok(!moved.has(uid));
-        moved.add(uid);
+        assert.ok(!moved.has(messageId(batch.folder, uid)));
+        moved.add(messageId(batch.folder, uid));
       }
     },
     async inspectRemaining(_, batch) {
-      return batch.uids.filter((uid) => !moved.has(uid));
+      return batch.uids.filter((uid) => !moved.has(messageId(batch.folder, uid)));
     },
     async sendMail(_, letter) {
       notices.push(letter);
@@ -107,6 +113,34 @@ async function setup(count = 150) {
     moved,
   };
 }
+test('가이드에 사용한 모의 명령 수와 폴더별 묶음 횟수가 일치한다', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2027, 0, 2, 12) });
+  for (const [total, sources, deliveries, commands] of [
+    [5000, 1, 50, 6142],
+    [5000, 100, 100, 12248],
+    [20000, 1, 200, 24461],
+  ]) {
+    const f = await setup(total, sources);
+    const initial = (await f.vault.usage()).commands;
+    await f.act('sortApprove', await f.plan());
+    for (let i = 0; i < deliveries; i++) {
+      assert.equal(f.queue.length, 1);
+      t.mock.timers.tick(f.queue[0].delay * 1000);
+      await f.consume();
+    }
+    assert.equal(f.queue.length, 0);
+    // Exclude the usage query itself from the workload.
+    assert.equal((await f.vault.usage()).commands - initial - 2, commands);
+    const result = await f.current();
+    assert.equal(result.state, 'completed');
+    assert.equal(result.moved, total);
+    assert.equal(f.moved.size, total);
+    assert.equal(result.unconfirmed, 0);
+    // Keep the next scenario aligned with the start of a minute.
+    t.mock.timers.tick(60000 - (Date.now() % 60000));
+  }
+});
+
 test('일괄 정리는 10만 통을 한 번 승인하고 대화와 로그인 종료 후에도 중복 없이 처리한다', async () => {
   const f = await setup(100000);
   const plan = await f.plan();
@@ -307,6 +341,43 @@ test('명령 수, 용량 추정치와 작업 수 예산을 넘으면 조회도 �
     assert.equal(f.moved.size, 0);
     assert.equal((await f.current()).reason, 'budget');
   }
+});
+test('월이 바뀌면 이전 명령 집계로 예약하지 않고 완료 알림은 실제 발송을 예약한 달에 집계한다', async (t) => {
+  const boundary = Date.parse('2027-02-01T00:00:00Z');
+  t.mock.timers.enable({ apis: ['Date'], now: boundary - 1 });
+  const f = await setup(1);
+  await f.act('sortApprove', await f.plan());
+  const first = f.queue[0].value;
+  const usage = f.vault.usage;
+  f.vault.usage = async () => {
+    const previous = await usage();
+    t.mock.timers.tick(1);
+    return previous;
+  };
+  await assert.rejects(f.consume(), /sort_retry/);
+  assert.equal(f.moved.size, 0);
+  assert.equal((await f.vault.read()).sortBudget, undefined);
+  f.vault.usage = usage;
+  await runTicket(f.ctx, first, f.enqueue, f.mail);
+  assert.equal(f.moved.size, 1);
+  assert.equal((await f.vault.read()).sortBudget.month, '2027-02');
+
+  t.mock.timers.setTime(Date.parse('2027-03-01T00:00:00Z') - 1);
+  const g = await setup(1);
+  await g.act('sortApprove', await g.plan());
+  await g.consume({
+    changeBatch: async (...args) => {
+      await g.mail.changeBatch(...args);
+      t.mock.timers.tick(1);
+    },
+  });
+  assert.equal(g.notices.length, 1);
+  assert.deepEqual((await g.vault.read()).sortBudget, {
+    month: '2027-03',
+    bytes: 0,
+    ticks: 0,
+    notices: 1,
+  });
 });
 test('강제 종료로 남은 임대는 만료 후에만 이어받고 재개 불가 상태는 소유자에게 표시한다', async () => {
   const f = await setup(10);

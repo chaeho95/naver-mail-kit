@@ -33,7 +33,7 @@ async function load() {
         api('connections'),
         api('pending', { lang: t('ko', 'en') }),
       ]);
-      show(() => dashboard(email, data, items, load));
+      show(() => dashboard(email, { ...data, setupEnabled: status.setupEnabled }, items, load));
     }
   } else {
     show({ setup, login, verify, enroll }[stage]);
