@@ -1,5 +1,5 @@
 strictDepBuilds: true
 engineStrict: true
-pmOnFail: error
+pmOnFail: download
 overrides:
   '@vercel/queue>minimatch': 11.0.31
