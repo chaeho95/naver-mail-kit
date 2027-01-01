@@ -29,13 +29,13 @@ Verify preapproval with practice data. Test missing rules, exact matches, mode i
 
 ## npm 정식 배포 / Publish to npm
 
-GitHub Actions에서 main의 Verify가 통과하면 같은 커밋에서 Publish GitHub release를 수동 실행하세요. 릴리스의 SHA256SUMS와 로컬 파일의 SHA-256이 같아야 합니다. 검증한 파일의 SHA-512 무결성 값과 게시 결과를 대조하세요. 게시 권한이 있는 계정으로 본인 인증 후 아래 명령을 실행합니다. npm 비밀번호나 토큰을 저장소, 명령 인자, 이슈 또는 로그에 남기지 마세요.
+1. `main`의 Verify가 통과하면 GitHub Actions에서 **Publish release**를 열고 같은 커밋의 `main`을 선택합니다. 배포 대상은 한 번에 하나씩 선택합니다. `github`는 GitHub 릴리스만 만들고 `npm`은 npm에 `latest`로 게시합니다.
+2. npm의 Trusted Publisher는 `chaeho95/naver-mail-kit`, `release.yml`, 환경 `npm`에 연결합니다. GitHub에서 이 환경의 배포 브랜치를 `main` 하나로 제한합니다. 직접 게시만 추가로 허용하고 별도 태그 변경 권한은 끕니다. 개인 계정은 2단계 인증을 사용합니다.
+3. 게시할 파일과 Verify의 SHA-256을 비교합니다. npm 게시 후 아래 명령으로 SHA-512 무결성 값과 설치 버전을 확인합니다. 개인 토큰을 저장소나 워크플로에 넣지 마세요.
 
-Run Publish GitHub release manually after Verify passes on main. Compare the local file with the release SHA256SUMS. Verify the publisher identity, registry and package contents. After authentication, publish only the tested archive. Match the registry integrity value to the local SHA-512 digest, then repeat a clean install.
+Run **Publish release** manually on the verified `main` commit. Select `github` for GitHub Releases or `npm` for the public npm registry. The npm job uses OIDC and the `npm` environment restricted to the `main` branch. Bind the publisher to `chaeho95/naver-mail-kit` and `release.yml` with direct publishing enabled and separate dist-tag management disabled. Compare the Verify digest to the local archive and check registry integrity after publishing.
 
 ```sh
-npm whoami --registry=https://registry.npmjs.org/
-npm publish ./naver-mail-kit-0.4.1.tgz --ignore-scripts --access public --tag latest --registry=https://registry.npmjs.org/
 npm view naver-mail-kit@latest version dist.integrity
 npx naver-mail-kit@0.4.1 check
 ```
