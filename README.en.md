@@ -14,6 +14,8 @@
 
 Deploy in your own Vercel account to get the HTTPS address you’ll give your AI. This project does not provide a hosted MCP server. GitHub Pages hosts the guide only.
 
+> **[Check costs and limits](https://chaeho95.github.io/naver-mail-kit/#en/security) before deploying.** The code is free to use under the MIT license. Your hosting, storage and AI providers may bill you separately based on your plan and usage.
+
 ## Where will you use it?
 
 | Environment                                  | Start here                                                                                                                   |
@@ -40,7 +42,7 @@ Click the name of your AI for instructions. Before setting up your server, check
 
 ## 2. Connect Naver Mail
 
-1. [Deploy your server on Vercel](https://chaeho95.github.io/naver-mail-kit/#en/vercel). Choose your own GitHub account in Git Scope. Vercel creates a copy for you. Choose Upstash for Redis Free for storage.
+1. [Deploy your server on Vercel](https://chaeho95.github.io/naver-mail-kit/#en/vercel). Create a **private repository** under your own GitHub account and check for the “Private” badge. Add the encryption key and setup code only to Vercel’s Production environment variables.
 2. [Create a Naver app password and connect your mailbox](https://chaeho95.github.io/naver-mail-kit/#en/naver). Once you verify your email and register a passkey, your server sends an installation confirmation.
 3. On “My AI connections”, click “Copy MCP URL”. Paste the address into your AI and [choose permissions](https://chaeho95.github.io/naver-mail-kit/#en/oauth).
 
@@ -58,10 +60,12 @@ Your AI receives the subjects or text it reads. Moving mail, changing read statu
 
 This one-time plan only moves existing messages. Automatic approval can stay off. New arrivals, sensitive or unclear matches and special folders such as Trash stay out of the run.
 
-## How much can I plan for?
+## What could sorting cost?
 
-**Conservative estimate for one person using Vercel Hobby and Upstash Redis Free — 5,000 to 20,000 messages per month.** This assumes a dedicated project with most of its allowance unused, one source folder and batches of 100. Actual usage varies. This is an estimate with headroom, never a guaranteed free allowance. Your AI plan is separate.
+**The estimated range of 5,000 to 20,000 messages per month comes from simulations. Even a smaller job can incur charges or stop early.** Free operation and completion are not guaranteed.
 
-[Free limits and alerts](https://chaeho95.github.io/naver-mail-kit/#en/security) | [Disconnect or recover](https://chaeho95.github.io/naver-mail-kit/#en/help) | [Verification](VERIFICATION.md)
+This assumes personal, non-commercial use of dedicated Vercel Hobby and Upstash Redis Free resources with ample capacity, one source folder and batches of 100. Paid plans, add-ons, retries and usage by other projects can change the result. Test a small folder and check each provider’s plan and usage first.
+
+[Possible charges and security alerts](https://chaeho95.github.io/naver-mail-kit/#en/security) | [Disconnect or recover](https://chaeho95.github.io/naver-mail-kit/#en/help) | [Verification](VERIFICATION.md)
 
 This community project is independent of Naver.

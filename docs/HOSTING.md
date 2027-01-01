@@ -6,11 +6,13 @@
 
 First, [check that your AI lets you add a connection](CONNECT.md). You’ll need GitHub and Vercel accounts. Vercel gives you an HTTPS address, and the server handles sign-in. You can skip buying a domain and setting up Cloudflare.
 
-### 1. Create your server on Vercel
+**Check costs first.** Vercel Hobby is for personal or non-commercial use. Review [plans and possible charges](#security). To avoid charges, stop if you are asked to choose a paid plan or add a payment method.
+
+### 1. Create a private repository under your GitHub account
 
 Open [New Project on Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fchaeho95%2Fnaver-mail-kit). If asked to sign in, choose “Continue with GitHub” and use your own account.
 
-The name `chaeho95/naver-mail-kit` under “cloning from GitHub” identifies the source code. Vercel will copy it to your GitHub account. You can start here without creating a repository first.
+Use Vercel to create a **new private repository in your own account**. You can skip the Fork button and any setup on GitHub. Leave “cloning from GitHub” unchanged and check the three fields below.
 
 | Field                   | What to choose                                                                                                                          |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -18,19 +20,20 @@ The name `chaeho95/naver-mail-kit` under “cloning from GitHub” identifies th
 | Private Repository Name | Keep the suggested name if available, or enter a new name such as `my-naver-mail`. Enter the name alone, without an account or a slash. |
 | Vercel Team             | Select your own Hobby workspace.                                                                                                        |
 
-“Private Repository Name” is a name field for the new private copy. When you see it, you can continue without looking for a separate privacy switch. Visibility applies to the code. Your AI will use OAuth to reach your own server.
+If you see “Private Repository Name”, enter just the name. If a separate visibility setting appears, set it to “Private”.
 
 1. Create the project with the default build settings. If Vercel presents a separate “Deploy” button, click it.
-2. After the deployment finishes, open the project dashboard. Under “Domains”, open your Production address in a new tab. Use the exact address Vercel shows. It can differ from your repository name.
-3. Switch to English. When “Set up your server” appears, bookmark that address. Sign-in is disabled on Preview deployments.
+2. On GitHub, open the new repository in your account. Check for the **Private** badge beside its name. If it says Public, [make it private](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility) before entering any secrets.
+3. After the deployment finishes, open the Vercel project dashboard. Under “Domains”, open your Production address in a new tab. Use the exact address Vercel shows. It can differ from your repository name.
+4. Switch to English. When “Set up your server” appears, bookmark that address. Sign-in is disabled on Preview deployments.
 
-Keep both tabs open. You’ll use Vercel for settings and your new site for setup. Keep passwords and keys out of GitHub, even in a private repository.
+The server URL is publicly reachable even when the repository is private. Mail access requires authentication. Keep passwords, keys, tokens and populated `.env` files out of GitHub. Leave the Vercel and server tabs open.
 
-### 2. Connect free storage
+### 2. Check the Upstash plan and connect storage
 
 1. Open Storage in your Vercel project and click Create Database.
 2. Select Upstash for Redis. If you can’t find it, click Install in [Upstash’s integration guide](https://upstash.com/docs/redis/howto/vercelintegration).
-3. Choose the Free plan. Create a database just for this server in one nearby region. If Free is missing, [review costs](#security) before paying.
+3. Choose the Free plan. Create a database just for this server in one nearby region. If Free is missing or you see a charge, stop and [review costs](#security) before creating the database.
 4. Click Connect Project and select the project you just created. Connect only to Production and leave the variable names without an extra prefix.
 5. Open Environment Variables in the project’s Settings. Look for `KV_REST_API_URL` and `KV_REST_API_TOKEN`. You don’t need to reveal or copy the values.
 
@@ -38,7 +41,7 @@ Keep both tabs open. You’ll use Vercel for settings and your new site for setu
 
 1. On your new site, click Generate setup values. Your browser creates both values locally.
 2. Save them in a password manager. They disappear when you reload the page or after 10 minutes. Keep them out of GitHub, AI chats and URLs.
-3. In Vercel, click Add under Environment Variables. Add each name below with its matching value from your site. For both entries, select only Production and enable Secret or Sensitive.
+3. In Vercel, click Add under Environment Variables. Add each name below with its matching value from your site. For both entries, select only Production and set the type to [Secret](https://vercel.com/docs/environment-variables/sensitive-environment-variables).
 
 | Name               | Purpose                                                                                                     |
 | ------------------ | ----------------------------------------------------------------------------------------------------------- |
@@ -75,9 +78,19 @@ Your sign-in on the management page lasts 15 minutes. AI access tokens also last
 
 ## Security
 
+### When could I be charged?
+
+**Estimates are for planning only. Free operation is not guaranteed.** This project charges no license fee. Each provider bills your account under its own terms and plan. We checked these details on January 2, 2027. Prices and limits can change. Check current terms before deploying and again before a large job.
+
+- **Vercel** — Check the [Hobby terms](https://vercel.com/legal/terms) for personal or non-commercial use. Reaching a Hobby limit can restrict features or stop a job. [Pro](https://vercel.com/docs/plans/pro-plan) has a base fee and can bill for add-ons and usage beyond included amounts and credits. Review compute, data transfer and queue operations separately.
+- **Upstash Redis** — Free can reject requests once you reach the command limit. For a database created in Vercel, check the selected Marketplace plan and price. If you signed up directly with Upstash, [adding a payment method](https://upstash.com/docs/redis/howto/upgrade-database) automatically switches all free resources in that account to pay-as-you-go billing.
+- **AI and optional services** — AI subscriptions, separate API usage, paid security features and a domain you buy can cost extra. You can use the Vercel address without buying a domain.
+
+To avoid charges, stop before choosing a paid plan or adding a payment method. On a paid plan, review notifications and deployment pauses separately in [Vercel Spend Management](https://vercel.com/docs/spend-management). Alerts alone do not cap spending. Stopping a job leaves accrued charges and separate subscriptions in place.
+
 ### How much mail can I plan for?
 
-**Conservative estimate only — 5,000 to 20,000 messages per month.** No provider guarantees a free message count. Start with a small folder and check usage. AI access may have separate charges.
+**Conservative estimate based on simulations — 5,000 to 20,000 messages per month.** No provider guarantees a free message count. Even smaller jobs can incur charges or stop early. Test a small folder and check actual usage.
 
 This estimate assumes personal, non-commercial use, a dedicated project and database with most of their allowances left, one source folder, up to six destinations and batches of 100. Many small folders, large headers, other projects, slow mail servers and repeated failures can reduce the amount you can process.
 
@@ -97,9 +110,9 @@ These are planning estimates with room for retries. We allowed two deliveries pe
 
 1. On “My AI connections”, click **Refresh** beside “Pending requests” and find “Monthly storage usage”. The 500,000 allowance counts Redis commands. Sign-in and permission checks can take several commands.
 2. This estimate covers commands counted by your server since you deployed the update that added the meter. A new month starts at midnight UTC on the first day. Earlier versions, other apps and bandwidth are excluded.
-3. A warning appears at 80% of the free command allowance. Check actual usage in your Upstash database dashboard and under Usage in your Vercel project. Reaching a limit can interrupt mail actions and security alerts.
+3. A warning appears when the app estimate reaches 80% of the Free plan reference amount. It cannot show your bill or block charges. Check actual usage in your Upstash database dashboard and under Usage in your Vercel project. Reaching a limit can interrupt mail actions and security alerts.
 
-Check both plans to keep costs down. If you signed up directly with Upstash, adding a payment method can move other databases in your account to paid plans too. Paid databases don’t include the free command allowance. Check [Upstash billing](https://upstash.com/docs/redis/overall/billing) first.
+**Approved jobs can keep using resources after you close the chat.** On your server, open “Background mail sorting” and click “Stop sorting” to halt further moves. A move in progress may still finish.
 
 Your Naver account sends verification codes and alerts through SMTP. You don’t need a separate email service. AI subscription costs and access to custom connections depend on your account.
 

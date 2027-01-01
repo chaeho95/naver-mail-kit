@@ -58,7 +58,7 @@ A read-only connection hides tools for moving and sending mail. To enable them, 
 
 ### Make one request, then close the chat
 
-Check [the estimated monthly range](HOSTING.md#security). Create any missing destination folders in Naver first. Enable requests when connecting your AI. Automatic approval can stay off.
+Check [possible charges and estimated usage](HOSTING.md#security). Approved jobs keep using resources after you close the chat. Create any missing destination folders in Naver first. Enable requests when connecting your AI. Automatic approval can stay off.
 
 > Check my folders and use prepare_sort once to make a plan for my existing inbox and ordinary folders. Route work, shipping and promotional mail to the existing Work, Delivery and Promotions folders. Leave unclear messages in place. Do not send or delete anything. Wait for my approval.
 

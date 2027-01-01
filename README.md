@@ -14,6 +14,8 @@
 
 본인 Vercel 계정에 서버를 만들면 AI에 연결할 HTTPS 주소가 생깁니다. 이 프로젝트는 공용 MCP 서버나 접속 주소를 제공하지 않습니다. GitHub Pages에는 사용 방법만 안내합니다.
 
+> **배포 전 [비용과 한도](https://chaeho95.github.io/naver-mail-kit/#ko/security)를 확인하세요.** 이 코드는 MIT 라이선스로 무료로 사용할 수 있습니다. 서버, 저장소, AI 이용료는 본인이 선택한 서비스의 요금제와 사용량에 따라 별도로 발생할 수 있습니다.
+
 ## 어디에서 사용하시나요?
 
 | 사용 환경                            | 시작 방법                                                                                                                          |
@@ -40,7 +42,7 @@ nmail-mcp start
 
 ## 2. 네이버 메일을 연결하세요
 
-1. [Vercel에 서버를 만드세요](https://chaeho95.github.io/naver-mail-kit/#ko/vercel). ‘Git Scope’에서 본인 GitHub 계정을 선택하면 Vercel이 코드를 복사해 줍니다. 설정 저장에는 Upstash for Redis의 Free 플랜을 선택하세요.
+1. [Vercel에 서버를 만드세요](https://chaeho95.github.io/naver-mail-kit/#ko/vercel). 본인 GitHub 계정에 **비공개 저장소**를 만들고 ‘Private’ 표시를 확인하세요. 암호화 키와 설치 코드는 Vercel의 ‘Production’ 환경 변수에만 등록하세요.
 2. [네이버 앱 비밀번호를 만들고 메일을 연결하세요](https://chaeho95.github.io/naver-mail-kit/#ko/naver). 이메일 인증과 패스키 등록을 마치면 설치 확인 메일을 보냅니다.
 3. 내 서버의 ‘내 AI 연결’ 화면에서 ‘MCP 주소 복사’를 누르세요. 위에서 고른 AI에 주소를 붙여 넣고 [허용할 권한을 선택하세요](https://chaeho95.github.io/naver-mail-kit/#ko/oauth).
 
@@ -58,10 +60,12 @@ AI가 읽은 제목이나 본문은 해당 AI 서비스에 전달됩니다. 메�
 
 자동 승인을 켤 필요가 없습니다. 이번에 승인한 메일 이동만 실행합니다. 새로 도착한 메일, 민감하거나 분류가 모호한 메일, 휴지통 같은 특수 폴더는 그대로 둡니다.
 
-## 무료로 얼마나 정리할 수 있나요?
+## 메일 정리 비용은 어떻게 되나요?
 
-**여유를 둔 예상 범위는 한 달에 5,000통에서 20,000통입니다.** Vercel Hobby와 Upstash Redis Free를 개인용으로 따로 쓰고, 남은 한도가 충분한 상태에서 한 폴더를 100통씩 처리하는 조건입니다. 무료 사용이 보장되는 수량은 아닙니다. AI 이용료는 별도입니다.
+**월 5,000통에서 20,000통은 모의 시험을 바탕으로 한 예상 범위입니다. 이보다 적게 처리해도 비용이 발생하거나 정리가 중단될 수 있습니다.** 무료 사용이나 처리 완료를 보장하지 않습니다.
 
-[무료 한도와 보안 알림](https://chaeho95.github.io/naver-mail-kit/#ko/security) | [연결 해제와 복구](https://chaeho95.github.io/naver-mail-kit/#ko/help) | [검증 범위](VERIFICATION.md)
+개인 비상업용으로 Vercel Hobby와 Upstash Redis Free를 전용으로 쓰고, 한도가 충분한 상태에서 한 폴더를 100통씩 처리한다고 가정했습니다. 유료 요금제와 추가 기능, 재시도, 다른 프로젝트의 사용량에 따라 결과가 달라집니다. 먼저 작은 폴더로 시험하고 각 서비스의 요금제와 사용량을 확인하세요.
+
+[비용이 발생하는 경우와 보안 알림](https://chaeho95.github.io/naver-mail-kit/#ko/security) | [연결 해제와 복구](https://chaeho95.github.io/naver-mail-kit/#ko/help) | [검증 범위](VERIFICATION.md)
 
 이 프로젝트는 네이버에서 제공하는 공식 앱이 아닙니다.

@@ -45,20 +45,27 @@ export function firstRun(parts) {
         'Setup is incomplete. If you already installed this server, check its production URL and settings before changing anything.',
       ),
     ),
+    tag(
+      'p',
+      t(
+        '먼저 내 GitHub 저장소 이름 옆에 Private 표시가 있는지 확인하세요. 비공개 저장소에도 키와 설치 코드를 올리지 마세요.',
+        'Check for the Private badge on your GitHub repository first. Keep keys and setup codes out of GitHub even when the repository is private.',
+      ),
+    ),
     tag('h2', t('1. 저장소 연결', '1. Connect storage')),
     tag(
       'p',
       t(
-        '본인 Vercel 프로젝트에서 Storage를 열고 Upstash for Redis의 Free 플랜을 Production에 연결하세요.',
-        'Open Storage in your Vercel project. Connect Upstash for Redis on the Free plan to Production.',
+        '본인 Vercel 프로젝트에서 Storage를 열고 Upstash for Redis의 Free 플랜을 Production에 연결하세요. Free가 없거나 결제 수단을 요구하면 먼저 요금과 유료 전환 조건을 확인하세요.',
+        'Open Storage in your Vercel project. Connect Upstash for Redis on the Free plan to Production. If Free is missing or a payment method is requested, check the price and upgrade terms first.',
       ),
     ),
     tag('h2', t('2. 두 값 저장', '2. Save both values')),
     tag(
       'p',
       t(
-        '처음 설치할 때만 암호화 키와 설치 코드를 만드세요. Vercel 프로젝트의 ‘Settings’에서 ‘Environment Variables’를 여세요. 두 값을 화면에 나온 이름으로 하나씩 저장하세요. 적용할 환경은 ‘Production’만 선택하세요.',
-        'Generate a key and a setup code only on your first visit. In your Vercel project, open Settings and select Environment Variables. Save each value under the name shown here. Choose Production only.',
+        '처음 설치할 때만 암호화 키와 설치 코드를 만드세요. Vercel 프로젝트의 ‘Settings’에서 ‘Environment Variables’를 여세요. 두 값을 각각 ‘Secret’으로 저장하고 적용할 환경은 ‘Production’만 선택하세요.',
+        'Generate a key and a setup code only on your first visit. In your Vercel project, open Settings and select Environment Variables. Save each value as a Secret for Production only.',
       ),
     ),
     ...(secrets

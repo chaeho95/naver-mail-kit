@@ -89,7 +89,7 @@ function chapters(lang) {
   add('oauth', t('AI 권한 선택', 'AI permissions'), 'naver', 'practice');
   add(
     'security',
-    t('무료 사용 예상 범위와 보안', 'Usage estimates and security'),
+    t('비용과 예상 사용량, 보안', 'Costs, estimated usage and security'),
     'vercel',
     'help',
   );

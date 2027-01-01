@@ -629,7 +629,7 @@ function usagePanel(usage) {
   meter.value = Math.min(count, free);
   meter.setAttribute(
     'aria-label',
-    t('Redis 무료 명령 한도 사용률', 'Redis free command allowance used'),
+    t('Redis Free 기준 예상 사용률', 'Estimated usage relative to Redis Free'),
   );
   panel.append(
     row(
@@ -646,19 +646,19 @@ function usagePanel(usage) {
     tag(
       'p',
       t(
-        '이 서버가 집계한 Redis 명령 수입니다. 메일 한 통에 여러 명령이 쓰일 수 있고 다른 앱의 사용량은 빠져 있습니다. 최신 수치는 승인 대기 옆의 새로고침으로 확인하세요.',
-        'Estimated Redis commands counted by this server as of the last refresh. One message can take several commands. Other apps are excluded. Use Refresh beside Pending requests to update.',
+        '이 서버가 추정한 Redis 명령 수입니다. 50만 회는 Free 플랜의 비교 기준입니다. 다른 앱의 사용량은 빠져 있습니다. 실제 요금제와 청구액은 서비스에서 확인하세요.',
+        'Estimated Redis commands for this server only. The 500,000 reference is for the Free plan. Check your actual plan and charges with the provider.',
       ),
     ),
     count >= free * 0.8
       ? notice(
           t(
-            '무료 한도의 80% 이상을 사용했습니다. 한도를 넘으면 메일 작업과 보안 알림이 중단될 수 있습니다. 대량 작업 전에 Upstash에서 실제 사용량을 확인하세요.',
-            'At least 80% of the free allowance has been used. Mail actions and security alerts may stop at the limit. Check usage in Upstash before a large job.',
+            '이 서버의 추정치가 Free 기준의 80% 이상입니다. 한도를 넘으면 메일 작업과 보안 알림이 중단될 수 있습니다. 대량 작업 전에 Upstash에서 실제 사용량을 확인하세요.',
+            'Estimated usage has reached at least 80% of the Free plan reference. Mail actions and security alerts may stop at the limit. Check usage in Upstash before a large job.',
           ),
         )
       : '',
-    link('security', t('무료 한도 확인', 'Check free limits')),
+    link('security', t('비용과 한도 확인', 'Check costs and limits')),
   );
   return panel;
 }
@@ -1048,8 +1048,8 @@ function sortReason(reason) {
   switch (reason) {
     case 'budget':
       return t(
-        '사용량이 안전 기준에 도달했습니다. Vercel과 Upstash에서 남은 한도를 먼저 확인하세요.',
-        'Usage reached a safety threshold. Check your remaining Vercel and Upstash allowances first.',
+        '앱의 월별 사용 기준에 도달했습니다. Vercel과 Upstash의 사용량도 확인하세요. 승인 기한이 지나면 남은 메일로 새 계획을 요청하세요.',
+        'The app reached a monthly threshold. Check Vercel and Upstash usage. If approval expires, request a new plan for the remaining mail.',
       );
     case 'queue':
       return t(
@@ -1340,7 +1340,14 @@ function sortPanel(job, available) {
           'Mail can be misclassified. Approval allows moves for up to 7 days without further confirmation. You cannot undo them here. Wait for Running before closing the window.',
         ),
       ),
-      link('security', t('무료 한도와 예상 사용량', 'Free limits and usage estimates')),
+      tag(
+        'p',
+        t(
+          '표시된 사용량은 예상치입니다. 승인 후 대화를 닫아도 작업이 이어지며 요금제와 사용량에 따라 비용이 발생할 수 있습니다.',
+          'Usage figures are estimates. Approved jobs can keep running after you close the chat and may incur charges based on your plan and usage.',
+        ),
+      ),
+      link('security', t('비용과 예상 사용량 확인', 'Check costs and usage estimates')),
     );
   } else if (job.folders.length) {
     panel.append(

@@ -56,7 +56,7 @@ Web users can approve one background pass. Interactive moves and read-status cha
 
 ## 한 번 승인하는 전체 정리 시험 / Background workload
 
-**아래는 모의 부하 시험입니다. 무료 사용 보장이나 실제 처리 속도를 뜻하지 않습니다.** 사용자 가이드는 별도로 여유를 둔 월 예상 범위만 제시합니다.
+**아래는 모의 부하 시험입니다. 실제 청구액과 처리 속도를 측정하지 않았으며 무료 사용을 보장하지 않습니다.** 사용자 가이드는 별도로 여유를 둔 월 예상 범위만 제시합니다.
 
 | 시험용 메일 수 / Messages         | 작업 전달 / Deliveries | Redis 명령 / Commands | Redis 요청과 응답 / JSON bytes | 결과 / Result                           |
 | --------------------------------- | ---------------------: | --------------------: | -----------------------------: | --------------------------------------- |
@@ -101,7 +101,7 @@ An isolated Redis 7.4.12 instance backed the built-in OAuth and web handlers. Si
 
 Each compact page used 16 commands and each batch request used 12. Manual review added 14 to load the dashboard, 4 to preview and 8 to execute. The test paused for 60.5 seconds every 16 manual or 32 mixed batches. The table includes six or three rate-window expirations. The app meter agreed with Redis command statistics. The complete isolated runs including setup and meter checks used 5,505 and 2,910 commands respectively.
 
-The table spans the first scan through the last move. It excludes setup, SMTP alerts, extra AI calls, token refresh, clearing the checkpoint and conflict retries. We did not measure live AI latency, Vercel CPU, Upstash dashboard totals or Naver limits. Smaller groups and multiple destinations cost more. Moves require native IMAP MOVE support. Check the mailbox after uncertain outcomes.
+The table spans the first scan through the last move. It excludes setup, SMTP alerts, extra AI calls, token refresh, clearing the checkpoint and conflict retries. We did not measure live AI latency, Vercel CPU, Upstash dashboard totals or Naver limits. Smaller groups and multiple destinations require more requests. Moves require native IMAP MOVE support. Check the mailbox after uncertain outcomes.
 
 ### 회귀 검사 / Regression tests
 

@@ -63,6 +63,15 @@ test('README는 npm 정식 설치와 한영 웹 연결을 구분하고 실제 �
         routes.some((id) => hash === lang + '/' + id),
         hash,
       );
+    const costLink = main.indexOf(prefix + 'security)');
+    assert.ok(costLink >= 0 && costLink < main.indexOf(prefix + 'vercel)'));
+    assert.ok(
+      main.includes(
+        lang === 'ko'
+          ? '무료 사용이나 처리 완료를 보장하지 않습니다'
+          : 'Free operation and completion are not guaranteed',
+      ),
+    );
     assert.doesNotMatch(main, noOtherGuides);
     assert.ok(
       main.includes(
@@ -176,6 +185,9 @@ test('한국어와 영어의 웹 가이드 목록과 링크가 모두 유효하�
       'Continue with GitHub',
       'Git Scope',
       'Private Repository Name',
+      'setting-repository-visibility',
+      '.env',
+      lang === 'ko' ? '비공개 저장소' : 'private repository',
       'Vercel Team',
       'my-naver-mail',
     ])
@@ -286,6 +298,10 @@ test('한영 웹 가이드의 대량 정리, 승인 범위와 사용량 안내�
       '20,000',
       '80%',
       'queues/pricing',
+      'upgrade-database',
+      'spend-management',
+      'plans/pro-plan',
+      lang === 'ko' ? '사용료가 0원이라는 보장은 없습니다' : 'Free operation is not guaranteed',
       lang === 'ko' ? '예상 범위' : 'Conservative estimate',
     ])
       assert.ok(page('security').includes(text), text);
