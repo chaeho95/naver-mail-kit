@@ -57,7 +57,15 @@ function clearTimers() {
   itemTimers.clear();
 }
 
-// The server checks every request. Clear already-rendered private details too.
+// Clear private details both on local expiry and when another device revokes the session.
+function lockScreen() {
+  clearTimeout(lockTimer);
+  lockTimer = undefined;
+  done('');
+  byId('error').textContent = '';
+  show(login);
+}
+
 function clearAfter(lifetime) {
   clearTimeout(lockTimer);
   const expire = () => {
@@ -65,9 +73,7 @@ function clearAfter(lifetime) {
       lockTimer = setTimeout(expire, 500);
       return;
     }
-    done('');
-    byId('error').textContent = '';
-    show(login);
+    lockScreen();
   };
   lockTimer = setTimeout(expire, Math.min(sessionLimit, Math.max(0, lifetime)));
 }
@@ -264,18 +270,18 @@ async function run(action) {
   if (busy) return;
   busy = true;
   screen.setAttribute('aria-busy', 'true');
-  document.querySelectorAll('button').forEach((el) => {
-    el.disabled = true;
-  });
+  const buttons = document.querySelectorAll('button:enabled');
+  for (const button of buttons) button.disabled = true;
   const error = byId('error');
   error.textContent = '';
-  done(t('확인하고 있습니다…', 'Working…'));
+  const progress = t('확인하고 있습니다…', 'Working…');
+  done(progress);
   try {
     await action();
   } catch (e) {
     const key = e.name === 'Error' ? e.message : e.name;
-    if (consentId && key === 'unauthorized') {
-      show(login);
+    if (key === 'unauthorized' && (consentId || lockTimer !== undefined)) {
+      lockScreen();
       error.textContent = t('패스키로 다시 본인을 확인하세요.', 'Sign in with your passkey again.');
       error.focus();
       return;
@@ -287,10 +293,8 @@ async function run(action) {
       error.append(' ', button(t('홈으로', 'Home'), home));
     error.focus();
   } finally {
-    if (byId('status').textContent === t('확인하고 있습니다…', 'Working…')) done('');
-    document.querySelectorAll('button').forEach((el) => {
-      el.disabled = false;
-    });
+    if (byId('status').textContent === progress) done('');
+    for (const button of buttons) button.disabled = false;
     screen.removeAttribute('aria-busy');
     busy = false;
   }
@@ -1187,6 +1191,7 @@ function sortControls(job, available) {
     try {
       await refreshSort();
     } catch (e) {
+      if (e.message === 'unauthorized') throw e;
       throw Error('sort_unknown', { cause: e });
     }
   }
@@ -1432,8 +1437,9 @@ function pendingItem({ id, summary, expires, count = 1 }, renderItems, timeouts,
     if (!Array.isArray(items)) {
       try {
         items = (await api('pending', { lang })).items;
-      } catch {
-        /* Leave the completed request closed. */
+      } catch (e) {
+        if (e.message === 'unauthorized') throw e;
+        // Leave the completed request closed if the list could not be refreshed.
       }
       if (!Array.isArray(items)) {
         renderItems([]);
