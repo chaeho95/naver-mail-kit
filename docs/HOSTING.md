@@ -35,15 +35,15 @@ The server URL is publicly reachable even when the repository is private. Mail a
 
 1. Open Storage in your Vercel project and click Create Database.
 2. Select Upstash for Redis. If you can’t find it, click Install in [Upstash’s integration guide](https://upstash.com/docs/redis/howto/vercelintegration).
-3. Choose the Free plan. Create a database just for this server in one nearby region. If Free is missing or you see a charge, stop and [review costs](#security) before creating the database.
-4. Click Connect Project and select the project you just created. Connect only to Production and leave the variable names without an extra prefix.
+3. Select Free and one nearby region. Turn off Auto Upgrade and check that Prod Pack and paid backups are off. If Free is missing on the confirmation screen or you are asked for payment details, stop and [review costs](#security) before creating the database.
+4. Under Connect a Project, choose the project you just created. Deselect Preview and Development, leaving only Production. Enable Sensitive, leave Connection Name blank and click Connect.
 5. Open Environment Variables in the project’s Settings. Look for `KV_REST_API_URL` and `KV_REST_API_TOKEN`. You don’t need to reveal or copy the values.
 
 ### 3. Save the encryption key and setup code
 
-1. On your new site, click Generate setup values. Your browser creates both values locally.
-2. Save them in a password manager. They disappear when you reload the page or after 10 minutes. Keep them out of GitHub, AI chats and URLs.
-3. In Vercel, click Add under Environment Variables. Add each name below with its matching value from your site. For both entries, select only Production and set the type to [Secret](https://vercel.com/docs/environment-variables/sensitive-environment-variables).
+1. On your new site, click Generate setup values. Your browser generates new values in this tab. Other visitors cannot see your keys.
+2. The values stay hidden. Click Copy next to each name and save it in a password manager within 10 minutes and before reloading. Copies may remain on your clipboard. Keep them out of GitHub and chats.
+3. In Vercel, click Add under Environment Variables. Add each name below with its matching copied value. For both entries, select only Production and choose [Secret](https://vercel.com/docs/environment-variables/sensitive-environment-variables). If the form shows a Sensitive switch, turn it on.
 
 | Name               | Purpose                                                                                                     |
 | ------------------ | ----------------------------------------------------------------------------------------------------------- |

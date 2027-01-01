@@ -4,39 +4,51 @@ import { button, page } from '../../shared/ui/screen.js';
 
 // Browser memory only. The deployer transfers these values to Production in Vercel.
 let secrets, timer;
+let generation = 0;
 const generate = () =>
   Array.from(globalThis.crypto.getRandomValues(new Uint8Array(32)), (b) =>
     b.toString(16).padStart(2, '0'),
   ).join('');
-globalThis.addEventListener('pagehide', () => {
+function discard() {
   globalThis.clearTimeout(timer);
   secrets = undefined;
-});
+  generation++;
+}
+globalThis.addEventListener('pagehide', discard);
 export function firstRun() {
   function clear() {
-    globalThis.clearTimeout(timer);
-    secrets = undefined;
+    discard();
+    done('');
     firstRun();
   }
+  if (secrets && Date.now() >= secrets.until) discard();
   if (secrets) {
     globalThis.clearTimeout(timer);
     timer = globalThis.setTimeout(clear, Math.max(0, secrets.until - Date.now()));
   }
-  function field(name, value) {
+  function field(name, key) {
+    const id = generation;
     return tag(
       'section',
       row(
         tag('strong', name),
         button(t('복사', 'Copy'), async () => {
+          if (!secrets || id !== generation) return;
+          if (Date.now() >= secrets.until) return clear();
           try {
-            await globalThis.navigator.clipboard.writeText(value);
-            done(name + t(' 복사됨', ' copied'));
+            await globalThis.navigator.clipboard.writeText(secrets[key]);
+            if (id === generation) done(name + t(' 복사됨', ' copied'));
           } catch {
-            done(t('값을 직접 선택해 복사하세요.', 'Select the value and copy it manually.'));
+            if (id === generation)
+              done(
+                t(
+                  '브라우저의 클립보드 권한을 확인하고 다시 복사하세요.',
+                  'Check clipboard permissions and try again.',
+                ),
+              );
           }
         }),
       ),
-      tag('code', value),
     );
   }
   page(
@@ -67,19 +79,19 @@ export function firstRun() {
     tag(
       'p',
       t(
-        '처음 설치할 때만 암호화 키와 설치 코드를 만드세요. Vercel 프로젝트의 ‘Settings’에서 ‘Environment Variables’를 여세요. 두 값을 각각 ‘Secret’으로 저장하고 적용할 환경은 ‘Production’만 선택하세요.',
-        'Generate a key and a setup code only on your first visit. In your Vercel project, open Settings and select Environment Variables. Save each value as a Secret for Production only.',
+        '이 탭에서 새 값을 만듭니다. 서버에 저장된 키는 볼 수 없습니다. 처음 설치할 때만 두 값을 하나씩 복사해 비밀번호 관리자에 보관하세요. Vercel의 Settings에서 Environment Variables를 열고 Production만 선택하세요. 유형은 Secret으로 지정하고, Sensitive 스위치가 보이면 켜세요.',
+        'This tab generates new values. It cannot display keys stored on your server. On first setup, copy each value into your password manager. In Vercel, open Settings, then Environment Variables. Select Production only and choose Secret. If you see a Sensitive switch, turn it on.',
       ),
     ),
     ...(secrets
       ? [
-          field('NMAIL_VAULT_KEY', secrets.key),
-          field('NMAIL_SETUP_CODE', secrets.setup),
+          field('NMAIL_VAULT_KEY', 'key'),
+          field('NMAIL_SETUP_CODE', 'setup'),
           button(t('화면에서 지우기', 'Clear values'), clear),
           notice(
             t(
-              '10분 후 또는 새로고침하면 이 값은 사라집니다. 비밀번호 관리자에 따로 보관하세요. 암호화 키를 잃으면 기존 설정을 열 수 없습니다.',
-              'These values disappear in 10 minutes or on reload. Save them in a password manager. Losing the encryption key locks you out of the existing data.',
+              '10분이 지나거나 새로고침하면 다시 복사할 수 없습니다. 화면에서 지워도 클립보드에는 복사한 값이 남을 수 있습니다. 키나 설치 코드를 채팅에 보내지 마세요.',
+              'Copy both values within 10 minutes and before reloading. Clearing this page does not clear your clipboard. Never send either value in chat.',
             ),
           ),
         ]
@@ -87,6 +99,7 @@ export function firstRun() {
           button(
             t('설치용 값 만들기', 'Generate setup values'),
             () => {
+              if (secrets) return;
               secrets = { key: generate(), setup: generate(), until: Date.now() + 600000 };
               firstRun();
             },

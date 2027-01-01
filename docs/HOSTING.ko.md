@@ -35,15 +35,15 @@ Vercel에서 **내 계정에 새 비공개 저장소**를 만듭니다. GitHub�
 
 1. Vercel 프로젝트의 ‘Storage’ 탭에서 ‘Create Database’를 누르세요.
 2. Upstash for Redis를 선택하세요. 목록에 없으면 [Upstash 연동 안내](https://upstash.com/docs/redis/howto/vercelintegration)에서 ‘Install’을 누르세요.
-3. ‘Free’ 요금제를 고르고 가까운 지역 한 곳에 이 서버 전용 데이터베이스를 만드세요. ‘Free’가 없거나 금액이 표시되면 생성을 멈추고 [요금과 한도](#security)를 먼저 확인하세요.
-4. ‘Connect Project’를 누르고 방금 만든 프로젝트를 선택하세요. 연결할 환경은 ‘Production’만 선택하고, 변수 이름 앞에 붙이는 접두어는 추가하지 마세요.
+3. ‘Free’를 고르고 가까운 지역 한 곳을 선택하세요. ‘Auto Upgrade’를 끄고 ‘Prod Pack’과 유료 백업도 꺼져 있는지 확인하세요. 최종 확인 화면에 ‘Free’가 없거나 결제 수단을 요구하면 생성을 멈추고 [요금과 한도](#security)를 먼저 확인하세요.
+4. ‘Connect a Project’에서 방금 만든 프로젝트를 선택하세요. ‘Preview’와 ‘Development’를 해제하고 ‘Production’만 남기세요. ‘Sensitive’를 켜고 ‘Connection Name’은 비워 둔 채 ‘Connect’를 누르세요.
 5. 프로젝트의 ‘Settings’에서 ‘Environment Variables’를 여세요. 목록에 `KV_REST_API_URL`과 `KV_REST_API_TOKEN`이 있으면 연결된 것입니다. 값을 열거나 복사할 필요는 없습니다.
 
 ### 3. 암호화 키와 설치 코드 저장하기
 
-1. 내 서버 탭에서 ‘설치용 값 만들기’를 누르세요. 브라우저가 아래 두 값을 만듭니다.
-2. 새로고침하거나 10분이 지나면 두 값이 화면에서 사라집니다. 먼저 비밀번호 관리자에 저장하세요. GitHub, AI 대화창, 주소창에는 붙여 넣지 마세요.
-3. Vercel 탭의 ‘Environment Variables’에서 ‘Add’를 누르세요. 아래 이름과 내 서버에 표시된 값을 한 쌍씩 등록하세요. 두 항목 모두 환경은 ‘Production’만 선택하고 유형은 [Secret](https://vercel.com/docs/environment-variables/sensitive-environment-variables)으로 지정하세요.
+1. 내 서버 탭에서 ‘설치용 값 만들기’를 누르세요. 현재 탭에서만 새로 만드는 값입니다. 다른 사람이 이 주소를 열어도 내 키는 보이지 않습니다.
+2. 값은 화면에 표시되지 않습니다. 각 이름 옆의 ‘복사’를 눌러 비밀번호 관리자에 하나씩 저장하세요. 10분이 지나거나 새로고침하면 다시 복사할 수 없습니다. 클립보드에 값이 남을 수 있으니 GitHub나 채팅에 붙여 넣지 마세요.
+3. Vercel 탭의 ‘Environment Variables’에서 ‘Add’를 누르세요. 아래 이름과 복사한 값을 한 쌍씩 등록하세요. 두 항목 모두 ‘Production’만 선택하고 [Secret](https://vercel.com/docs/environment-variables/sensitive-environment-variables)을 선택하세요. ‘Sensitive’ 스위치가 보이는 화면에서는 이 옵션을 켜세요.
 
 | 이름               | 용도                                                                                        |
 | ------------------ | ------------------------------------------------------------------------------------------- |
