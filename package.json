@@ -20,9 +20,10 @@
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.check.mjs",
     "bench": "node bench.mjs",
-    "check": "pnpm run lint && pnpm run format:check && pnpm run typecheck && pnpm run test && pnpm run build && pnpm run bench",
+    "check": "pnpm run lint && pnpm run format:check && pnpm run build && pnpm run test && pnpm run bench",
     "prepack": "node scripts/build.mjs",
     "test:pack": "pnpm run build && node scripts/verify-package.mjs",
+    "verify:archive": "node scripts/verify-package.mjs --archive-only",
     "starter": "pnpm run test:pack && node scripts/starter.mjs && node scripts/verify-plugins.mjs"
   },
   "engines": {

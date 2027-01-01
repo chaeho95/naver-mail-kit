@@ -1,6 +1,6 @@
 # 검증 범위 / Verification scope
 
-[한국어 연결 안내](docs/CONNECT.ko.md) · [English setup](docs/CONNECT.md) · [Verify](https://github.com/chaeho95/naver-mail-kit/actions/workflows/ci.yml) · [Windows](https://github.com/chaeho95/naver-mail-kit/actions/workflows/windows.yml) · [Mac Homebrew](https://github.com/chaeho95/naver-mail-kit/actions/workflows/macos.yml)
+[한국어 연결 안내](docs/CONNECT.ko.md) · [English setup](docs/CONNECT.md) · [Verify](https://github.com/chaeho95/naver-mail-kit/actions/workflows/ci.yml) · [Release](https://github.com/chaeho95/naver-mail-kit/actions/workflows/release.yml)
 
 ## 웹 연결 확인 / Verify your web connection
 
@@ -26,16 +26,17 @@
 
 Additional offline checks used an isolated Redis 7.4.12 server and Chromium with a virtual authenticator. The mail provider and external AI were simulated. These checks do not certify a production Vercel deployment, Upstash REST service, live Naver account or AI account integration.
 
-## 자동 검사 / Automated checks
+## 검증 방법 / Verification methods
 
 각 커밋의 실행 결과는 위 GitHub Actions에서 확인하세요. Check the linked workflow runs for the exact commit you plan to use.
 
-| 범위 / Scope              | 확인 항목 / What is checked                                                                                                                                                                                                             |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Verify · Ubuntu           | 로컬 MCP 클라이언트와 서버, 모의 메일, 승인과 재시작, 패키지, 플러그인. Local MCP client and server, simulated mail, approvals, restart, packaging and plugin tests.                                                                    |
-| Mac · Homebrew            | 공개 저장소에서 설치하고 도구 7개, 연습 메일, 플러그인과 가이드를 확인합니다. Install from the public tap and test practice mail, seven tools, plugins and guide export.                                                                |
-| Windows · windows-2025    | Windows Node.js와 npm으로 전역 설치, 연습 메일과 파일 권한 확인. Native Windows installation, practice mail and file permissions.                                                                                                       |
-| 별도 확인 / Manual checks | 개인 기기의 설치와 AI 앱 로그인, 실제 네이버 IMAP/SMTP, 공인 IP 인증서 발급, Vercel과 OAuth 연결. Device setup, AI app sign-in, live Naver IMAP/SMTP, public IP certificate issuance, Vercel and OAuth sign-in require separate checks. |
+| 범위 / Scope              | 확인 항목 / What is checked                                                                                                                                                                                                                     |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Verify                    | 커밋 형식, 린트, 서식, TypeScript 빌드, 테스트, 모의 부하, 배포 파일 목록과 메타데이터를 검사합니다. CI checks commit messages, code, tests, build, benchmark and archive contents.                                                             |
+| Pages                     | 공개 원본 main에서 안내 페이지가 처음 만들어지거나 게시된 HTML과 다를 때만 배포합니다. Only new or changed guide HTML on main is deployed.                                                                                                      |
+| Release                   | 수동 배포에서 같은 main 커밋의 CI 성공과 SHA-256 일치를 확인합니다. A manual release uses the exact archive from a successful CI run.                                                                                                           |
+| 로컬 설치 / Local install | `pnpm run starter`로 새 폴더 설치와 플러그인을 검증합니다. Windows 기본 설치와 Homebrew 검사는 별도 환경에서 실행하며 GitHub Actions에서 자동 실행하지 않습니다. Run installer checks locally. Windows and Homebrew need separate environments. |
+| 별도 확인 / Manual checks | 개인 기기의 설치와 AI 앱 로그인, 실제 네이버 IMAP/SMTP, 공인 IP 인증서 발급, Vercel과 OAuth 연결. Device setup, AI app sign-in, live Naver IMAP/SMTP, public IP certificate issuance, Vercel and OAuth sign-in require separate checks.         |
 
 **개발자용 재현 명령 / Developer commands** · Linux, Node.js `.nvmrc`, pnpm `package.json`
 

@@ -6,7 +6,7 @@
 [![Version 0.4.0](https://img.shields.io/badge/version-0.4.0-116b59)](https://github.com/chaeho95/naver-mail-kit/releases/tag/v0.4.0)
 [![npm](https://img.shields.io/badge/npm-naver--mail--kit-CB3837)](https://www.npmjs.com/package/naver-mail-kit)
 [![Verify](https://github.com/chaeho95/naver-mail-kit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/chaeho95/naver-mail-kit/actions/workflows/ci.yml)
-[![Pages](https://github.com/chaeho95/naver-mail-kit/actions/workflows/pages.yml/badge.svg?branch=main)](https://chaeho95.github.io/naver-mail-kit/#en/overview)
+[![Pages](https://img.shields.io/badge/guide-GitHub%20Pages-116b59)](https://chaeho95.github.io/naver-mail-kit/#en/overview)
 
 **Organize Naver Mail with ChatGPT, Claude or Gemini on the web.**
 

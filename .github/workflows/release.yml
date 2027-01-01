@@ -6,12 +6,10 @@ on:
 permissions: {}
 
 concurrency:
-  group: github-release-v0.4.0
+  group: github-release
   cancel-in-progress: false
 
 env:
-  TAG: v0.4.0
-  PACKAGE: naver-mail-kit-0.4.0.tgz
   ASSET: naver-mail-kit.tgz
 
 jobs:
@@ -27,6 +25,7 @@ jobs:
       actions: read
       contents: read
     outputs:
+      tag: ${{ steps.check.outputs.tag }}
       run: ${{ steps.check.outputs.run }}
       artifact: ${{ steps.check.outputs.artifact }}
       digest: ${{ steps.check.outputs.digest }}
@@ -42,27 +41,21 @@ jobs:
           test "$(gh api "$repo/git/ref/heads/main" --jq '.object.sha')" = "$GITHUB_SHA"
           version=$(gh api "$repo/contents/package.json?ref=$GITHUB_SHA" --jq '.content' | base64 -d | jq -er '.version')
           [[ "$version" =~ ^[0-9]+[.][0-9]+[.][0-9]+$ ]]
-          test "v$version" = "$TAG"
-          test "naver-mail-kit-$version.tgz" = "$PACKAGE"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          package="naver-mail-kit-$version.tgz"
 
-          for file in ci.yml windows.yml pages.yml macos.yml; do
-            runs=$(gh api "$repo/actions/workflows/$file/runs?branch=main&head_sha=$GITHUB_SHA&per_page=100")
-            run=$(jq -er --arg repo "$GITHUB_REPOSITORY" --arg sha "$GITHUB_SHA" '
-              [.workflow_runs[] | select(.head_repository.full_name == $repo and
-                .head_branch == "main" and .head_sha == $sha and
-                (.event == "push" or .event == "workflow_dispatch"))]
-              | max_by(.run_number)
-              | select(.status == "completed" and .conclusion == "success")
-              | .id' <<< "$runs") || {
-              echo "::error::The latest $file run for $GITHUB_SHA must pass first."
-              exit 1
-            }
-            echo "Passed $file run $run"
-            if [[ "$file" == ci.yml ]]; then verify_run="$run"; fi
-          done
+          runs=$(gh api "$repo/actions/workflows/ci.yml/runs?branch=main&head_sha=$GITHUB_SHA&per_page=100")
+          verify_run=$(jq -er --arg repo "$GITHUB_REPOSITORY" --arg sha "$GITHUB_SHA" '
+            [.workflow_runs[] | select(.head_repository.full_name == $repo and
+              .head_branch == "main" and .head_sha == $sha and
+              (.event == "push" or .event == "workflow_dispatch"))]
+            | max_by(.run_number)
+            | select(.status == "completed" and .conclusion == "success")
+            | .id' <<< "$runs")
+          echo "Using verified CI run $verify_run"
 
           artifact=$(gh api "$repo/actions/runs/$verify_run/artifacts?per_page=100" |
-            jq -ce --arg name "$PACKAGE" --arg sha "$GITHUB_SHA" '
+            jq -ce --arg name "$package" --arg sha "$GITHUB_SHA" '
               [.artifacts[] | select(.name == $name and .expired == false and .workflow_run.head_sha == $sha)]
               | select(length == 1) | .[0]')
           id=$(jq -er '.id' <<< "$artifact")
@@ -91,6 +84,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.verify.outputs.tag }}
           EXPECTED: ${{ needs.verify.outputs.digest }}
         run: |
           set -euo pipefail

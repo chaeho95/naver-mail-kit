@@ -19,4 +19,4 @@
 - Node.js는 .nvmrc, pnpm은 package.json을 따른다. 개발 의존성은 pnpm install --frozen-lockfile로 설치한다. 소비자 설치 시험은 별도 디렉터리에서 npm으로 진행한다. 개발용 설치 훅을 배포물에 넣지 않는다.
 - 작업 전후 Git 상태를 확인하고 변경한 파일만 추가한다. pnpm run check를 실행한다. 가이드 변경은 pnpm run site, 패키지와 시작 파일 변경은 pnpm run starter로 두 언어와 플러그인까지 검증한다.
 - 커밋 제목은 type(scope)와 콜론 뒤에 한 칸을 두고 한국어 요약을 쓴다. 100자 이내로 작성한다. 빈 줄 다음에 각 항목을 하이픈과 공백으로 시작한다.
-- GitHub에는 표준 호스팅 러너만 사용한다. npm 게시와 실제 서비스 배포는 소유자가 요청한 범위에서만 수행한다.
+- GitHub에는 표준 호스팅 러너만 사용한다. CI는 pnpm run check에서 한 번 빌드한 뒤 pnpm run verify:archive로 설치 없이 배포 파일을 확인한다. 설치와 플러그인 검사는 로컬에서만 실행한다. 가이드 게시와 수동 릴리스는 검증된 원본 main만 사용한다. npm 게시와 실제 서비스 배포는 소유자가 요청한 범위에서만 수행한다.

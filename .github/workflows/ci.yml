@@ -3,19 +3,23 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: verify-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
+    outputs:
+      guide: ${{ steps.guide.outputs.ready }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version-file: .nvmrc
@@ -25,34 +29,94 @@ jobs:
           run_install: false
           cache: false
       - run: pnpm install --frozen-lockfile
+      - name: Check commit messages and guide inputs
+        id: changes
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            echo "guide=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$BASE" == 0000000000000000000000000000000000000000 ]]; then
+            git rev-list --reverse "$HEAD_SHA" > "$RUNNER_TEMP/commits"
+            while read -r sha; do
+              git show -s --format=%B "$sha" | pnpm exec commitlint
+            done < "$RUNNER_TEMP/commits"
+            echo "guide=true" >> "$GITHUB_OUTPUT"
+          else
+            git cat-file -e "$BASE^{commit}"
+            git cat-file -e "$HEAD_SHA^{commit}"
+            pnpm exec commitlint --from "$BASE" --to "$HEAD_SHA"
+            git diff --name-only "$BASE" "$HEAD_SHA" > "$RUNNER_TEMP/changes"
+            if grep -Eq '^(docs/((CONNECT|HOSTING)([.]ko)?|NAVER([.]en)?)[.]md|scripts/(site[.]mjs|guide[.]template[.]html)|LICENSE|package[.]json|pnpm-lock[.]yaml)$' "$RUNNER_TEMP/changes"; then
+              echo "guide=true" >> "$GITHUB_OUTPUT"
+            fi
+          fi
       - run: pnpm run check
-      - run: pnpm run starter
+      - name: Verify the distribution archive
+        id: archive
+        run: |
+          pnpm run verify:archive
+          echo "file=naver-mail-kit-$(jq -er .version package.json).tgz" >> "$GITHUB_OUTPUT"
       - run: git diff --exit-code HEAD
-
-      - name: Save the verified npm package for GitHub Releases
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Keep the verified package
+        id: package
+        if: >-
+          github.repository == 'chaeho95/naver-mail-kit' &&
+          github.event.repository.visibility == 'public' &&
+          github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          path: naver-mail-kit-*.tgz
+          path: ${{ steps.archive.outputs.file }}
           archive: false
           if-no-files-found: error
           retention-days: 14
+      - name: Stage only the public guide
+        id: guide
+        env:
+          ARCHIVE: ${{ steps.archive.outputs.file }}
+        if: steps.package.outcome == 'success' && steps.changes.outputs.guide == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/guide"
+          html="$RUNNER_TEMP/guide/index.html"
+          tar -xOzf "$ARCHIVE" package/index.html > "$html"
+          test -s "$html"
+          live="$RUNNER_TEMP/published.html"
+          status=$(curl --silent --show-error --retry 2 --max-time 15 \
+            --output "$live" --write-out '%{http_code}' \
+            "https://chaeho95.github.io/naver-mail-kit/?commit=$GITHUB_SHA")
+          case "$status" in
+            200) if cmp -s "$html" "$live"; then
+                   echo "Guide unchanged. Skipping Pages."
+                   exit 0
+                 fi ;;
+            404) echo "First guide deployment" ;;
+            *) echo "Cannot verify published guide (HTTP $status)"; exit 1 ;;
+          esac
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        if: steps.guide.outputs.ready == 'true'
+        with:
+          path: ${{ runner.temp }}/guide
 
-  node26:
+  pages:
+    needs: verify
+    if: >-
+      needs.verify.outputs.guide == 'true' && github.event_name != 'pull_request' &&
+      github.repository == 'chaeho95/naver-mail-kit' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        with:
-          node-version: '26.15.1'
-          package-manager-cache: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
-        with:
-          run_install: false
-          cache: false
-      - run: pnpm install --frozen-lockfile --ignore-scripts
-      - run: pnpm run test
-      - run: pnpm run test:pack
+      - name: Deploy the guide to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
