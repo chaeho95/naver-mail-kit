@@ -51,7 +51,7 @@ test(
         }),
       );
       const tools = (await client.listTools()).tools;
-      assert.equal(tools.length, 7);
+      assert.equal(tools.length, 9);
       assert.deepEqual(tools.map((t) => t.name).sort(), config.enabledTools);
       assert.equal(tools.filter((t) => !t.annotations.readOnlyHint).length, 3);
       const [first] = (await call('select_messages')).messages;

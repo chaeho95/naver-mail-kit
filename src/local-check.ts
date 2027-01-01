@@ -10,10 +10,10 @@ const version = '2025-11-25';
 const response = z.strictObject({ jsonrpc: z.literal('2.0'), id: z.int(), result: z.unknown() });
 const initialized = z.object({
   protocolVersion: z.literal(version),
-  serverInfo: z.object({ name: z.literal('@chaeho95/naver-mail-mcp') }),
+  serverInfo: z.object({ name: z.literal('naver-agent-kit') }),
   capabilities: z.object({ tools: z.object({}) }),
 });
-const listing = z.object({ tools: z.array(z.object({ name: z.string() })).length(7) });
+const listing = z.object({ tools: z.array(z.object({ name: z.string() })) });
 const content = z.object({
   isError: z.literal(false).optional(),
   content: z.tuple([z.object({ type: z.literal('text'), text: z.string() })]),
@@ -75,7 +75,8 @@ async function probe(launcher: string, home: string, timeout: number) {
     send('notifications/initialized', {});
     const { tools } = listing.parse(await request(2, 'tools/list', {}));
     const names = tools.map((tool) => tool.name).sort();
-    if (!names.every((name, i) => name === enabledTools[i])) return false;
+    if (names.length !== enabledTools.length || !names.every((name, i) => name === enabledTools[i]))
+      return false;
     const result = content.parse(
       await request(3, 'tools/call', { name: 'list_folders', arguments: {} }),
     );

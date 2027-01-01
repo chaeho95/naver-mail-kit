@@ -69,8 +69,8 @@ test('첫 화면 종료, 잘못된 입력, 미등록 계정, 연결 거절과 �
   const { state, menu } = fixture(t);
   assert.equal(await menu(undefined, '0'), '');
   const log = await menu(undefined, 'x', '1', '-1', '3', '2', '', '5', '2', '9', '4', '0');
-  assert.match(log, /Naver Mail MCP.*첫 화면.*이 컴퓨터에서 연결 검사.*AI 에이전트 연결하기/su);
-  assert.match(log, /Naver Mail MCP.*Main menu.*Test the local MCP server.*Connect an AI agent/su);
+  assert.match(log, /Naver Agent Kit.*첫 화면.*이 컴퓨터에서 연결 검사.*AI 에이전트 연결하기/su);
+  assert.match(log, /Naver Agent Kit.*Main menu.*Test the local MCP server.*Connect an AI agent/su);
   assert.match(log, /0부터 8/);
   assert.match(log, /연결된 계정이 없습니다/);
   assert.match(log, /Enter a number from 0 to 8/);
@@ -387,19 +387,19 @@ test('두 언어의 연습 승인 화면에서도 인증번호를 표시하지 �
 test('AI 연결에서 로컬 설정과 플러그인을 모드별로 분리하고 비밀번호를 노출하지 않는다', async (t) => {
   const { home, state, menu } = fixture(t);
   const help = await menu('ko', '6', '2', '0');
-  assert.match(help, /Naver Mail MCP 첫 화면.*네이버 메일 연결/u);
+  assert.match(help, /Naver Agent Kit 첫 화면.*네이버 메일 연결/u);
   const practice = await menu('ko', '6', '1', '2', '5', '3', '5', '4', '0', '0');
   assert.match(practice, /Claude Desktop/);
   assert.match(practice, /list_folders.*INBOX.*demo/u);
   assert.match(practice, /requires_local_import.*15분.*receive/u);
   assert.match(
     practice,
-    /pending_owner_approval.*Naver Mail MCP.*승인 대기 및 되돌리기.*AI 자동 승인 범위 설정.*autoApprove: true/su,
+    /pending_owner_approval.*Naver Agent Kit.*승인 대기 및 되돌리기.*AI 자동 승인 범위 설정.*autoApprove: true/su,
   );
   assert.match(practice, /auto_executed.*duplicate_blocked.*result_unknown.*재시도하지/u);
   assert.match(practice, /맞춤설정 → 커넥터 → [+] 맞춤/u);
   assert.ok(
-    practice.includes('https://github.com/chaeho95/naver-mail-mcp/blob/main/docs/CONNECT.ko.md'),
+    practice.includes('https://github.com/chaeho95/naver-agent-kit/blob/main/docs/CONNECT.ko.md'),
   );
   assert.match(practice, /Connectors → [+] Custom/u);
   assert.match(practice, /MCP Servers → Add MCP Server/u);
@@ -418,7 +418,7 @@ test('AI 연결에서 로컬 설정과 플러그인을 모드별로 분리하고
   assert.match(personal, /list_folders.*INBOX.*naver/u);
   assert.match(
     personal,
-    /pending_owner_approval.*Naver Mail MCP.*Review requests and undo.*Set AI auto-approval rules.*autoApprove: true/su,
+    /pending_owner_approval.*Naver Agent Kit.*Review requests and undo.*Set AI auto-approval rules.*autoApprove: true/su,
   );
   assert.match(personal, /auto_executed.*duplicate_blocked.*result_unknown.*do not retry/u);
   assert.equal(existsSync(join(home, 'NaverMailPersonal')), false);

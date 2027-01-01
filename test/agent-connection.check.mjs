@@ -12,6 +12,8 @@ const launcher = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
 const expectedTools = [
   'get_message',
   'list_folders',
+  'make_calendar_file',
+  'make_map_link',
   'prepare_move',
   'prepare_read',
   'prepare_send',

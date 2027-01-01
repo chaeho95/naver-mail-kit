@@ -40,7 +40,6 @@ export function packInstaller(destination) {
     for (const name of [
       'name',
       'version',
-      'private',
       'description',
       'repository',
       'homepage',
@@ -54,10 +53,35 @@ export function packInstaller(destination) {
       'dependencies',
     ])
       manifest[name] = pkg[name];
+    manifest.publishConfig = {
+      access: 'public',
+      tag: 'preview',
+      registry: 'https://registry.npmjs.org/',
+    };
     manifest.scripts = { start: 'node dist/cli.js' };
     writeFileSync(join(stage, 'package.json'), JSON.stringify(manifest, null, 2) + '\n');
     cpSync(join(root, 'starter/windows-access.mjs'), join(stage, 'starter/windows-access.mjs'));
     for (const name of guides) cpSync(join(root, name), join(stage, name));
+    // npm renders its own README. Keep registry installs pinned and links independent of the checkout.
+    if (pkg.name === 'naver-agent-kit') {
+      for (const file of ['README.md', 'README.en.md']) {
+        const path = join(stage, file);
+        const repo = 'https://github.com/chaeho95/naver-agent-kit';
+        const readme = readFileSync(path, 'utf8')
+          .replace(
+            repo + '/releases/download/v' + pkg.version + '/naver-agent-kit.tgz',
+            pkg.name + '@' + pkg.version,
+          )
+          .replaceAll('](./README.', '](' + repo + '/blob/main/README.')
+          .replaceAll(
+            '](docs/assets/mail.svg)',
+            '](https://raw.githubusercontent.com/chaeho95/naver-agent-kit/main/docs/assets/mail.svg)',
+          )
+          .replaceAll('](LICENSE)', '](' + repo + '/blob/main/LICENSE)')
+          .replaceAll('](VERIFICATION.md)', '](' + repo + '/blob/main/VERIFICATION.md)');
+        writeFileSync(path, readme);
+      }
+    }
     writeFileSync(join(stage, 'index.html'), site());
     cpSync(join(root, 'dist'), join(stage, 'dist'), { recursive: true });
     // Build once before packing. Installation needs no postinstall or local ZIP utility.
@@ -77,7 +101,10 @@ export function packInstaller(destination) {
       ['pack', '--silent', '--ignore-scripts', '--pack-destination', destination],
       { cwd: stage, timeout: 120000 },
     );
-    return join(destination, pkg.name.slice(1).replace('/', '-') + '-' + pkg.version + '.tgz');
+    return join(
+      destination,
+      pkg.name.replace(/^@/u, '').replace('/', '-') + '-' + pkg.version + '.tgz',
+    );
   } finally {
     rmSync(stage, { recursive: true, force: true });
   }

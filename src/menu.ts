@@ -26,8 +26,8 @@ const say = (text: string) => console.log(text);
 function warning(t: Say) {
   say(
     t(
-      '개인 컴퓨터에서만 사용하세요. 앱 비밀번호와 승인 대기 요청은 암호화됩니다. 요청을 만든 뒤 15분 안에 Naver Mail MCP를 다시 열고 해당 메일함의 ‘승인 대기 및 되돌리기’를 선택하면 이어서 검토할 수 있습니다.',
-      'Use a personal computer. Local credentials and pending requests are encrypted. Within 15 minutes of the request, reopen Naver Mail MCP and select “Review requests and undo” in the same mailbox.',
+      '개인 컴퓨터에서만 사용하세요. 앱 비밀번호와 승인 대기 요청은 암호화됩니다. 요청을 만든 뒤 15분 안에 Naver Agent Kit를 다시 열고 해당 메일함의 ‘승인 대기 및 되돌리기’를 선택하면 이어서 검토할 수 있습니다.',
+      'Use a personal computer. Local credentials and pending requests are encrypted. Within 15 minutes of the request, reopen Naver Agent Kit and select “Review requests and undo” in the same mailbox.',
     ),
   );
 }
@@ -49,8 +49,8 @@ export async function linkAccount(
   if (state.read('account.json') !== undefined) {
     say(
       t(
-        '이미 연결된 계정이 있습니다. 계정을 바꾸려면 Naver Mail MCP 첫 화면에서 ‘이 컴퓨터에서 연결 해제’를 선택하세요.',
-        'An account is already linked. To switch accounts, select “Disconnect on this computer” in the Naver Mail MCP main menu first.',
+        '이미 연결된 계정이 있습니다. 계정을 바꾸려면 Naver Agent Kit 첫 화면에서 ‘이 컴퓨터에서 연결 해제’를 선택하세요.',
+        'An account is already linked. To switch accounts, select “Disconnect on this computer” in the Naver Agent Kit main menu first.',
       ),
     );
     return;
@@ -113,8 +113,8 @@ export async function linkAccount(
   state.save('account.json', parsed.data);
   say(
     t(
-      '네이버 계정을 연결했습니다. 아직 메일을 보내지 않았습니다. Naver Mail MCP 첫 화면에서 ‘AI 에이전트 연결하기’를 선택한 다음 ‘연결한 내 계정 사용’을 선택하세요.',
-      'Account linked. No mail was sent. In the Naver Mail MCP main menu, select “Connect an AI agent”, then “Use my linked account”.',
+      '네이버 계정을 연결했습니다. 아직 메일을 보내지 않았습니다. Naver Agent Kit 첫 화면에서 ‘AI 에이전트 연결하기’를 선택한 다음 ‘연결한 내 계정 사용’을 선택하세요.',
+      'Account linked. No mail was sent. In the Naver Agent Kit main menu, select “Connect an AI agent”, then “Use my linked account”.',
     ),
   );
 }
@@ -201,8 +201,8 @@ async function mailbox(
     if (user && credentials(state).id !== owner)
       throw new Usage(
         t(
-          '계정이 변경됐습니다. Naver Mail MCP 첫 화면으로 돌아가세요.',
-          'Account changed. Return to the Naver Mail MCP main menu.',
+          '계정이 변경됐습니다. Naver Agent Kit 첫 화면으로 돌아가세요.',
+          'Account changed. Return to the Naver Agent Kit main menu.',
         ),
       );
   };
@@ -549,7 +549,7 @@ async function mailbox(
       );
 
       say(
-        'https://github.com/chaeho95/naver-mail-mcp/blob/main/docs/' +
+        'https://github.com/chaeho95/naver-agent-kit/blob/main/docs/' +
           t('CONNECT.ko.md', 'CONNECT.md'),
       );
       const receive =
@@ -650,8 +650,8 @@ async function mailbox(
       }
       say(
         t(
-          '새 터미널에서 다음 줄을 실행하세요. 열린 뒤 /mcp를 입력하면 도구 7개를 확인할 수 있습니다.',
-          'Run this line in a new terminal. Then enter /mcp to check for seven tools.',
+          '새 터미널에서 다음 줄을 실행하세요. 열린 뒤 /mcp를 입력하면 도구 9개를 확인할 수 있습니다.',
+          'Run this line in a new terminal. Then enter /mcp to check for nine tools.',
         ),
       );
       const workspace = user ? 'NaverMailPersonal' : 'NaverMailPractice';
@@ -679,14 +679,14 @@ async function mailbox(
     );
     say(
       t(
-        'pending_owner_approval은 승인 대기입니다. 요청 후 15분 안에 서버를 실행한 컴퓨터의 Naver Mail MCP 창에서 해당 메일함의 ‘승인 대기 및 되돌리기’를 선택하세요.',
-        'For pending_owner_approval, open Naver Mail MCP on the server computer. Select “Review requests and undo” in the same mailbox within 15 minutes of the request.',
+        'pending_owner_approval은 승인 대기입니다. 요청 후 15분 안에 서버를 실행한 컴퓨터의 Naver Agent Kit 창에서 해당 메일함의 ‘승인 대기 및 되돌리기’를 선택하세요.',
+        'For pending_owner_approval, open Naver Agent Kit on the server computer. Select “Review requests and undo” in the same mailbox within 15 minutes of the request.',
       ),
     );
     say(
       t(
-        '자동 승인을 쓰려면 Naver Mail MCP 첫 화면의 ‘AI 자동 승인 범위 설정’에서 규칙을 저장하세요. AI가 autoApprove: true로 요청한 작업 중 규칙에 맞는 것만 실행됩니다.',
-        'To opt in, select “Set AI auto-approval rules” in the Naver Mail MCP main menu. Only matching actions requested with autoApprove: true run automatically.',
+        '자동 승인을 쓰려면 Naver Agent Kit 첫 화면의 ‘AI 자동 승인 범위 설정’에서 규칙을 저장하세요. AI가 autoApprove: true로 요청한 작업 중 규칙에 맞는 것만 실행됩니다.',
+        'To opt in, select “Set AI auto-approval rules” in the Naver Agent Kit main menu. Only matching actions requested with autoApprove: true run automatically.',
       ),
     );
     say(
@@ -741,7 +741,7 @@ export async function startMenu(
   for (;;) {
     if (!lang) {
       const answer = await ask(
-        '\nNaver Mail MCP\n1. 한국어    2. English    0. Exit\n언어 선택 / Language > ',
+        '\nNaver Agent Kit\n1. 한국어    2. English    0. Exit\n언어 선택 / Language > ',
       );
       if (answer === '0') return;
       if (answer !== '1' && answer !== '2') continue;
@@ -750,8 +750,8 @@ export async function startMenu(
     const t = translate(lang);
     say(
       t(
-        '\nNaver Mail MCP • 첫 화면(홈)\n처음이라면 ‘이 컴퓨터에서 연결 검사’를 선택하세요. 검사에 성공하면 ‘AI 에이전트 연결하기’를 선택하세요.\n이 프로젝트는 공용 MCP 서버나 접속 주소를 제공하지 않습니다.',
-        '\nNaver Mail MCP • Main menu (Home)\nStart with “Test the local MCP server”. Once it passes, select “Connect an AI agent”.\nThis project does not provide a hosted MCP server or a shared endpoint.',
+        '\nNaver Agent Kit • 첫 화면(홈)\n처음이라면 ‘이 컴퓨터에서 연결 검사’를 선택하세요. 검사에 성공하면 ‘AI 에이전트 연결하기’를 선택하세요.\n이 프로젝트는 공용 MCP 서버나 접속 주소를 제공하지 않습니다.',
+        '\nNaver Agent Kit • Main menu (Home)\nStart with “Test the local MCP server”. Once it passes, select “Connect an AI agent”.\nThis project does not provide a hosted MCP server or a shared endpoint.',
       ),
     );
     say(
@@ -772,12 +772,12 @@ export async function startMenu(
       say(
         ok
           ? t(
-              '이 컴퓨터에서 연결 검사 성공. 도구 7개와 연습용 받은메일함을 확인했습니다. 이 창에서 ‘AI 에이전트 연결하기’를 선택한 다음 ‘연습 메일로 연결’을 선택하세요.',
-              'Local check passed. Found 7 tools and the practice inbox. In this window, choose “Connect an AI agent”, then “Try sample mail”.',
+              '이 컴퓨터에서 연결 검사 성공. 도구 9개와 연습용 받은메일함을 확인했습니다. 이 창에서 ‘AI 에이전트 연결하기’를 선택한 다음 ‘연습 메일로 연결’을 선택하세요.',
+              'Local check passed. Found 9 tools and the practice inbox. In this window, choose “Connect an AI agent”, then “Try sample mail”.',
             )
           : t(
-              '연결 검사를 마치지 못했습니다. Naver Mail MCP를 다시 열고 ‘이 컴퓨터에서 연결 검사’를 선택하세요. 계속 실패하면 설치 가이드에서 운영체제에 맞는 설치 방법과 Node.js 버전을 확인하세요.',
-              'Local check failed. Reopen Naver Mail MCP and choose “Test the local MCP server”. If it still fails, check the installation steps and Node.js version for your operating system in the guide.',
+              '연결 검사를 마치지 못했습니다. Naver Agent Kit를 다시 열고 ‘이 컴퓨터에서 연결 검사’를 선택하세요. 계속 실패하면 설치 가이드에서 운영체제에 맞는 설치 방법과 Node.js 버전을 확인하세요.',
+              'Local check failed. Reopen Naver Agent Kit and choose “Test the local MCP server”. If it still fails, check the installation steps and Node.js version for your operating system in the guide.',
             ),
       );
       continue;
@@ -796,15 +796,15 @@ export async function startMenu(
       if (action === '6') {
         const source = await ask(
           t(
-            'Naver Mail MCP • AI에 연결할 메일함 선택\n1. 연습 메일로 연결   2. 연결한 내 계정 사용   0. 돌아가기\n번호를 입력하고 Enter > ',
-            'Naver Mail MCP • Choose the mailbox for your AI\n1. Try sample mail   2. Use my linked account   0. Back\nType a number and press Enter > ',
+            'Naver Agent Kit • AI에 연결할 메일함 선택\n1. 연습 메일로 연결   2. 연결한 내 계정 사용   0. 돌아가기\n번호를 입력하고 Enter > ',
+            'Naver Agent Kit • Choose the mailbox for your AI\n1. Try sample mail   2. Use my linked account   0. Back\nType a number and press Enter > ',
           ),
         );
         if (source === '2' && state.read('account.json') === undefined) {
           say(
             t(
-              '실제 메일을 쓰려면 Naver Mail MCP 첫 화면에서 ‘네이버 메일 연결’을 선택해 계정을 등록하세요.',
-              'First select “Connect Naver Mail” in the Naver Mail MCP main menu to link your Naver account.',
+              '실제 메일을 쓰려면 Naver Agent Kit 첫 화면에서 ‘네이버 메일 연결’을 선택해 계정을 등록하세요.',
+              'First select “Connect Naver Mail” in the Naver Agent Kit main menu to link your Naver account.',
             ),
           );
           continue;
@@ -834,8 +834,8 @@ export async function startMenu(
         if (state.read('account.json') === undefined) {
           say(
             t(
-              '연결된 계정이 없습니다. Naver Mail MCP 첫 화면에서 ‘네이버 메일 연결’을 선택하세요.',
-              'No account linked. Select “Connect Naver Mail” in the Naver Mail MCP main menu first.',
+              '연결된 계정이 없습니다. Naver Agent Kit 첫 화면에서 ‘네이버 메일 연결’을 선택하세요.',
+              'No account linked. Select “Connect Naver Mail” in the Naver Agent Kit main menu first.',
             ),
           );
           continue;

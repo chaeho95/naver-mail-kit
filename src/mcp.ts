@@ -3,10 +3,11 @@ import { NodeStreamableHTTPServerTransport } from '@modelcontextprotocol/node';
 import { createServer } from 'node:https';
 import { demoSummary, registerActions, type Workflow } from './actions.ts';
 import { z } from 'zod';
+import { registerPlanning } from './planning.ts';
 import { readMail, type Credentials } from './mail.ts';
 
 export function mailServer(credentials: Credentials, flow?: Workflow, oauthScopes?: string[]) {
-  const mcp = new McpServer({ name: '@chaeho95/naver-mail-mcp', version: '0.3.0-preview.6' });
+  const mcp = new McpServer({ name: 'naver-agent-kit', version: '0.4.0-preview.0' });
   const auth = oauthScopes
     ? { _meta: { securitySchemes: [{ type: 'oauth2', scopes: oauthScopes }] } }
     : {};
@@ -58,6 +59,7 @@ export function mailServer(credentials: Credentials, flow?: Workflow, oauthScope
     z.strictObject({ limit: z.number().int().min(1).max(10).optional() }),
     '받은메일함에서 최근 순번의 제목과 수신 시각을 조회합니다. 기본 5건, 최대 10건입니다. Get recent inbox subjects and dates. Default 5, maximum 10.',
   );
+  registerPlanning(mcp, auth);
   if (flow) registerActions(mcp, credentials, flow, auth);
   return mcp;
 }

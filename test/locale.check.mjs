@@ -46,19 +46,19 @@ test('언어 미지정 시 메뉴에서 고를 수 있고 지정한 옵션은 �
 test('터미널이 아닌 환경의 기본 도움말과 영어 시작 안내에는 버전과 실행 방법이 표시된다', (t) => {
   const { cwd, run } = fixture(t);
   const defaultHelp = run([]);
-  assert.match(defaultHelp, /처음이라면 nmail-mcp start/);
+  assert.match(defaultHelp, /처음이라면 naver-agent-kit start/);
   const english = run(['--lang', 'en', 'help']);
   const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   for (const output of [defaultHelp, english])
-    assert.ok(output.startsWith('nmail-mcp ' + version + ' |'));
-  assert.match(english, /nmail-mcp start --lang en/);
+    assert.ok(output.startsWith('naver-agent-kit ' + version + ' |'));
+  assert.match(english, /naver-agent-kit start --lang en/);
   assert.match(
     defaultHelp,
-    /Naver Mail MCP.*이 컴퓨터에서 연결 검사.*AI 에이전트 연결하기.*연습 메일로 연결.*AI 자동 승인 범위 설정/su,
+    /Naver Agent Kit.*이 컴퓨터에서 연결 검사.*AI 에이전트 연결하기.*연습 메일로 연결.*AI 자동 승인 범위 설정/su,
   );
   assert.match(
     english,
-    /Naver Mail MCP.*Test the local MCP server.*Connect an AI agent.*Try sample mail.*Set AI auto-approval rules/su,
+    /Naver Agent Kit.*Test the local MCP server.*Connect an AI agent.*Try sample mail.*Set AI auto-approval rules/su,
   );
   assert.doesNotMatch(defaultHelp + english, /(?:홈|메일함|Home|mailbox option)\s*\d/u);
   assert.doesNotMatch(english, /[가-힣]/u);
@@ -88,7 +88,7 @@ test('영어 상태 안내를 사용해도 MCP용 설정은 설명 문구 없이
   assert.match(run(['check', '--lang=en']), /Practice mailbox/);
   const { mcpServers } = JSON.parse(run(['config', '--write', '--lang', 'en']));
   assert.deepEqual(mcpServers['naver-mail'].args, [cli, 'stdio', '--write']);
-  assert.equal(mcpServers['naver-mail'].enabledTools.length, 7);
+  assert.equal(mcpServers['naver-mail'].enabledTools.length, 9);
   assert.equal(
     englishStatus('인증서 요청 staging / HTTP-01 외부 80 → 28080'),
     'Requesting certificate for staging / HTTP-01 public port 80 → 28080',

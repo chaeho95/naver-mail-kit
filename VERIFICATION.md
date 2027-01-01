@@ -1,6 +1,6 @@
 # 검증 범위 / Verification scope
 
-[한국어 연결 안내](docs/CONNECT.ko.md) · [English setup](docs/CONNECT.md) · [Verify](https://github.com/chaeho95/naver-mail-mcp/actions/workflows/ci.yml) · [Windows](https://github.com/chaeho95/naver-mail-mcp/actions/workflows/windows.yml) · [Mac Homebrew](https://github.com/chaeho95/naver-mail-mcp/actions/workflows/macos.yml)
+[한국어 연결 안내](docs/CONNECT.ko.md) · [English setup](docs/CONNECT.md) · [Verify](https://github.com/chaeho95/naver-agent-kit/actions/workflows/ci.yml) · [Windows](https://github.com/chaeho95/naver-agent-kit/actions/workflows/windows.yml) · [Mac Homebrew](https://github.com/chaeho95/naver-agent-kit/actions/workflows/macos.yml)
 
 ## 웹 연결 확인 / Verify your web connection
 
@@ -33,7 +33,7 @@ Additional offline checks used an isolated Redis 7.4.12 server and Chromium with
 | 범위 / Scope              | 확인 항목 / What is checked                                                                                                                                                                                                             |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Verify · Ubuntu           | 로컬 MCP 클라이언트와 서버, 모의 메일, 승인과 재시작, 패키지, 플러그인. Local MCP client and server, simulated mail, approvals, restart, packaging and plugin tests.                                                                    |
-| Mac · Homebrew            | 공개 저장소에서 설치하고 도구 7개, 연습 메일, 플러그인과 가이드를 확인합니다. Install from the public tap and test practice mail, seven tools, plugins and guide export.                                                                |
+| Mac · Homebrew            | 공개 저장소에서 설치하고 도구 9개, 연습 메일, 플러그인과 가이드를 확인합니다. Install from the public tap and test practice mail, nine tools, plugins and guide export.                                                                 |
 | Windows · windows-2025    | Windows Node.js와 npm으로 전역 설치, 연습 메일과 파일 권한 확인. Native Windows installation, practice mail and file permissions.                                                                                                       |
 | 별도 확인 / Manual checks | 개인 기기의 설치와 AI 앱 로그인, 실제 네이버 IMAP/SMTP, 공인 IP 인증서 발급, Vercel과 OAuth 연결. Device setup, AI app sign-in, live Naver IMAP/SMTP, public IP certificate issuance, Vercel and OAuth sign-in require separate checks. |
 
@@ -52,6 +52,21 @@ pnpm run starter
 웹에서 전체 정리는 한 번 요청하고 한 번 승인합니다. 직접 고르는 이동과 읽음 상태 변경은 한 폴더에서 최대 100통씩, 새 메일은 수신자 한 명에게 한 통씩 요청할 수 있습니다. 발송, 읽음 변경, 삭제는 전체 정리에 포함되지 않습니다. 기존 이동을 되돌리는 기능, 새 폴더 만들기, 받은메일함 상시 감시, 첨부파일 발송은 제공하지 않습니다.
 
 Web users can approve one background pass. Interactive moves and read-status changes cover up to 100 messages from one folder. A send goes to a single recipient. Background sorting only moves mail. The project has no web undo, folder creation, continuous inbox monitoring or outgoing attachments.
+
+## 일정 파일과 지도 링크 / Calendar files and map links
+
+`node --test test/planning.check.mjs`
+
+두 도구에는 CalDAV 설정이나 네이버 클라우드 가입이 필요 없습니다. 입력과 결과가 AI 대화에 포함될 수 있으므로 확인한 일정과 장소만 전달하세요. 메일에서 정보를 찾으려면 별도로 메일 조회 권한이 필요합니다.
+
+- `make_calendar_file`은 시간대가 명시된 일정 한 건을 메모리에서 `event.ics`로 만듭니다. 파일을 저장한 뒤 PC 네이버 캘린더에서 [가져오기](https://help.naver.com/service/5620/contents/18399?lang=ko&osType=PC)를 완료해야 등록됩니다.
+- `make_map_link`는 검색어와 지도 앱 링크를 만듭니다. 직접 열면 검색어가 네이버 지도에 전달됩니다. 열리지 않으면 검색어를 복사해 사용하세요.
+
+MCP SDK로 시간대와 줄바꿈 처리, 잘못된 입력 거부, 링크 인코딩, 파일과 네트워크 접근 여부를 검사합니다. ChatGPT 등 실제 AI 앱에서 첨부 리소스를 저장하거나 링크를 열 수 있는지, 실제 일정 가져오기가 되는지는 검증하지 않았습니다.
+
+Neither helper requires CalDAV or a Naver Cloud account. Only supply confirmed details since inputs and results may appear in chat. Reading mail requires separate permission. Import the single `event.ics` from `make_calendar_file` yourself in Naver Calendar on the web. Opening the `make_map_link` result sends the query to Naver Map. Copy the query if the link does not open.
+
+The in-memory SDK tests cover time zones, line folding, invalid input, URL encoding and checks for file or network access. Saving embedded resources in ChatGPT or other clients, opening app links and importing real events remain unverified.
 
 ## 한 번 승인하는 전체 정리 시험 / Background workload
 

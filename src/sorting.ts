@@ -202,7 +202,7 @@ async function completeNotice(
   try {
     await send(account, {
       to: account.login + '@naver.com',
-      subject: '[Naver Mail MCP] 메일 정리 결과 / Sorting report',
+      subject: '[Naver Agent Kit] 메일 정리 결과 / Sorting report',
       text: [
         '정리 작업이 끝났습니다. / Mail sorting finished.',
         '검토한 메일 / Scanned  ' + r.scanned,

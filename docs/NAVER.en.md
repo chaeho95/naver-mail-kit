@@ -20,7 +20,7 @@ If you can’t find the setting, see [Naver’s IMAP/SMTP instructions](https://
 
 1. Return to your Naver ID security settings. Click **관리** (Manage) next to 2단계 인증.
 2. If Naver asks you to confirm your identity, enter your regular password on Naver’s own site.
-3. Find 애플리케이션 비밀번호 관리 (App passwords). Choose **직접 입력** (Enter manually) and name the app `Naver Mail MCP`.
+3. Find 애플리케이션 비밀번호 관리 (App passwords). Choose **직접 입력** (Enter manually) and name the app `Naver Agent Kit`.
 4. Click **생성하기** (Generate). Copy the password before you close the window. Naver won’t show it again.
 
 You’ll use this app password on your own server in the next step. Keep passwords and verification codes out of AI chats.

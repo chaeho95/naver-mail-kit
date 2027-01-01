@@ -12,7 +12,7 @@ let lockTimer;
 const sessionLimit = 15 * 60_000;
 const itemTimers = new Set();
 const t = (ko, en) => (english ? en : ko);
-const guide = (id) => 'https://chaeho95.github.io/naver-mail-mcp/#' + t('ko/', 'en/') + id;
+const guide = (id) => 'https://chaeho95.github.io/naver-agent-kit/#' + t('ko/', 'en/') + id;
 
 function tag(name, ...children) {
   const el = document.createElement(name);
@@ -76,7 +76,7 @@ function page(title, kicker, ...children) {
   const heading = tag('h1', title);
   heading.tabIndex = -1;
   screen.replaceChildren(...[kicker, heading, ...children].filter(Boolean));
-  document.title = title + ' | Naver Mail MCP';
+  document.title = title + ' | Naver Agent Kit';
   heading.focus();
 }
 

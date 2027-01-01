@@ -58,7 +58,7 @@ async function runMenu(t, base, entry, lang) {
 
 for (const lang of ['ko', 'en']) {
   test(
-    lang + ' 이 컴퓨터에서 연결 검사는 실제 stdio 서버에서 도구 7개와 연습용 받은메일함을 확인한다',
+    lang + ' 이 컴퓨터에서 연결 검사는 실제 stdio 서버에서 도구 9개와 연습용 받은메일함을 확인한다',
     async (t) => {
       const text = await runMenu(t, setup(t), launcher, lang);
       assert.match(
@@ -68,8 +68,8 @@ for (const lang of ['ko', 'en']) {
       assert.match(
         text,
         lang === 'ko'
-          ? /연결 검사 성공.*도구 7개.*연습용 받은메일함.*AI 에이전트 연결하기.*연습 메일로 연결/
-          : /Local check passed.*7 tools.*practice inbox.*Connect an AI agent.*Try sample mail/,
+          ? /연결 검사 성공.*도구 9개.*연습용 받은메일함.*AI 에이전트 연결하기.*연습 메일로 연결/
+          : /Local check passed.*9 tools.*practice inbox.*Connect an AI agent.*Try sample mail/,
       );
     },
   );
@@ -92,7 +92,7 @@ for (const lang of ['ko', 'en']) {
 test('잘못된 도구 목록, 실계정 응답, 빈 메일함 목록, 응답 ID 불일치는 성공으로 처리하지 않는다', async (t) => {
   const base = setup(t);
   const entry = join(base, 'mock.mjs');
-  for (const issue of ['none', 'tool', 'live', 'missing', 'id', 'error']) {
+  for (const issue of ['none', 'tool', 'incomplete', 'live', 'missing', 'id', 'error']) {
     writeFileSync(
       entry,
       `
@@ -100,13 +100,14 @@ test('잘못된 도구 목록, 실계정 응답, 빈 메일함 목록, 응답 ID
       if(process.env.NMAIL_LOCAL_TEST || process.env.HOME !== process.cwd() ||
          process.argv.slice(2).join(' ') !== 'stdio --write') process.exit(1);
       const problem=${JSON.stringify(issue)};
-      const names=['get_message','list_folders','prepare_move','prepare_read','prepare_send','recent_messages','select_messages'];
+      const names=['get_message','list_folders','make_calendar_file','make_map_link','prepare_move','prepare_read','prepare_send','recent_messages','select_messages'];
       if(problem==='tool') names[0]='other';
+      if(problem==='incomplete') names.pop();
       for await(const line of createInterface({input:process.stdin})) {
         const {id,method,params}=JSON.parse(line);
         if(method==='notifications/initialized') continue;
         let result;
-        if(method==='initialize') result={protocolVersion:params.protocolVersion, serverInfo:{name:'@chaeho95/naver-mail-mcp'}, capabilities:{tools:{}}};
+        if(method==='initialize') result={protocolVersion:params.protocolVersion, serverInfo:{name:'naver-agent-kit'}, capabilities:{tools:{}}};
         else if(method==='tools/list')result={tools:names.map(name=>({name}))};
         else if(method==='tools/call' && params.name==='list_folders'){
           const mode=problem==='live'?'naver':'demo';

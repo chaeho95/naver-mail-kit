@@ -310,26 +310,28 @@ test('시간 초과 후 뒤늦게 UID 조회가 완료되어도 변경을 실행
   assert.equal(m.close.callCount(), 1);
 });
 
-test('자체 인증 메일은 본문 다운로드 전에 차단한다', async (t) => {
-  const m = mockImap(t, {
-    fetchOne: async () => ({
-      uid: 21,
-      envelope: { subject: 'Naver Mail MCP 이메일 인증' },
-      bodyStructure: plain,
-    }),
+for (const brand of ['Naver Mail MCP', 'Naver Agent Kit']) {
+  test(brand + ' 자체 인증 메일은 본문 다운로드 전에 차단한다', async (t) => {
+    const m = mockImap(t, {
+      fetchOne: async () => ({
+        uid: 21,
+        envelope: { subject: brand + ' 이메일 인증' },
+        bodyStructure: plain,
+      }),
+    });
+    assert.equal(await messageText(account, ref), '[민감 정보 보호]');
+    assert.equal(m.download.callCount(), 0);
   });
-  assert.equal(await messageText(account, ref), '[민감 정보 보호]');
-  assert.equal(m.download.callCount(), 0);
-});
 
-test('설치 확인과 비정상 접근 경보를 메일 도구로 다운로드하지 않는다', async (t) => {
-  const m = mockImap(t, {
-    fetchOne: async () => ({
-      uid: 21,
-      envelope: { subject: '[Naver Mail MCP] 보안 알림 - 설치 및 패스키 등록 완료' },
-      bodyStructure: plain,
-    }),
+  test(brand + ' 설치 확인과 비정상 접근 경보를 메일 도구로 다운로드하지 않는다', async (t) => {
+    const m = mockImap(t, {
+      fetchOne: async () => ({
+        uid: 21,
+        envelope: { subject: '[' + brand + '] 보안 알림 - 설치 및 패스키 등록 완료' },
+        bodyStructure: plain,
+      }),
+    });
+    assert.equal(await messageText(account, ref), '[민감 정보 보호]');
+    assert.equal(m.download.callCount(), 0);
   });
-  assert.equal(await messageText(account, ref), '[민감 정보 보호]');
-  assert.equal(m.download.callCount(), 0);
-});
+}

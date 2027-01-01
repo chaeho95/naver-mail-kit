@@ -12,7 +12,7 @@ const escape = (str) =>
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
 const roots = { CONNECT: 'overview', HOSTING: 'vercel', NAVER: 'naver', README: 'overview' };
-const repository = 'https://github.com/chaeho95/naver-mail-mcp';
+const repository = 'https://github.com/chaeho95/naver-agent-kit';
 function render(lang) {
   // A source checkout must be able to bootstrap before devDependencies exist.
   const { Marked } = createRequire(import.meta.url)('marked');
@@ -69,7 +69,7 @@ function chapters(lang) {
   }
   const html = {
     overview: '',
-    ...document('CONNECT', ['chatgpt-web', 'claude-web', 'gemini-web', 'practice']),
+    ...document('CONNECT', ['chatgpt-web', 'claude-web', 'gemini-web', 'practice', 'planning']),
     ...document('HOSTING', ['vercel', 'oauth', 'security']),
     ...document('NAVER', ['naver', 'approval', 'help']),
   };
@@ -93,10 +93,11 @@ function chapters(lang) {
     'vercel',
     'help',
   );
-  group = t('메일 사용', 'Use your mail');
+  group = t('AI로 할 수 있는 일', 'Using your AI');
   add('practice', t('연결 확인과 전체 정리', 'Connect and sort mail'), 'oauth', 'approval');
-  add('approval', t('변경 및 발송 승인', 'Approve changes and sends'), 'practice', 'help');
-  add('help', t('문제 해결 및 연결 해제', 'Troubleshoot and disconnect'), 'approval', 'overview');
+  add('approval', t('변경 및 발송 승인', 'Approve changes and sends'), 'practice', 'planning');
+  add('planning', t('일정 파일과 지도 링크', 'Calendar files and map links'), 'approval', 'help');
+  add('help', t('문제 해결 및 연결 해제', 'Troubleshoot and disconnect'), 'planning', 'overview');
   return pages;
 }
 

@@ -1,8 +1,8 @@
 # Release checklist / 배포 전 검토표
 
-**0.3.0-preview.6** is a preview. The project is unpublished on npm. Both the source and installer package manifests keep `private: true` to prevent an accidental npm release.
+소스 루트는 `private: true`를 유지합니다. 배포할 파일은 별도의 공개용 설정으로 만드는 `naver-agent-kit-0.4.0-preview.0.tgz`입니다. 이 버전에는 `preview` 태그를 사용합니다. 검증 후에도 프로젝트 폴더 전체를 게시하지 마세요.
 
-**0.3.0-preview.6**은 미리보기이며 npm에 게시하지 않았습니다. 실수로 npm에 게시하지 않도록 소스와 설치 파일의 패키지 설정은 모두 `private: true`를 유지합니다.
+The source package stays private. Only the verified distribution archive is eligible for the public npm registry under the `preview` tag. Use the same bytes for every check and the actual publish.
 
 ## Build and verify / 빌드와 검증
 
@@ -11,10 +11,11 @@ pnpm install --frozen-lockfile
 pnpm run check
 pnpm audit --prod
 pnpm run starter
+npm publish ./naver-agent-kit-0.4.0-preview.0.tgz --dry-run --ignore-scripts --access public --tag preview
 ```
 
-- Use the pinned Node.js and pnpm versions, Git, npm, OpenSSL 3, tar, zip and unzip. Publish only the verified npm archive as `naver-mail-mcp.tgz` with `SHA256SUMS` on GitHub Releases. Keep the legacy launcher bundle internal to compatibility tests. The archive includes the compiled app, guides, license and plugins without development dependencies.
-- 저장소에 지정된 Node.js와 pnpm, Git, npm, OpenSSL 3, tar, zip, unzip이 필요합니다. GitHub Releases에는 검증을 통과한 패키지를 `naver-mail-mcp.tgz`로 올리고 `SHA256SUMS`를 함께 제공합니다. 기존 실행 도구 묶음은 호환성 검사에만 사용합니다. 패키지에는 앱, 안내서, 라이선스와 플러그인이 들어갑니다.
+- Use the pinned Node.js and pnpm versions, Git, npm, OpenSSL 3, tar, zip and unzip. Publish only the verified npm archive as `naver-agent-kit.tgz` with `SHA256SUMS` on GitHub Releases. Keep the legacy launcher bundle internal to compatibility tests. The archive includes the compiled app, guides, license and plugins without development dependencies.
+- 저장소에 지정된 Node.js와 pnpm, Git, npm, OpenSSL 3, tar, zip, unzip이 필요합니다. GitHub Releases에는 검증을 통과한 패키지를 `naver-agent-kit.tgz`로 올리고 `SHA256SUMS`를 함께 제공합니다. 기존 실행 도구 묶음은 호환성 검사에만 사용합니다. 패키지에는 앱, 안내서, 라이선스와 플러그인이 들어갑니다.
 
 Check both local ChatGPT plugins in the Linux npm package and standard macOS Homebrew installation. Verify the practice plugin first using the path displayed in the menu. Windows does not support this local plugin. Check OAuth callback, audience, scopes and owner. Keep credentials out of all artifacts.
 
@@ -24,19 +25,18 @@ Verify preapproval with practice data. Test missing rules, exact matches, mode i
 
 연습용 데이터로 사전 허용을 검사합니다. 규칙 없음, 정확히 일치, 연습과 실계정 분리, 15분 중복 판정, Vercel 수동 승인을 확인하세요.
 
-## Before publishing the package / 패키지 공개 전
+## npm 미리보기 게시 / Publish the npm preview
 
-1. Check history, logs, artifacts and screenshots for personal data. Verify dependency licenses. Preserve the MIT copyright and license in the package, plugins and guide. Verify the npm scope and publishing rights. Keep publishing disabled until the owner authorizes a release.
-2. Test the release archive on fresh macOS, Linux and Windows accounts. Use Windows x64 with [Node.js](https://nodejs.org/en/download) 26 LTS (26.15.1+) and 24 LTS (24.24.0+) installers, npm, local NTFS and Windows PowerShell 5.1. With no WSL, check `npm.cmd install --global`, `nmail-mcp.cmd start`, restart, local permissions, **Test the local MCP server**, and **Show local MCP settings for Antigravity app, Claude Desktop and others**. Track real-device and automated checks separately in [verification](../VERIFICATION.md). Check the real IMAP and SMTP behavior with a controlled mailbox, Antigravity, and each HTTPS path. Remove credentials before sharing logs.
-3. For a future public build, prepare a separate distribution manifest with its approved license and public access setting. Keep `private: true` in the root package manifest. Check the generated tarball with npm in dry-run mode. Inspect all items and verify the package owner. Do not publish the source directory.
-4. Once published, update both READMEs with the verified npm package name, version, installation command and permanent release links. Check that the registry renders the Korean README, English link and images. A release should work without a GitHub account.
+GitHub Actions에서 같은 커밋의 Verify, Windows, macOS Homebrew, Pages 결과를 확인하세요. 검증한 파일의 SHA-512 무결성 값과 게시 결과를 대조하세요. 게시 권한이 있는 계정으로 본인 인증 후 아래 명령을 실행합니다. npm 비밀번호나 토큰을 저장소, 명령 인자, 이슈 또는 로그에 남기지 마세요.
 
-### 한국어
+Check the same commit in Verify, Windows, macOS Homebrew and Pages. Verify the publisher identity, registry and package contents. After authentication, publish only the tested archive. Match the registry integrity value to the local SHA-512 digest, then repeat a clean install.
 
-1. Git 이력, 로그, 설치 파일과 화면에 개인정보가 없는지 검사합니다. 패키지, 플러그인, 가이드에 MIT 문구와 저작권 표시를 유지하고 의존성의 라이선스, npm 이름과 게시 권한을 확인합니다. 공개 승인이 있어야 게시합니다.
-2. Mac, Linux, Windows의 새 사용자 계정에서 npm 설치 파일을 검증합니다. Windows x64는 [Node.js](https://nodejs.org/en/download) 26 LTS(26.15.1 이상)와 24 LTS(24.24.0 이상) 설치 파일과 npm, 로컬 NTFS, Windows PowerShell 5.1을 준비합니다. WSL 없이 `npm.cmd install --global`, `nmail-mcp.cmd start`, 재시작, 파일 권한, **이 컴퓨터에서 연결 검사**, **Antigravity 앱, Claude Desktop 등 로컬 MCP 설정 보기**를 확인합니다. [검증 기록](../VERIFICATION.md)에 자동 시험과 실제 기기 시험 결과를 구분합니다. 별도 시험 계정의 메일 조회와 발송, Antigravity, 두 HTTPS 경로를 실측하고 로그에서 개인정보를 제거합니다.
-3. 공개용 빌드에서만 배포용 패키지 설정에 확정한 라이선스와 공개 범위를 지정합니다. 개발 루트의 게시 방지는 유지합니다. 생성된 설치 파일로 npm 모의 게시를 진행해 파일과 소유자를 확인합니다. 소스 폴더를 직접 게시하지 않습니다.
-4. 실제 게시 후 두 README의 설치 명령, 버전과 고정 다운로드 링크를 갱신합니다. npm에서 한국어 첫 화면, 영어 링크, 이미지를 확인하고 GitHub 계정 없이도 첫 실행이 되는지 점검합니다.
+```sh
+npm whoami --registry=https://registry.npmjs.org/
+npm publish ./naver-agent-kit-0.4.0-preview.0.tgz --ignore-scripts --access public --tag preview --registry=https://registry.npmjs.org/
+npm view naver-agent-kit@preview version dist.integrity
+npx naver-agent-kit@0.4.0-preview.0 check
+```
 
 [npm package settings](https://docs.npmjs.com/cli/v11/configuring-npm/package-json) · [npm publishing options](https://docs.npmjs.com/cli/v11/commands/npm-publish)
 

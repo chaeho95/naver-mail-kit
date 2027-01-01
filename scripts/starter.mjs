@@ -17,7 +17,7 @@ import { join, resolve } from 'node:path';
 const root = resolve(import.meta.dirname, '..');
 const read = (file) => readFileSync(join(root, file));
 const pkg = JSON.parse(read('package.json'));
-const archive = pkg.name.slice(1).replace('/', '-') + '-' + pkg.version + '.tgz';
+const archive = pkg.name.replace(/^@/u, '').replace('/', '-') + '-' + pkg.version + '.tgz';
 const installer = read(archive); // Never fall back to an older build.
 const digest = createHash('sha256').update(installer).digest('hex');
 const folder = 'NaverMail-Start';

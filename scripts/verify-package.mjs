@@ -19,6 +19,18 @@ function checkGuides(files) {
   const root = join(cwd, 'node_modules', pkg.name);
   for (const entry of files.filter((name) => name.endsWith('.md'))) {
     const guide = readFileSync(join(root, entry.slice('package/'.length)), 'utf8');
+    if (['package/README.md', 'package/README.en.md'].includes(entry)) {
+      assert.ok(
+        guide.includes(
+          'npm install --global ' + pkg.name + '@' + pkg.version + '\nnaver-agent-kit start',
+        ),
+      );
+      assert.ok(
+        guide.includes(
+          'https://raw.githubusercontent.com/chaeho95/naver-agent-kit/main/docs/assets/mail.svg',
+        ),
+      );
+    }
     marked.walkTokens(marked.lexer(guide), (token) => {
       if (token.type !== 'link' && token.type !== 'image') return;
       const path = token.href.split(/[?#]/u)[0];
@@ -82,6 +94,7 @@ try {
         'imap-actions',
         'mail',
         'mcp',
+        'planning',
         'smtp',
         'state',
         'tls',
@@ -97,7 +110,15 @@ try {
       .sort(),
   );
   const manifest = JSON.parse(run('tar', ['-xOzf', file, 'package/package.json']));
-  assert.equal(manifest.private, true);
+  assert.equal(manifest.private, undefined);
+  assert.equal(manifest.name, 'naver-agent-kit');
+  assert.equal(manifest.version, pkg.version);
+  assert.deepEqual(manifest.bin, { 'naver-agent-kit': 'dist/cli.js', 'nmail-mcp': 'dist/cli.js' });
+  assert.deepEqual(manifest.publishConfig, {
+    access: 'public',
+    tag: 'preview',
+    registry: 'https://registry.npmjs.org/',
+  });
   assert.equal(manifest.license, 'MIT');
   assert.equal(run('tar', ['-xOzf', file, 'package/LICENSE']), readFileSync('LICENSE', 'utf8'));
   assert.ok(manifest.os.includes('win32'));
@@ -119,6 +140,10 @@ try {
   ]);
   checkGuides(files);
   const command = join(cwd, 'node_modules', '.bin', 'nmail-mcp');
+  assert.match(
+    run(join(cwd, 'node_modules', '.bin', pkg.name), ['check', '--lang', 'en']),
+    /Practice mailbox folder check passed/u,
+  );
   for (const language of ['ko', 'en']) {
     const help = run('npm', [
       'exec',
@@ -155,6 +180,23 @@ try {
     assert.deepEqual(
       (await client.listTools()).tools.map((t) => t.name).sort(),
       config.enabledTools,
+    );
+    const fileResult = await client.callTool({
+      name: 'make_calendar_file',
+      arguments: {
+        title: 'Meeting',
+        start: '2027-03-01T10:00:00+09:00',
+        end: '2027-03-01T11:00:00+09:00',
+      },
+    });
+    assert.equal(fileResult.content[1].resource.mimeType, 'text/calendar');
+    assert.match(fileResult.content[1].resource.text, /DTSTART:20270301T010000Z/u);
+    const mapResult = await client.callTool({
+      name: 'make_map_link',
+      arguments: { query: '서울역' },
+    });
+    assert.ok(
+      mapResult.content[0].text.includes('nmap://search?query=' + encodeURIComponent('서울역')),
     );
     const output = await client.callTool({ name: 'recent_messages', arguments: { limit: 1 } });
     assert.equal(JSON.parse(output.content[0].text).mode, 'demo');

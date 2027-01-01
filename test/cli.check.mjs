@@ -9,7 +9,7 @@ import { Client } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
 
 const cli = fileURLToPath(new URL('../src/cli.ts', import.meta.url));
-const names = ['list_folders', 'recent_messages'];
+const names = ['list_folders', 'make_calendar_file', 'make_map_link', 'recent_messages'];
 
 async function sandbox(t) {
   const cwd = await mkdtemp(join(tmpdir(), 'nmail-cli-'));
@@ -62,14 +62,17 @@ test(
     }
     try {
       await client.connect(transport);
-      assert.equal(client.getServerVersion()?.name, '@chaeho95/naver-mail-mcp');
+      assert.equal(client.getServerVersion()?.name, 'naver-agent-kit');
       assert.ok(client.getServerCapabilities()?.tools);
       const { tools } = await client.listTools();
       assert.deepEqual(tools.map((tool) => tool.name).sort(), enabledTools);
       for (const tool of tools) {
         assert.equal(tool.annotations?.readOnlyHint, true);
         assert.equal(tool.annotations?.destructiveHint, false);
-        assert.match(tool.description, /합성 데이터/);
+        if (tool.name.startsWith('make_')) {
+          assert.equal(tool.annotations?.openWorldHint, false);
+          assert.ok(tool.description.length > 0);
+        } else assert.match(tool.description, /합성 데이터/);
       }
       const { folders } = await read('list_folders');
       assert.deepEqual(folders[0], { name: 'INBOX', messages: 6, unseen: 2 });

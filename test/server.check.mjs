@@ -109,6 +109,8 @@ async function roundtrip(url, fetcher, authorization) {
     );
     assert.deepEqual((await client.listTools()).tools.map((t) => t.name).sort(), [
       'list_folders',
+      'make_calendar_file',
+      'make_map_link',
       'recent_messages',
     ]);
     const answer = await client.callTool({ name: 'recent_messages', arguments: { limit: 2 } });
@@ -258,7 +260,7 @@ test(
           requestInit: { headers: { authorization: writeAuth } },
         }),
       );
-      assert.equal((await owner.listTools()).tools.length, 7);
+      assert.equal((await owner.listTools()).tools.length, 9);
       const res = await owner.callTool({
         name: 'prepare_move',
         arguments: { ref: { folder: 'INBOX', uidValidity: '1', uid: 7 }, destination: '업무' },
