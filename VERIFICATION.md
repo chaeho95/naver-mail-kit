@@ -39,6 +39,7 @@ Following Parnas’s information hiding principle, CLI input, authorization, mai
 | `tests/access/sdk.check.mjs`    | 실제 MCP SDK, 모의 AI 콜백, 자동 등록, PKCE, 동의, 재사용 차단, 권한 폐기. MCP SDK with simulated callbacks, DCR, S256, scope and token lifecycle. |
 | `tests/storage/vault.check.mjs` | Redis 명령 모형으로 암호문 변경, 동시 갱신과 만료를 확인합니다. Redis command double for tampering, concurrent updates and expiry.                 |
 | `tests/web/web.check.mjs`       | 출처, 쿠키, 미리보기 확인값, 중복 승인과 불명확한 발송 결과. Origin, cookies, review receipts, duplicate approval and uncertain outcomes.          |
+| `tests/web/session.check.mjs`   | 세션 만료, 지연된 응답과 화면 이탈 시 패스키 처리 취소. Session expiry, stale responses and passkey cancellation on page exit.                     |
 
 **보안 알림 검증**은 `tests/access/notices.check.mjs`, `tests/access/owner.check.mjs`, `tests/access/token-replay.check.mjs`에서 진행합니다. 본인 주소 고정, 확인 전 발송 차단, 인증 실패 합산, 토큰 재사용 차단, 중복 경보 억제와 SMTP 오류를 검사합니다. 보안 메일의 발송 서버 접수는 최종 도착을 보장하지 않습니다.
 

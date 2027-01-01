@@ -1,4 +1,4 @@
-import { api } from '../../shared/api/owner.js';
+import { api, ownerSignal } from '../../shared/api/owner.js';
 import { t } from '../../shared/lib/locale.js';
 import { tag, done, styled, row, badge, notice } from '../../shared/ui/elements.js';
 import { button, itemTimers } from '../../shared/ui/screen.js';
@@ -36,6 +36,7 @@ export function pendingItem(
     )
       return;
     // Drop the controls before sending. Never offer an automatic retry for mail actions.
+    const signal = ownerSignal();
     const section = item.closest('section');
     item.remove();
     updateCount();
@@ -56,6 +57,7 @@ export function pendingItem(
       try {
         items = (await api('pending', { lang })).items;
       } catch (e) {
+        signal.throwIfAborted();
         if (e.message === 'unauthorized') throw e;
         // Leave the completed request closed if the list could not be refreshed.
       }

@@ -1,10 +1,11 @@
 import { errorText } from '../api/errors.js';
+import { cancelOwnerRequests } from '../api/owner.js';
 import { t, guide, switchLanguage } from '../lib/locale.js';
 import { byId, styled, done, tag, link, home } from './elements.js';
 
 export const screen = byId('screen');
 const language = byId('language');
-let busy = false;
+let active;
 let current;
 let lockTimer;
 export const sessionLimit = 15 * 60_000;
@@ -23,23 +24,42 @@ function clearTimers() {
 
 let loginView;
 let needsAuth;
-// Clear private details both on local expiry and when another device revokes the session.
-function lockScreen() {
+function finish() {
+  if (!active) return;
+  if (byId('status').textContent === active.progress) done('');
+  for (const button of active.buttons) button.disabled = false;
+  screen.removeAttribute('aria-busy');
+  active = undefined;
+}
+
+function endSession() {
   clearTimeout(lockTimer);
   lockTimer = undefined;
+  clearTimers();
+  cancelOwnerRequests();
+  finish();
+  current = null;
   done('');
   byId('error').textContent = '';
+}
+
+// Clear private details on local expiry even when a previous request is still pending.
+function lockScreen() {
+  endSession();
   show(loginView);
 }
 
 export function clearAfter(lifetime) {
   clearTimeout(lockTimer);
   const expire = () => {
-    if (busy) {
-      lockTimer = setTimeout(expire, 500);
-      return;
-    }
+    const pending = Boolean(active);
     lockScreen();
+    if (pending) {
+      byId('error').textContent = t(
+        '세션이 끝났습니다. 처리 중이던 요청은 다시 실행하기 전에 결과를 확인하세요.',
+        'Your session ended. Check the outcome of any pending action before repeating it.',
+      );
+    }
   };
   lockTimer = setTimeout(expire, Math.min(sessionLimit, Math.max(0, lifetime)));
 }
@@ -68,7 +88,7 @@ export function bindScreen({ login, startScreen, load, requiresLogin }) {
   needsAuth = requiresLogin;
 
   language.onclick = () => {
-    if (busy || !current) return;
+    if (active || !current) return;
     // Keep the current form in memory only. Never persist passwords or recovery codes.
     const values = [...screen.querySelectorAll('input')].map((i) => i.value);
     switchLanguage();
@@ -86,28 +106,28 @@ export function bindScreen({ login, startScreen, load, requiresLogin }) {
 
   // Do not restore a private page from the browser's back/forward cache.
   globalThis.addEventListener('pagehide', () => {
-    clearTimers();
-    clearTimeout(lockTimer);
+    endSession();
     screen.replaceChildren();
-    current = null;
   });
   globalThis.addEventListener('pageshow', (event) => {
     if (event.persisted) location.reload();
   });
 }
 export async function run(action) {
-  if (busy) return;
-  busy = true;
+  if (active) return;
   screen.setAttribute('aria-busy', 'true');
   const buttons = document.querySelectorAll('button:enabled');
   for (const button of buttons) button.disabled = true;
   const error = byId('error');
   error.textContent = '';
   const progress = t('확인하고 있습니다…', 'Working…');
+  const request = { buttons, progress };
+  active = request;
   done(progress);
   try {
     await action();
   } catch (e) {
+    if (active !== request) return;
     const key = e.name === 'Error' ? e.message : e.name;
     if (key === 'unauthorized' && (needsAuth || lockTimer !== undefined)) {
       lockScreen();
@@ -122,10 +142,7 @@ export async function run(action) {
       error.append(' ', button(t('홈으로', 'Home'), home));
     error.focus();
   } finally {
-    if (byId('status').textContent === progress) done('');
-    for (const button of buttons) button.disabled = false;
-    screen.removeAttribute('aria-busy');
-    busy = false;
+    if (active === request) finish();
   }
 }
 

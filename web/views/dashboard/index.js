@@ -1,5 +1,6 @@
 import { readAccess } from '../../entities/connection/index.js';
 import { logout } from '../../features/passkey/index.js';
+import { ownerSignal } from '../../shared/api/owner.js';
 import { t } from '../../shared/lib/locale.js';
 import { row, badge, tag, done, link } from '../../shared/ui/elements.js';
 import { page, button } from '../../shared/ui/screen.js';
@@ -31,11 +32,13 @@ export function dashboard(
     button(
       t('MCP 주소 복사', 'Copy MCP URL'),
       async () => {
+        const signal = ownerSignal();
         try {
           await navigator.clipboard.writeText(url);
-          done(t('주소를 복사했습니다.', 'URL copied.'));
+          if (!signal.aborted) done(t('주소를 복사했습니다.', 'URL copied.'));
         } catch {
-          done(t('위 주소를 직접 선택해 복사하세요.', 'Select and copy the address above.'));
+          if (!signal.aborted)
+            done(t('위 주소를 직접 선택해 복사하세요.', 'Select and copy the address above.'));
         }
       },
       'primary',

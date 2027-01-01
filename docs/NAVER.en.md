@@ -110,7 +110,9 @@ Click **Refresh** beside “Pending requests” to check remaining actions and e
 
 ### If the result is unclear
 
-After a timeout or `result_unknown`, **don’t repeat the request**. Some or all of the changes may have gone through. Check both folders and the read status in Naver before reviewing any remaining messages. Sent mail cannot be recalled. If delivery is uncertain, check your Sent folder and confirm receipt before considering another send.
+Your screen locks when the session ends, even while a request is in progress. Sign in with your passkey again and check pending requests and sorting progress under **My AI connections**.
+
+If your session ends before you see the result, the request times out, or you see `result_unknown`, **don’t repeat the request**. Some or all of the changes may have gone through. Check both folders and the read status in Naver before reviewing any remaining messages. Sent mail cannot be recalled. If delivery is uncertain, check your Sent folder and confirm receipt before considering another send.
 
 The following responses mean the automatic request didn’t run. Don’t retry automatically.
 
