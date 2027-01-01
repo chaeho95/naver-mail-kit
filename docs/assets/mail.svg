@@ -11,7 +11,7 @@
 <g transform="translate(57 54)" fill="none" stroke="#89f6b6" stroke-width="3.5" stroke-linecap="round"><path d="M1 3h29v20H1zM2 5l13.5 10L29 5" stroke-linejoin="round"/></g>
 <text x="104" y="74" font-size="17" font-weight="600" letter-spacing="3" fill="#a2edc8">AI AGENTS  /  INBOX ORGANIZATION</text>
 <text x="51" y="159" font-size="72" letter-spacing="-2.5" font-weight="730" fill="#f9fcf5">Naver Mail MCP</text>
-<text x="57" y="204" font-size="18" letter-spacing="1" fill="#bee5dc">ChatGPT   /   Claude   /   Gemini   /   Antigravity</text>
+<text x="57" y="204" font-size="18" letter-spacing="1" fill="#bee5dc">ChatGPT   /   Claude   /   Gemini</text>
 </g>
 <g fill="none" stroke="#98ebc4" stroke-linecap="round">
 <path d="M615 197C706 178 734 150 737 121C741 79 680 83 687 123C695 168 815 91 860 93M960 152Q1080 174 1150 42" stroke-width="2.6" stroke-dasharray="4 9"/>

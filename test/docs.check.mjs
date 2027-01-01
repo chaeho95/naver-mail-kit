@@ -67,6 +67,7 @@ test('배포 전 npm 게시 방지, 한국어와 영어 문서, npm 설치 명�
     assert.ok(main.includes('docs/START' + locale + '.md'));
     assert.ok(main.includes('docs/ADVANCED' + locale + '.md'));
     assert.ok(main.includes('docs/assets/mail.svg'));
+    assert.match(read('docs/assets/mail.svg'), />ChatGPT\s+[/]\s+Claude\s+[/]\s+Gemini<[/]text>/u);
     assert.ok(
       read('docs/NPM' + locale + '.md').includes(
         'nmail-mcp start --lang ' + (locale ? 'ko' : 'en'),
