@@ -113,9 +113,9 @@ jobs:
 
           This release supports Naver Mail only. Run `nmail-mcp start --lang en` after installation.
 
-          **한국어** — [ChatGPT, Claude, Gemini 웹 연결 안내](https://chaeho95.github.io/naver-mail-kit/#ko/overview)
+          [ChatGPT, Claude, Gemini 연결 안내](https://chaeho95.github.io/naver-mail-kit/#ko/overview)
 
-          **English** — [Connect ChatGPT, Claude or Gemini on the web](https://chaeho95.github.io/naver-mail-kit/#en/overview)
+          [Connect ChatGPT, Claude or Gemini](https://chaeho95.github.io/naver-mail-kit/#en/overview)
           NOTES
 
           repo="repos/$GITHUB_REPOSITORY"
@@ -138,7 +138,7 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ needs.verify.outputs.node }}
           package-manager-cache: false

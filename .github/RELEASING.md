@@ -40,7 +40,7 @@ npm view naver-mail-kit@latest version dist.integrity
 npx naver-mail-kit@0.4.3 check
 ```
 
-[npm package settings](https://docs.npmjs.com/cli/v11/configuring-npm/package-json) · [npm publishing options](https://docs.npmjs.com/cli/v11/commands/npm-publish)
+[npm package settings](https://docs.npmjs.com/cli/v11/configuring-npm/package-json) | [npm publishing options](https://docs.npmjs.com/cli/v11/commands/npm-publish)
 
 ## 자동 검사와 수동 배포 / CI and releases
 
