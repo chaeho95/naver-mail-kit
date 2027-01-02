@@ -133,7 +133,7 @@ test('웹에서 세션이 해제되면 비공개 화면을 닫고 중복 클릭�
         else late.reject(Error('old error'));
         await previous;
         assert.doesNotMatch(JSON.stringify(screen.children), /private/);
-        assert.equal(nodes.get('status').textContent, '확인하고 있습니다…');
+        assert.equal(nodes.get('status').textContent, '확인하고 있습니다.');
         assert.equal(buttons.at(-1).disabled, true);
         assert.equal(fetch.mock.callCount(), 1);
         next.resolve();

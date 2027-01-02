@@ -29,12 +29,17 @@ export function usageAlert(usage) {
   const labels = (reached.length ? reached : near).map((k) => names[k]).join(', ');
   const alert = notice(
     reached.length
-      ? t('이번 달 전체 정리 한도에 도달했습니다.', 'A monthly sorting threshold has been reached.')
-      : t('이번 달 전체 정리 한도에 가까워졌습니다.', 'A monthly sorting threshold is close.'),
+      ? t(
+          '이번 달 전체 정리 한도에 도달했습니다(' + labels + '). ',
+          'You have reached a monthly sorting limit (' + labels + '). ',
+        )
+      : t(
+          '이번 달 전체 정리 한도에 가까워졌습니다(' + labels + '). ',
+          'You are close to a monthly sorting limit (' + labels + '). ',
+        ),
   );
   alert.setAttribute('role', 'status');
   alert.append(
-    ' (' + labels + ') ',
     commands >= free * 0.8
       ? t(
           'Redis 명령 추정치도 Free 기준의 80% 이상입니다. 한도를 소진하면 메일 작업과 보안 알림이 중단될 수 있습니다. ',
@@ -56,7 +61,7 @@ function gigabytes(bytes) {
 }
 
 export function usagePanel(usage) {
-  const panel = tag('section', tag('h2', t('이달의 저장소 사용량', 'Monthly storage usage')));
+  const panel = tag('section', tag('h2', t('이달의 Redis 사용량', 'Monthly Redis usage')));
   panel.id = 'storage-usage';
   if (!available(usage)) {
     panel.append(

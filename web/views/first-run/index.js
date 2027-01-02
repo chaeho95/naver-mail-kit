@@ -1,5 +1,5 @@
 import { t } from '../../shared/lib/locale.js';
-import { tag, row, done, notice, link } from '../../shared/ui/elements.js';
+import { tag, row, done, notice, hint, link, steps } from '../../shared/ui/elements.js';
 import { button, page } from '../../shared/ui/screen.js';
 
 // Browser memory only. The deployer transfers these values to Production in Vercel.
@@ -63,29 +63,18 @@ export function firstRun() {
         'Check for the Private badge on your GitHub repository first. Keep keys and setup codes out of GitHub even when the repository is private.',
       ),
     ),
-    tag('h2', t('1. 저장소 연결', '1. Connect storage')),
-    tag(
-      'p',
+    tag('h2', t('1. Redis 데이터베이스 연결하기', '1. Connect a Redis database')),
+    steps(
       t(
-        '본인 Vercel 프로젝트에서 Storage를 열고 Upstash for Redis의 Free 플랜을 Production에 연결하세요. Free가 없거나 결제 수단을 요구하면 멈추고 요금을 확인하세요. 실수로 선택한 유료 플랜도 본인에게 청구될 수 있습니다.',
-        'Open Storage in your Vercel project. Connect Upstash for Redis on the Free plan to Production. If Free is missing or a payment method is requested, stop and check the price. You may be billed even if you choose a paid plan by mistake.',
+        '본인 Vercel 프로젝트에서 Storage를 열고 Upstash for Redis를 고르세요.',
+        'Open Storage in your Vercel project and choose Upstash for Redis.',
+      ),
+      t(
+        'Free 플랜을 고르고 Production에만 연결하세요. Free가 없거나 결제 수단을 요구하면 멈추고 요금을 확인하세요. 실수로 선택한 유료 플랜도 본인에게 청구될 수 있습니다.',
+        'Choose the Free plan and connect it to Production only. If Free is missing or a payment method is requested, stop and check the price. You may be billed even if you choose a paid plan by mistake.',
       ),
     ),
     tag('h2', t('2. 처음 설치할 때만 두 값 만들기', '2. Generate values for first setup only')),
-    tag(
-      'p',
-      t(
-        'Production 환경 변수를 바꾸려면 내 프로젝트의 설정을 변경할 권한이 있는 계정으로 Vercel에 로그인해야 합니다. 다른 방문자가 아래 버튼을 눌러도 내 서버 설정은 바뀌지 않습니다.',
-        'To change Production environment variables, sign in to Vercel with permission to edit this project. Another visitor using this button cannot change your server settings.',
-      ),
-    ),
-    tag(
-      'p',
-      t(
-        '브라우저가 이 탭에서 암호화 키와 설치 코드를 새로 만듭니다. 다른 탭에서 같은 주소를 열어도 앞서 만든 값이나 Vercel에 저장한 값을 볼 수 없습니다.',
-        'Your browser creates an encryption key and a setup code in this tab. Opening the same address in another tab cannot retrieve these values or your Vercel secrets.',
-      ),
-    ),
     ...(secrets
       ? [
           notice(
@@ -113,6 +102,13 @@ export function firstRun() {
           button(t('화면에서 지우기', 'Clear values'), clear),
         ]
       : [
+          tag(
+            'p',
+            t(
+              '아래 버튼을 누르면 이 탭에서 암호화 키와 설치 코드를 새로 만듭니다. 3번에서 Vercel에 저장하고 다시 배포하기 전에는 서버 설정이 바뀌지 않습니다.',
+              'The button below creates an encryption key and a setup code in this tab. Your server settings stay the same until you save both values in Vercel and redeploy in step 3.',
+            ),
+          ),
           button(
             t('설치용 값 만들기', 'Generate setup values'),
             () => {
@@ -123,19 +119,36 @@ export function firstRun() {
             'primary',
           ),
         ]),
-    tag('h2', t('3. Vercel에 저장하고 다시 배포하기', '3. Save in Vercel and redeploy')),
-    tag(
-      'p',
+    hint(
       t(
-        'Vercel의 Settings에서 Environment Variables를 여세요. 두 값을 각 이름에 맞게 등록하고 Production만 선택하세요. 유형은 Secret으로 지정하고 Sensitive 스위치가 보이면 켜세요. 키와 설치 코드는 채팅에 보내지 마세요.',
-        'In Vercel, open Settings, then Environment Variables. Save each value under its matching name. Select Production only and choose Secret. Turn on Sensitive if shown. Never share either value in chat.',
+        '다른 사람이 이 주소를 열어도 내가 만든 값이나 Vercel에 저장한 값은 볼 수 없습니다. 서버 설정은 내 프로젝트의 설정을 변경할 권한이 있는 Vercel 계정으로만 바뀝니다.',
+        'Other people who open this address cannot see the values you create or the values saved in Vercel. Only a Vercel account with permission to edit your project can change the server settings.',
+      ),
+    ),
+    tag('h2', t('3. Vercel에 저장하고 다시 배포하기', '3. Save in Vercel and redeploy')),
+    steps(
+      t(
+        'Vercel 프로젝트의 왼쪽 메뉴에서 Environment Variables를 여세요. 메뉴가 없으면 Settings 안에서 찾으세요.',
+        'Open Environment Variables in the sidebar of your Vercel project. If it is not there, look in Settings.',
+      ),
+      t(
+        '두 값을 각 이름에 맞게 붙여 넣고 유형은 Secret, 환경은 Production만 고른 뒤 Save를 누르세요. Sensitive 스위치가 보이면 켜세요.',
+        'Paste each value under its matching name. Choose Secret, select Production only and click Save. Turn on Sensitive if shown.',
+      ),
+      t(
+        'Deployments에서 Production 배포 옆의 점 세 개를 누르고 Redeploy를 고르세요. 확인 창에서 Redeploy를 한 번 더 누르세요.',
+        'Open Deployments. Click the three dots beside the Production deployment and select Redeploy. Click Redeploy again in the confirmation window.',
+      ),
+      t(
+        "Ready가 표시되면 Domains에 나온 Production 주소를 여세요. '설치 코드' 칸에는 NMAIL_SETUP_CODE 값만 입력하세요.",
+        'Once you see Ready, open the Production URL under Domains. Enter only the NMAIL_SETUP_CODE value in the setup code field.',
       ),
     ),
     tag(
       'p',
       t(
-        'Deployments에서 Production 배포 옆의 점 세 개를 누르고 Redeploy를 선택하세요. Ready가 표시되면 Domains의 운영 주소를 여세요. ‘설치 코드’ 칸에는 NMAIL_SETUP_CODE 값만 입력하세요.',
-        'Open Deployments. Click the three dots beside the Production deployment and select Redeploy. Once you see Ready, open the Production URL under Domains. Enter only the NMAIL_SETUP_CODE value in the setup code field.',
+        '키와 설치 코드는 AI 채팅에 보내지 마세요.',
+        'Never share the key or setup code in an AI chat.',
       ),
     ),
     link('security', t('비용과 사용 한도', 'Costs and limits')),

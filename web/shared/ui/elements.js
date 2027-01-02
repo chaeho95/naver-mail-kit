@@ -23,7 +23,9 @@ export function link(route, text) {
 
 export const row = (...children) => styled('div', 'row', ...children);
 export const notice = (text) => styled('p', 'notice', text);
+export const hint = (text) => styled('p', 'hint', text);
 export const badge = (text) => styled('span', 'step', text);
+export const steps = (...items) => tag('ol', ...items.map((item) => tag('li', item)));
 export const check = () => Object.assign(tag('input'), { type: 'checkbox' });
 export const home = () => {
   location.replace('/');

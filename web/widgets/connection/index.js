@@ -71,7 +71,7 @@ export function connection(record, load) {
           rules
             .filter(([, n]) => n)
             .map(([name, n]) => name + ' ' + n)
-            .join(' · '),
+            .join(', '),
         ),
         tag(
           'p',

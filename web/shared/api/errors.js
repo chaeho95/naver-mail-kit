@@ -4,8 +4,8 @@ export function errorText(key) {
   switch (key) {
     case 'storage':
       return t(
-        '저장소에 연결하지 못했습니다. Vercel의 저장소 연결과 암호화 키를 확인하세요.',
-        'Check the storage connection and encryption key in Vercel.',
+        'Redis 데이터베이스에 연결하지 못했습니다. Vercel의 Storage에서 연결 상태를 확인하고 암호화 키(NMAIL_VAULT_KEY)가 처음 값과 같은지 확인하세요.',
+        'Could not connect to the Redis database. Check the connection under Storage in Vercel and make sure the encryption key (NMAIL_VAULT_KEY) is the original value.',
       );
     case 'configuration':
     case 'unconfigured':
@@ -88,17 +88,17 @@ export function errorText(key) {
       );
     case 'sort_rate_limit':
       return t(
-        '요청이 많습니다. 1분 후 ‘진행 상황 확인’을 눌러 현재 상태부터 확인하세요.',
+        "요청이 많습니다. 1분 후 '진행 상황 확인'을 눌러 현재 상태부터 확인하세요.",
         'Too many requests. Wait a minute, then use Check progress to verify the current status.',
       );
     case 'sort_changed':
       return t(
-        '정리 요청이 만료됐거나 상태가 달라졌습니다. ‘진행 상황 확인’을 눌러 최신 상태를 확인하세요.',
+        "정리 요청이 만료됐거나 상태가 달라졌습니다. '진행 상황 확인'을 눌러 최신 상태를 확인하세요.",
         'This request expired or changed. Use Check progress for the latest status.',
       );
     case 'sort_unknown':
       return t(
-        '정리 상태를 확인하지 못했습니다. 요청을 반복하지 말고 ‘진행 상황 확인’을 눌러 주세요.',
+        "정리 상태를 확인하지 못했습니다. 요청을 반복하지 말고 '진행 상황 확인'을 눌러 주세요.",
         'Could not verify the sorting status. Use Check progress before making another request.',
       );
     case 'recent_login':

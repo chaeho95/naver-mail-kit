@@ -67,6 +67,7 @@ export function clearAfter(lifetime) {
 export function page(title, kicker, ...children) {
   const heading = tag('h1', title);
   heading.tabIndex = -1;
+  screen.className = '';
   screen.replaceChildren(...[kicker, heading, ...children].filter(Boolean));
   document.title = title + ' | Naver Mail MCP';
   heading.focus();
@@ -120,7 +121,7 @@ export async function run(action) {
   for (const button of buttons) button.disabled = true;
   const error = byId('error');
   error.textContent = '';
-  const progress = t('확인하고 있습니다…', 'Working…');
+  const progress = t('확인하고 있습니다.', 'Please wait.');
   const request = { buttons, progress };
   active = request;
   done(progress);

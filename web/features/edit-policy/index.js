@@ -147,13 +147,13 @@ export function policyEditor(connection, load, signIn) {
           field(t('최대 처리 건수', 'Action limit'), 'max', 'number', {
             min: 1,
             max: 10000,
-            placeholder: '1 – 10,000',
+            placeholder: t('1~10,000', '1 to 10,000'),
             value: policy?.max ?? '',
           }),
           field(t('허용 시간', 'Hours'), 'hours', 'number', {
             min: 1,
             max: 24,
-            placeholder: '1 – 24',
+            placeholder: t('1~24', '1 to 24'),
           }),
         ),
         tag(

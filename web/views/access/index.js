@@ -1,7 +1,17 @@
 import { authenticate, logout, signIn } from '../../features/passkey/index.js';
 import { api } from '../../shared/api/owner.js';
 import { t } from '../../shared/lib/locale.js';
-import { badge, tag, field, link, row, done, check, notice } from '../../shared/ui/elements.js';
+import {
+  badge,
+  tag,
+  field,
+  link,
+  row,
+  done,
+  check,
+  notice,
+  hint,
+} from '../../shared/ui/elements.js';
 import { clearAfter, sessionLimit, show, page, form, button } from '../../shared/ui/screen.js';
 
 export function accessViews(load, consentId) {
@@ -48,6 +58,12 @@ export function accessViews(load, consentId) {
           'email',
         ),
         field(t('네이버 애플리케이션 비밀번호', 'Naver app password'), 'password', 'password'),
+        hint(
+          t(
+            '네이버 로그인 비밀번호를 넣지 마세요. 네이버의 2단계 인증 관리 화면에서 따로 만든 비밀번호가 필요합니다.',
+            'Do not enter your Naver sign-in password. You need the separate password you create on the two-step verification page in Naver.',
+          ),
+        ),
         link('naver', t('네이버 앱 비밀번호 만드는 법', 'How to create an app password')),
       ),
       link('vercel', t('설치 코드는 어디서 찾나요?', 'Where is my setup code?')),
@@ -110,7 +126,7 @@ export function accessViews(load, consentId) {
         'p',
         t(
           '네이버 발송 서버가 확인 메일을 접수했습니다. 받은메일함을 확인하세요.',
-          'Naver’s mail server accepted the confirmation email. Check your inbox.',
+          "Naver's mail server accepted the confirmation email. Check your inbox.",
         ),
       );
     if (delivery === 'limited')

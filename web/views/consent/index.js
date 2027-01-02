@@ -41,7 +41,7 @@ export function consent(consentId, email, { client, redirect, scopes }) {
       tag(
         'p',
         t(
-          '민감한 정보도 AI에 전달될 수 있습니다. 로그아웃해도 연결은 유지됩니다. 메일 조회를 막으려면 내 서버의 ‘연결된 AI’에서 ‘연결 해제’를 누르세요.',
+          "민감한 정보도 AI에 전달될 수 있습니다. 로그아웃해도 연결은 유지됩니다. 메일 조회를 막으려면 내 서버의 '연결된 AI'에서 '연결 해제'를 누르세요.",
           'Your AI may receive sensitive information. Signing out leaves the connection active. To stop access, select Disconnect under Connected AI on this server.',
         ),
       ),

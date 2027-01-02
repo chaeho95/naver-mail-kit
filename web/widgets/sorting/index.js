@@ -106,7 +106,7 @@ export function sortPanel(job, available, load) {
       tag(
         'p',
         t(
-          '대화창을 닫거나 로그아웃해도 정리가 계속됩니다. 멈추려면 ‘정리 중지’를 누르세요. 결과 메일이 오지 않으면 ‘진행 상황 확인’을 누르세요.',
+          "대화창을 닫거나 로그아웃해도 정리가 계속됩니다. 멈추려면 '정리 중지'를 누르세요. 결과 메일이 오지 않으면 '진행 상황 확인'을 누르세요.",
           'Sorting continues when you close the chat or sign out. Use Stop sorting to stop the job. If the results email does not arrive, select Check progress.',
         ),
       ),
@@ -119,7 +119,7 @@ export function sortPanel(job, available, load) {
         notice(
           state === 'pending'
             ? t(
-                '받은메일함 외의 폴더가 포함되어 있습니다. 이미 정리한 메일도 이동할 수 있습니다. 원하지 않는 폴더가 있으면 ‘정리 계획 거절’을 누르고 원본을 지정해 다시 요청하세요.',
+                "받은메일함 외의 폴더가 포함되어 있습니다. 이미 정리한 메일도 이동할 수 있습니다. 원하지 않는 폴더가 있으면 '정리 계획 거절'을 누르고 원본을 지정해 다시 요청하세요.",
                 'This plan includes folders other than INBOX. Previously sorted mail may move again. If the list is wrong, select Reject sorting plan and ask for a new plan with specific source folders.',
               )
             : t(
@@ -139,7 +139,7 @@ export function sortPanel(job, available, load) {
       ),
       notice(
         t(
-          '분류가 틀릴 수 있습니다. 처음 승인한 시점부터 최대 7일간 추가 확인 없이 이동합니다. 이 화면에서 이동을 되돌릴 수 없습니다. ‘정리 중’으로 바뀐 뒤 창을 닫으세요.',
+          "분류가 틀릴 수 있습니다. 처음 승인한 시점부터 최대 7일간 추가 확인 없이 이동합니다. 이 화면에서 이동을 되돌릴 수 없습니다. '정리 중'으로 바뀐 뒤 창을 닫으세요.",
           'Mail can be misclassified. Moves can run without further confirmation for up to 7 days from the first approval. You cannot undo them here. Wait for Running before closing the window.',
         ),
       ),
