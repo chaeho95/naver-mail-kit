@@ -29,11 +29,11 @@ async function load() {
       const info = await api('consent', { id: consentId });
       show(() => consent(consentId, email, info));
     } else {
-      const [data, { items }] = await Promise.all([
-        api('connections'),
-        api('pending', { lang: t('ko', 'en') }),
-      ]);
-      show(() => dashboard(email, { ...data, setupEnabled: status.setupEnabled }, items, load));
+      const [data, { items }] = await Promise.all([api('connections'), api('pending')]);
+      show(
+        () => dashboard(email, { ...data, setupEnabled: status.setupEnabled }, items, load),
+        true,
+      );
     }
   } else {
     show({ setup, login, verify, enroll }[stage]);

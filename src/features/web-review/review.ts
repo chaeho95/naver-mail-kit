@@ -13,43 +13,17 @@ import {
 } from '../../entities/mailbox/index.ts';
 import { live, execute } from './execute.ts';
 
-function summary(job: Job, en: boolean) {
-  const a = job.action;
-  const t = (ko: string, eng: string) => (en ? eng : ko);
-  if (a.type === 'send')
-    return [
-      t('새 메일 발송', 'Send mail'),
-      t('받는 사람  ', 'To  ') + a.to,
-      t('제목  ', 'Subject  ') + a.subject,
-      '',
-      a.text,
-    ].join('\n');
-  if (a.type === 'batch') {
-    const change = a.change;
-    return [
-      t('일괄 변경', 'Batch') + ' (' + a.uids.length + ')',
-      t('현재 폴더  ', 'From folder  ') + a.folder,
-      change.type === 'move'
-        ? t('대상 폴더  ', 'To folder  ') + change.destination
-        : change.seen
-          ? t('읽음으로 표시', 'Mark as read')
-          : t('안 읽음으로 표시', 'Mark as unread'),
-      'UIDVALIDITY ' + a.uidValidity,
-      'UID ' + a.uids.join(', '),
-    ].join('\n');
+// The owner's screen draws the request from these fields in either language.
+function describe(action: Job['action']) {
+  if (action.type === 'send') {
+    const { type, to, subject, text } = action;
+    return { type, to, subject, text };
   }
-  const action =
-    a.type === 'move'
-      ? t('메일 이동', 'Move message')
-      : a.seen
-        ? t('읽음으로 표시', 'Mark as read')
-        : t('안 읽음으로 표시', 'Mark as unread');
-  return [
-    action,
-    t('현재 폴더  ', 'From folder  ') + a.ref.folder,
-    ...(a.type === 'move' ? [t('대상 폴더  ', 'To folder  ') + a.destination] : []),
-    'UID ' + a.ref.uid + ' / UIDVALIDITY ' + a.ref.uidValidity,
-  ].join('\n');
+  const { folder } = action.type === 'batch' ? action : action.ref;
+  const change = action.type === 'batch' ? action.change : action;
+  return change.type === 'move'
+    ? { type: change.type, folder, destination: change.destination }
+    : { type: change.type, folder, seen: change.seen };
 }
 
 export async function review(
@@ -60,15 +34,18 @@ export async function review(
   services = live,
 ) {
   if (!/^[A-Za-z0-9_-]{43}$/.test(session)) throw new Fault(401, 'unauthorized');
-  const en = data.lang === 'en';
   const pending = (state: State, items: Job[]) =>
     items
       .filter((j) => j.expires > Date.now() && hasGrant(state, j.grant))
-      .map((job) => ({
-        id: job.id,
-        expires: job.expires,
-        count: count(job.action),
-        summary: summary(job, en),
+      .map(({ id, grant, expires, action }) => ({
+        id,
+        expires,
+        count: count(action),
+        connection: {
+          id: grant,
+          client: state.grants.active?.find((item) => item.id === grant)?.client,
+        },
+        request: describe(action),
       }));
   if (action === 'pending')
     return ctx.vault.jobs((state, items) => {
@@ -99,30 +76,23 @@ export async function review(
   if (Date.now() >= item.expires) throw new Fault(410, 'expired');
   const a = item.action;
   if (action === 'preview') {
-    let details = summary(item, en);
+    const result = { receipt: proof(item), request: describe(a) };
+    if (a.type === 'send') return result;
+    const line = (s: string) => s.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, ' ').slice(0, 256);
     if (a.type === 'batch') {
       const rows = await services.inspectBatch(account, a);
       if (rows.length !== a.uids.length || rows.some((row, i) => row.uid !== a.uids[i]))
         throw new Fault(409, 'changed');
-      const line = (s: string) => s.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, ' ').slice(0, 256);
-      details +=
-        '\n\n' +
-        rows
-          .map((row) => '#' + row.uid + '  ' + line(row.from) + '\n' + line(row.subject))
-          .join('\n\n');
-    } else if (a.type !== 'send') {
-      const mail = await services.inspectMail(account, a.ref);
-      details +=
-        '\n\n' +
-        (en ? 'Sender  ' : '보낸 사람  ') +
-        mail.from +
-        '\n' +
-        (en ? 'Subject  ' : '제목  ') +
-        mail.subject +
-        '\n' +
-        (mail.receivedAt ?? '');
+      const mails = rows.map(({ uid, from, subject }) => ({
+        uid,
+        from: line(from),
+        subject: line(subject),
+      }));
+      return { ...result, mails };
     }
-    return { summary: details, receipt: proof(item) };
+    const { from, subject, receivedAt } = await services.inspectMail(account, a.ref);
+    const mail = { uid: a.ref.uid, from: line(from), subject: line(subject), receivedAt };
+    return { ...result, mails: [mail] };
   }
   try {
     await execute(account, a, services);

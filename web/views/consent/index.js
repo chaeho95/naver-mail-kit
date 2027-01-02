@@ -1,7 +1,13 @@
-import { readAccess, prepareAccess } from '../../entities/connection/index.js';
+import {
+  clientBadge,
+  prepareAccess,
+  readAccess,
+  readLabel,
+} from '../../entities/connection/index.js';
 import { api } from '../../shared/api/owner.js';
 import { t } from '../../shared/lib/locale.js';
-import { check, badge, notice, tag, row } from '../../shared/ui/elements.js';
+import { check, facts, hint, notice, pill, styled, tag } from '../../shared/ui/elements.js';
+import { icon } from '../../shared/ui/icons.js';
 import { page, button } from '../../shared/ui/screen.js';
 
 export function consent(consentId, email, { client, redirect, scopes }) {
@@ -27,37 +33,69 @@ export function consent(consentId, email, { client, redirect, scopes }) {
   }
   page(
     t(client + '에 메일을 연결할까요?', 'Connect your mail to ' + client + '?'),
-    badge(email),
+    null,
+    styled(
+      'div',
+      'pair',
+      clientBadge(client),
+      icon('link'),
+      styled('span', 'avatar own', icon('mail')),
+    ),
+    facts([t('AI', 'AI'), client], [t('내 네이버 메일', 'My Naver Mail'), email]),
     notice(
       t(
         '직접 이 AI에서 연결을 시작한 경우에만 허용하세요. 모르는 요청은 거절하세요.',
         'Only allow a connection you started in this AI. Deny unexpected requests.',
       ),
     ),
-    tag(
-      'section',
-      tag('h2', t('메일 조회 (필수)', 'Mail access (required)')),
-      tag('p', readAccess()),
+    tag('h2', t('허용할 권한', 'Permissions')),
+    styled(
+      'ul',
+      'permissions',
       tag(
-        'p',
-        t(
-          "민감한 정보도 AI에 전달될 수 있습니다. 로그아웃해도 연결은 유지됩니다. 메일 조회를 막으려면 내 서버의 '연결된 AI'에서 '연결 해제'를 누르세요.",
-          'Your AI may receive sensitive information. Signing out leaves the connection active. To stop access, select Disconnect under Connected AI on this server.',
+        'li',
+        icon('check'),
+        tag(
+          'div',
+          tag('strong', readLabel(), ' ', pill(t('필수', 'Required'))),
+          hint(readAccess()),
         ),
       ),
-      optional && tag('label', prepare, prepareAccess() + t(' (선택)', ' (optional)')),
       optional &&
         tag(
-          'p',
-          t(
-            '기본 설정에서는 변경할 때 직접 승인합니다. 연결 후 자동 승인을 켜면 허용 범위 안에서 추가 확인 없이 실행합니다. 전체 정리 계획은 별도로 승인해야 합니다.',
-            'You approve changes here by default. If you later enable automatic approval, matching requests run without further confirmation. Each background sorting plan still requires separate approval.',
+          'li',
+          styled(
+            'label',
+            'choice',
+            prepare,
+            tag(
+              'span',
+              tag('strong', prepareAccess(), ' ', pill(t('선택', 'Optional'))),
+              hint(
+                t(
+                  '기본 설정에서는 변경할 때 직접 승인합니다. 연결 후 자동 승인을 켜면 허용 범위 안에서 추가 확인 없이 실행합니다. 전체 정리 계획은 별도로 승인해야 합니다.',
+                  'You approve changes here by default. If you later enable automatic approval, matching requests run without further confirmation. Each background sorting plan still requires separate approval.',
+                ),
+              ),
+            ),
           ),
         ),
-      tag('p', t('연결 후 돌아갈 주소', 'Return address')),
+    ),
+    hint(
+      t(
+        "민감한 정보도 AI에 전달될 수 있습니다. 로그아웃해도 연결은 유지됩니다. 메일 조회를 막으려면 내 서버의 '내 AI 연결' 메뉴에서 '연결 해제'를 누르세요.",
+        'Your AI may receive sensitive information. Signing out leaves the connection active. To stop access, open My AI on this server and select Disconnect.',
+      ),
+    ),
+    styled(
+      'div',
+      'address',
+      tag('span', t('연결 후 돌아갈 주소', 'Return address')),
       tag('code', redirect),
     ),
-    row(
+    styled(
+      'div',
+      'actions',
       button(t('거절', 'Deny'), () => decision(false)),
       button(t('연결 허용', 'Allow connection'), () => decision(true), 'primary'),
     ),

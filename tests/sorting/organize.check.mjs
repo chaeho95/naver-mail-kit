@@ -130,7 +130,10 @@ test('수동 일괄 승인은 정확히 미리 본 목록 한 건을 한 번만 
     { code: 'changed' },
   );
   const preview = await check('preview', { id: job.id });
-  assert.match(preview.summary, /#55[\s\S]*#53/);
+  assert.deepEqual(
+    preview.mails.map((mail) => mail.uid),
+    [55, 53],
+  );
   const approved = { id: job.id, receipt: preview.receipt };
   await assert.rejects(check('approve', { ...approved, id: other.id }), {
     code: 'preview_required',

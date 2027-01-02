@@ -172,7 +172,7 @@ test('소유자만 발송을 확정하며 중복 실행, 재시도, 회수한 �
   await assert.rejects(act('approve', 'wrong'), { status: 401 });
   await assert.rejects(act('approve'), { code: 'preview_required' });
   const preview = await act('preview');
-  assert.match(preview.summary, /fixture@example.org/);
+  assert.deepEqual(preview.request, send);
   item.receipt = preview.receipt;
   const mail = [];
   const sendMail = async (_, v) => {
@@ -227,8 +227,12 @@ test('새 인스턴스에서도 대기 시간을 연장하지 않고 읽음과 �
     { type: 'move', destination: 'Archive' },
   ]) {
     const job = await flow.queue({ ...a, ref });
-    assert.match((await review(ctx, 'preview', job, session, services)).summary, /message/);
-    job.receipt = (await review(ctx, 'preview', job, session, services)).receipt;
+    const preview = await review(ctx, 'preview', job, session, services);
+    assert.deepEqual(preview.request, { ...a, folder: ref.folder });
+    assert.equal(preview.mails.length, 1);
+    assert.equal(preview.mails[0].uid, ref.uid);
+    assert.equal(preview.mails[0].subject, 'message');
+    job.receipt = preview.receipt;
     await review(ctx, 'approve', job, session, services);
     assert.deepEqual(change.pop(), [ref, a]);
   }

@@ -101,6 +101,11 @@ export function errorText(key) {
         "정리 상태를 확인하지 못했습니다. 요청을 반복하지 말고 '진행 상황 확인'을 눌러 주세요.",
         'Could not verify the sorting status. Use Check progress before making another request.',
       );
+    case 'clipboard':
+      return t(
+        '복사하지 못했습니다. 브라우저의 클립보드 권한을 확인하거나 내용을 직접 선택해 복사하세요.',
+        'Could not copy. Check the clipboard permission in your browser or select the text yourself.',
+      );
     case 'recent_login':
       return t(
         '자동 승인을 켜려면 패스키로 다시 로그인하세요.',

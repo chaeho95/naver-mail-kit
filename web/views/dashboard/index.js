@@ -1,89 +1,129 @@
-import { readAccess } from '../../entities/connection/index.js';
-import { logout } from '../../features/passkey/index.js';
-import { ownerSignal } from '../../shared/api/owner.js';
+import { readAlerts } from '../../entities/alert/index.js';
+import { canPrepare } from '../../entities/connection/index.js';
+import { needsOwner } from '../../entities/sort/index.js';
+import { readUsage } from '../../entities/usage/index.js';
 import { t } from '../../shared/lib/locale.js';
-import { byId, row, badge, tag, styled, done, link, notice } from '../../shared/ui/elements.js';
-import { page, button } from '../../shared/ui/screen.js';
-import { connection } from '../../widgets/connection/index.js';
+import { stack, styled, tag } from '../../shared/ui/elements.js';
+import { icon } from '../../shared/ui/icons.js';
+import { button, heading } from '../../shared/ui/screen.js';
+import { connectPanel } from '../../widgets/connect/index.js';
+import { connectionsPanel } from '../../widgets/connection/index.js';
+import { overview, planPanel, startPanel } from '../../widgets/overview/index.js';
 import { pendingPanel } from '../../widgets/pending/index.js';
 import { securityPanel } from '../../widgets/security/index.js';
 import { sortPanel } from '../../widgets/sorting/index.js';
 import { usageAlert, usagePanel } from '../../widgets/usage/index.js';
+import { openMenu } from './menu.js';
 
-export function dashboard(
-  email,
-  { connections, notices, usage, sort, sortingAvailable, setupEnabled },
-  items,
-  load,
-) {
-  const url = location.origin + '/api/agent-mcp';
-  page(
-    t('내 AI 연결', 'My AI connections'),
-    row(badge(email), button(t('로그아웃', 'Sign out'), logout)),
-    setupEnabled === true &&
-      notice(
-        t(
-          '등록을 마쳤습니다. Vercel의 Production 환경 변수에서 NMAIL_SETUP_CODE만 삭제한 뒤 다시 배포하세요. NMAIL_VAULT_KEY와 KV_로 시작하는 Redis 설정은 그대로 두세요.',
-          'Registration is complete. Remove only NMAIL_SETUP_CODE from your Vercel Production environment variables and redeploy. Keep NMAIL_VAULT_KEY and the Redis settings that start with KV_ unchanged.',
+export function dashboard(email, data, items, load) {
+  const { connections, notices, usage, sort, sortingAvailable } = data;
+  let mark = () => {};
+  let waiting = 0;
+  const showWaiting = (count) => {
+    waiting = count;
+    mark('home', count ? String(count) : '', t('건 승인 대기', 'pending'));
+  };
+  const reload = (text) => button([icon('refresh'), text], load);
+  const refresh = () => reload(t('새로고침', 'Refresh'));
+  function section({ title, lead, action, ...entry }, ...children) {
+    const top = heading(title);
+    return {
+      ...entry,
+      title,
+      heading: top,
+      panel: styled(
+        'div',
+        'panel',
+        styled('div', 'panel-head', top, action, tag('p', lead)),
+        ...children,
+      ),
+    };
+  }
+  const connected = connectionsPanel(connections, load);
+  const access = connections.some(canPrepare) ? 'ready' : connections.length ? 'read-only' : 'none';
+  const pages = [
+    section(
+      {
+        id: 'home',
+        mark: 'home',
+        label: t('홈', 'Home'),
+        title: t('홈', 'Home'),
+        lead: t(
+          '연결한 AI가 요청한 작업을 확인하고 승인합니다.',
+          'Review and approve what your connected AI asks to do.',
         ),
-      ),
-    usageAlert(usage),
-    sort && sortPanel(sort, sortingAvailable, load),
-    tag(
-      'section',
-      tag('h2', t('AI에 내 서버 연결하기', 'Connect your AI to this server')),
-      tag(
-        'p',
-        t(
-          '이 주소를 AI의 MCP 서버 URL에 붙여 넣으세요. 인증 방식을 묻는다면 OAuth 자동 등록을 선택하세요. 네이버 비밀번호는 AI에 입력하지 마세요.',
-          'Paste this address into the MCP server URL field. If asked, choose automatic OAuth registration. Never give your Naver password to an AI.',
-        ),
-      ),
-      tag('code', url),
-      button(
-        t('MCP 주소 복사', 'Copy MCP URL'),
-        async () => {
-          const signal = ownerSignal();
-          try {
-            await navigator.clipboard.writeText(url);
-            if (!signal.aborted) done(t('주소를 복사했습니다.', 'URL copied.'));
-          } catch {
-            if (!signal.aborted)
-              done(t('위 주소를 직접 선택해 복사하세요.', 'Select and copy the address above.'));
-          }
-        },
-        'primary',
-      ),
+      },
+      usageAlert(usage),
       styled(
         'div',
-        'links',
-        ...['ChatGPT', 'Claude', 'Gemini'].map((name) =>
-          link(name.toLowerCase() + '-web', t(name + ' 연결 방법', 'Connect ' + name)),
-        ),
-      ),
-      tag(
-        'p',
-        t(
-          '연결 후 AI에 "list_folders를 실행하고 mode와 폴더 이름만 보여 줘"라고 요청하세요. naver와 INBOX가 보이면 연결됐습니다.',
-          'Ask your AI to run list_folders and show only the mode and folder names. Look for naver and INBOX.',
-        ),
+        'split',
+        stack(startPanel(data), planPanel(sort), pendingPanel(items, load, showWaiting)),
+        overview(data),
       ),
     ),
-    !sort &&
-      sortingAvailable !== undefined &&
-      connections.some((c) => c.scopes.includes('mail:prepare')) &&
-      sortPanel(undefined, sortingAvailable, load),
-    pendingPanel(items, load),
-    tag(
-      'section',
-      tag('h2', t('연결된 AI', 'Connected AI')),
-      connections.length
-        ? tag('p', readAccess())
-        : tag('p', t('아직 연결된 AI가 없습니다.', 'No AI connected yet.')),
-      ...connections.map((record) => connection(record, load)),
+    section(
+      {
+        id: 'sorting',
+        mark: 'sort',
+        label: t('메일 정리', 'Sorting'),
+        title: t('전체 메일 정리', 'Background mail sorting'),
+        lead: t(
+          '폴더에 쌓인 메일을 계획 하나로 승인하고 백그라운드에서 옮깁니다.',
+          'Approve one plan and this server moves accumulated mail in the background.',
+        ),
+        action: reload(t('진행 상황 확인', 'Check progress')),
+      },
+      sortPanel(sort, sortingAvailable, load, access),
     ),
-    Array.isArray(notices) && securityPanel(notices),
-    usagePanel(usage),
-  );
-  byId('screen').className = 'dashboard';
+    section(
+      {
+        id: 'ai',
+        mark: 'link',
+        label: t('내 AI 연결', 'My AI'),
+        title: t('내 AI 연결', 'My AI connections'),
+        lead: t(
+          'AI를 연결하거나 해제하고 자동 승인 범위를 정합니다.',
+          'Connect or disconnect an AI and set automatic approval.',
+        ),
+        action: refresh(),
+      },
+      ...(connections.length
+        ? [styled('div', 'split', connected, connectPanel())]
+        : [connectPanel(), connected]),
+    ),
+    section(
+      {
+        id: 'usage',
+        mark: 'usage',
+        label: t('사용량', 'Usage'),
+        title: t('이달의 Redis 사용량', 'Monthly Redis usage'),
+        lead: t(
+          '전체 메일 정리에 적용하는 월 한도와 지금까지 쓴 추정치입니다.',
+          'Estimated use this month and the limits that apply to background sorting.',
+        ),
+        action: refresh(),
+      },
+      usagePanel(usage),
+    ),
+    section(
+      {
+        id: 'security',
+        mark: 'shield',
+        label: t('보안', 'Security'),
+        title: t('보안 알림', 'Security alerts'),
+        lead: t(
+          '새 AI 연결, 패스키 복구, 자동 승인 변경과 거절된 인증 시도를 여기와 네이버 메일로 알립니다.',
+          'New AI connections, passkey recovery, automatic approval changes and rejected sign-in attempts are reported here and by email.',
+        ),
+        action: refresh(),
+      },
+      securityPanel(notices),
+    ),
+  ];
+  mark = openMenu(pages, email);
+  showWaiting(waiting);
+  if (needsOwner(sort)) mark('sorting', '1', t('건 확인 필요', 'to review'));
+  if (readUsage(usage)?.near.length) mark('usage', '!', t('한도 확인 필요', 'limit to check'));
+  const urgent = readAlerts(notices).filter((item) => item.urgent).length;
+  if (urgent) mark('security', String(urgent), t('건 확인 필요', 'to review'));
 }

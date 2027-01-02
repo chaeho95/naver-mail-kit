@@ -1,32 +1,13 @@
+import { freeCommands, readUsage } from '../../entities/usage/index.js';
 import { t, formatNumber } from '../../shared/lib/locale.js';
-import { tag, row, badge, notice, link } from '../../shared/ui/elements.js';
+import { card, hint, link, notice, pill, row, styled, tag } from '../../shared/ui/elements.js';
 
-const free = 500_000;
-const metrics = ['commands', 'ticks', 'bytes'];
-function available(usage) {
-  return metrics.every(
-    (key) =>
-      Number.isSafeInteger(usage?.[key]) &&
-      usage[key] >= 0 &&
-      Number.isSafeInteger(usage.limits?.[key]) &&
-      usage.limits[key] > 0,
-  );
-}
-
-// Display a short warning before the approval controls. The full breakdown
-// stays below the controls so that stopping an active job remains convenient.
+// Display a short warning before the approval controls. The full breakdown has its own page.
 export function usageAlert(usage) {
-  if (!available(usage)) return null;
-  const { limits, commands } = usage;
-  const near = metrics.filter((k) => usage[k] >= limits[k] * 0.8);
-  if (!near.length) return null;
-  const names = {
-    commands: t('Redis 명령', 'Redis commands'),
-    ticks: t('정리 처리 횟수', 'sorting steps'),
-    bytes: t('예상 통신량', 'estimated traffic'),
-  };
-  const reached = near.filter((k) => usage[k] >= limits[k]);
-  const labels = (reached.length ? reached : near).map((k) => names[k]).join(', ');
+  const report = readUsage(usage);
+  if (!report?.near.length) return null;
+  const { near, reached, nearFree } = report;
+  const labels = (reached.length ? reached : near).map((item) => item.label).join(', ');
   const alert = notice(
     reached.length
       ? t(
@@ -37,20 +18,15 @@ export function usageAlert(usage) {
           '이번 달 전체 정리 한도에 가까워졌습니다(' + labels + '). ',
           'You are close to a monthly sorting limit (' + labels + '). ',
         ),
+    nearFree &&
+      t(
+        'Redis 명령 추정치도 Free 기준의 80% 이상입니다. 한도를 소진하면 메일 작업과 보안 알림이 중단될 수 있습니다. ',
+        'Estimated Redis commands are also at or above 80% of the Free allowance. Mail actions and security alerts may stop at the limit. ',
+      ),
+    t('Vercel과 Upstash에서 사용량을 확인하세요. ', 'Check usage in Vercel and Upstash. '),
+    Object.assign(tag('a', t('이달의 사용량 보기', 'View monthly usage')), { href: '#usage' }),
   );
   alert.setAttribute('role', 'status');
-  alert.append(
-    commands >= free * 0.8
-      ? t(
-          'Redis 명령 추정치도 Free 기준의 80% 이상입니다. 한도를 소진하면 메일 작업과 보안 알림이 중단될 수 있습니다. ',
-          'Estimated Redis commands are also at or above 80% of the Free allowance. Mail actions and security alerts may stop at the limit. ',
-        )
-      : '',
-    t('Vercel과 Upstash에서 사용량을 확인하세요. ', 'Check usage in Vercel and Upstash. '),
-    Object.assign(tag('a', t('이달의 사용량 보기', 'View monthly usage')), {
-      href: '#storage-usage',
-    }),
-  );
   return alert;
 }
 
@@ -60,11 +36,38 @@ function gigabytes(bytes) {
   return formatNumber(Math.floor(bytes / 1_000_000) / 1000) + ' GB';
 }
 
+function meter(label, used, limit, format = formatNumber) {
+  const near = used >= limit * 0.8;
+  const bar = tag('progress');
+  bar.max = limit;
+  bar.value = Math.min(used, limit);
+  bar.className = used >= limit ? 'full' : near ? 'near' : '';
+  const values = format(used) + ' / ' + format(limit);
+  bar.setAttribute('aria-label', label);
+  bar.setAttribute('aria-valuetext', values);
+  return styled(
+    'div',
+    'meter',
+    tag('h3', label),
+    near &&
+      pill(
+        used >= limit ? t('한도 도달', 'Limit reached') : t('80% 이상', '80% or more'),
+        used >= limit ? 'stop' : 'wait',
+      ),
+    styled(
+      'div',
+      'figure',
+      tag('strong', Math.floor((used / limit) * 100) + '%'),
+      tag('span', values),
+    ),
+    bar,
+  );
+}
+
 export function usagePanel(usage) {
-  const panel = tag('section', tag('h2', t('이달의 Redis 사용량', 'Monthly Redis usage')));
-  panel.id = 'storage-usage';
-  if (!available(usage)) {
-    panel.append(
+  const report = readUsage(usage);
+  if (!report)
+    return card(
       tag(
         'p',
         t(
@@ -73,47 +76,51 @@ export function usagePanel(usage) {
         ),
       ),
     );
-    return panel;
-  }
-  const { limits } = usage;
-  function meter(key, label, format = formatNumber) {
-    const bar = tag('progress');
-    bar.max = limits[key];
-    bar.value = Math.min(usage[key], limits[key]);
-    const values = format(usage[key]) + ' / ' + format(limits[key]);
-    bar.setAttribute('aria-label', label);
-    bar.setAttribute('aria-valuetext', values);
-    panel.append(row(tag('strong', label), tag('span', values)), bar);
-  }
-  panel.append(
-    row(
-      tag('strong', t('이 앱의 전체 정리 한도', 'Monthly sorting limits in this app')),
-      badge(usage.month + ' UTC'),
-    ),
-    tag(
-      'p',
-      t(
-        '이 서버의 월 추정치입니다. 화면을 새로고침하면 아래 한도 중 하나라도 80%에 도달했을 때 위에 경고가 표시됩니다. 명령 수나 처리 횟수가 한도에 도달하거나 다음 묶음으로 예상 통신량이 한도를 넘으면 정리를 일시 중지합니다.',
-        'Monthly estimates for this server. Refresh to see a warning at 80% of any limit. Sorting pauses when commands or steps reach their limits, or the next batch would exceed the traffic limit.',
+  const titles = {
+    commands: t('Redis 명령 수', 'Redis commands'),
+    ticks: t('전체 정리 처리 횟수', 'Sorting steps'),
+    bytes: t('정리 중 예상 Redis 통신량', 'Estimated Redis traffic for sorting'),
+  };
+  return styled(
+    'div',
+    'split',
+    card(
+      row(
+        tag('h2', t('이 앱의 전체 정리 한도', 'Monthly sorting limits in this app')),
+        pill(report.month + ' UTC'),
+      ),
+      styled(
+        'div',
+        'meters',
+        ...report.figures.map(({ key, used, limit }) =>
+          meter(titles[key], used, limit, key === 'bytes' ? gigabytes : formatNumber),
+        ),
+      ),
+      hint(
+        t(
+          '이 서버의 월 추정치이며 최신 값은 새로고침해야 보입니다. 한도 중 하나라도 80%에 도달하면 홈에 경고가 표시됩니다. 명령 수나 처리 횟수가 한도에 도달하거나 다음 묶음으로 예상 통신량이 한도를 넘으면 정리를 일시 중지합니다.',
+          'Monthly estimates for this server. Refresh to see the latest values. The home page shows a warning at 80% of any limit. Sorting pauses when commands or steps reach their limits, or the next batch would exceed the traffic limit.',
+        ),
       ),
     ),
-  );
-  meter('commands', t('Redis 명령 수', 'Redis commands'));
-  meter('ticks', t('전체 정리 처리 횟수', 'Sorting steps'));
-  meter('bytes', t('정리 중 예상 Redis 통신량', 'Estimated Redis traffic for sorting'), gigabytes);
-  panel.append(
-    row(
-      tag('strong', t('Redis Free 기준 명령 수', 'Redis Free command reference')),
-      tag('span', formatNumber(usage.commands) + ' / ' + formatNumber(free)),
-    ),
-    tag(
-      'p',
-      t(
-        '위 명령 수를 Redis Free의 월 제공량과 비교했습니다. 다른 앱의 사용량은 빠져 있습니다. 이 앱의 한도는 요금 청구를 차단하지 않습니다. 실제 사용량과 비용은 Vercel과 Upstash에서 확인하세요.',
-        'The same command count is shown against the monthly Redis Free allowance. Other apps are excluded. These limits do not prevent charges. Check actual usage and costs in Vercel and Upstash.',
+    card(
+      tag('h2', t('무료 제공량과 비교', 'Compared with the free allowance')),
+      styled(
+        'div',
+        'meters',
+        meter(
+          t('Redis Free 기준 명령 수', 'Redis Free command reference'),
+          usage.commands,
+          freeCommands,
+        ),
       ),
+      hint(
+        t(
+          '위 명령 수를 Redis Free의 월 제공량과 비교했습니다. 다른 앱의 사용량은 빠져 있습니다. 이 앱의 한도는 요금 청구를 차단하지 않습니다. 실제 사용량과 비용은 Vercel과 Upstash에서 확인하세요.',
+          'The same command count is shown against the monthly Redis Free allowance. Other apps are excluded. These limits do not prevent charges. Check actual usage and costs in Vercel and Upstash.',
+        ),
+      ),
+      link('security', t('비용과 한도 확인', 'Check costs and limits')),
     ),
-    link('security', t('비용과 한도 확인', 'Check costs and limits')),
   );
-  return panel;
 }

@@ -1,5 +1,7 @@
+import { scannedPercent } from '../../entities/sort/index.js';
 import { t, formatNumber } from '../../shared/lib/locale.js';
-import { styled, tag, notice } from '../../shared/ui/elements.js';
+import { folder, hint, notice, stack, styled, tag } from '../../shared/ui/elements.js';
+import { icon } from '../../shared/ui/icons.js';
 
 // Background approval is intentionally distinct from the per-connection automatic rules.
 export function sortScope({ folders, destinations, rules }) {
@@ -12,44 +14,52 @@ export function sortScope({ folders, destinations, rules }) {
     newsletter: t('뉴스레터', 'Newsletters'),
     review: t('직접 확인', 'Review'),
   };
-  const plan = styled(
+  const moves = (...rows) =>
+    styled(
+      'ul',
+      'moves',
+      ...rows.map(([from, to]) => tag('li', tag('span', from), icon('arrow'), to)),
+    );
+  return styled(
     'div',
-    'sort-scope',
+    'stack scope',
     tag(
-      'h3',
-      t(
-        '정리할 원본 폴더 ' + formatNumber(folders.length) + '개',
-        'Source folders (' + formatNumber(folders.length) + ')',
-      ),
-    ),
-    styled('ul', 'sort-folders', ...folders.map((name) => tag('li', tag('bdi', name)))),
-    tag('h3', t('분류별 이동 경로', 'Where mail will move')),
-    tag(
-      'dl',
-      ...Object.entries(destinations).map(([category, folder]) =>
-        tag('div', tag('dt', categories[category]), tag('dd', tag('bdi', folder))),
-      ),
-    ),
-  );
-  if (rules.length)
-    plan.append(
-      tag('h3', t('보낸 사람별 분류 기준', 'Sender rules')),
+      'div',
       tag(
-        'dl',
-        ...rules.map(({ sender, domain, category }) =>
-          tag(
-            'div',
-            tag(
-              'dt',
-              sender ? t('주소 ', 'Address ') : t('도메인 ', 'Domain '),
-              tag('bdi', sender ?? domain),
-            ),
-            tag('dd', categories[category]),
-          ),
+        'h3',
+        t(
+          '정리할 원본 폴더 ' + formatNumber(folders.length) + '개',
+          'Source folders (' + formatNumber(folders.length) + ')',
         ),
       ),
-    );
-  return plan;
+      styled('ul', 'folders', ...folders.map((name) => tag('li', folder(name)))),
+    ),
+    tag(
+      'div',
+      tag('h3', t('분류별 이동 경로', 'Where mail will move')),
+      moves(
+        ...Object.entries(destinations).map(([category, name]) => [
+          categories[category],
+          folder(name),
+        ]),
+      ),
+    ),
+    rules.length &&
+      tag(
+        'div',
+        tag('h3', t('보낸 사람별 분류 기준', 'Sender rules')),
+        moves(
+          ...rules.map(({ sender, domain, category }) => [
+            tag(
+              'span',
+              tag('small', sender ? t('주소', 'Address') : t('도메인', 'Domain'), ' '),
+              tag('bdi', sender ?? domain),
+            ),
+            tag('strong', categories[category]),
+          ]),
+        ),
+      ),
+  );
 }
 
 export function sortReason(reason) {
@@ -94,36 +104,6 @@ export function sortProgress(job) {
   progress.max = Math.max(1, total);
   progress.value = Math.min(progress.max, scanned);
   progress.setAttribute('aria-label', t('전체 메일 확인 진행률', 'Message scan progress'));
-  const counts = styled(
-    'div',
-    'sort-progress',
-    tag(
-      'strong',
-      t(
-        '전체 ' + formatNumber(total) + '통 중 ' + formatNumber(scanned) + '통 확인',
-        formatNumber(scanned) + ' of ' + formatNumber(total) + ' messages checked',
-      ),
-    ),
-    progress,
-    styled(
-      'dl',
-      'sort-counts',
-      ...[
-        [t('이동 완료', 'Moved'), moved],
-        [t('직접 확인', 'For review'), review],
-        [t('결과 미확인', 'Unconfirmed'), unconfirmed],
-      ].map(([label, n]) => tag('div', tag('dt', label), tag('dd', formatNumber(n)))),
-    ),
-  );
-  if (unconfirmed)
-    counts.append(
-      notice(
-        t(
-          '결과를 확인하지 못한 메일은 다시 옮기지 않습니다. 원래 폴더와 이동할 폴더를 네이버에서 직접 확인하세요.',
-          'Unconfirmed moves are skipped. Check both folders in Naver Mail before taking further action.',
-        ),
-      ),
-    );
   const delivery = {
     sent: t(
       '네이버 발송 서버가 안내 메일을 접수했습니다.',
@@ -139,6 +119,36 @@ export function sortProgress(job) {
     ),
     pending: t('안내 메일을 발송하고 있습니다.', 'Sending the notification.'),
   };
-  if (Object.hasOwn(delivery, alert)) counts.append(tag('p', delivery[alert]));
-  return counts;
+  return stack(
+    styled(
+      'div',
+      'figure',
+      tag('strong', scannedPercent(job) + '%'),
+      tag(
+        'span',
+        t(
+          '전체 ' + formatNumber(total) + '통 중 ' + formatNumber(scanned) + '통 확인',
+          formatNumber(scanned) + ' of ' + formatNumber(total) + ' messages checked',
+        ),
+      ),
+    ),
+    progress,
+    styled(
+      'dl',
+      'counts',
+      ...[
+        [t('이동 완료', 'Moved'), moved],
+        [t('직접 확인', 'For review'), review],
+        [t('결과 미확인', 'Unconfirmed'), unconfirmed],
+      ].map(([label, n]) => tag('div', tag('dt', label), tag('dd', formatNumber(n)))),
+    ),
+    unconfirmed > 0 &&
+      notice(
+        t(
+          '결과를 확인하지 못한 메일은 다시 옮기지 않습니다. 원래 폴더와 이동할 폴더를 네이버에서 직접 확인하세요.',
+          'Unconfirmed moves are skipped. Check both folders in Naver Mail before taking further action.',
+        ),
+      ),
+    Object.hasOwn(delivery, alert) && hint(delivery[alert]),
+  );
 }

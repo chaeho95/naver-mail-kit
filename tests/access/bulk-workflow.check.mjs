@@ -184,7 +184,12 @@ test('OAuth와 MCP로 10,100통을 정리할 때 허용한 1만 통까지만 자
     const pending = await tool('prepare_batch', input);
     assert.equal(pending.status, 'pending_owner_approval');
     const review = await owner('preview', { id: pending.id });
-    assert.equal(review.summary.split(subject).length - 1, 100);
+    assert.deepEqual(
+      review.mails.map((mail) => mail.uid),
+      page.groups.work,
+    );
+    assert.ok(review.mails.every((mail) => mail.subject.includes(subject)));
+    assert.deepEqual(review.request, { type: 'move', folder: page.folder, destination: '보관' });
     assert.equal(moved.length, 10000);
     const approval = await owner('approve', { id: pending.id, receipt: review.receipt });
     assert.equal(approval.message, 'approved');
