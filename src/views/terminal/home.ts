@@ -59,7 +59,7 @@ export async function startMenu(
               'Local check passed. Found 7 tools and the practice inbox. In this window, choose "Connect an AI agent", then "Try sample mail".',
             )
           : t(
-              "연결 검사를 마치지 못했습니다. Naver Mail Kit를 다시 열고 '이 컴퓨터에서 연결 검사'를 선택하세요. 계속 실패하면 README에 적힌 Node.js 버전과 설치 명령을 확인하세요.",
+              "연결 검사를 마치지 못했습니다. Naver Mail Kit을 다시 열고 '이 컴퓨터에서 연결 검사'를 선택하세요. 계속 실패하면 README에 적힌 Node.js 버전과 설치 명령을 확인하세요.",
               'Local check failed. Reopen Naver Mail Kit and choose "Test the local MCP server". If it still fails, check the Node.js version and install command in the README.',
             ),
       );

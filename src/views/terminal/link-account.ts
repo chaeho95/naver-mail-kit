@@ -7,7 +7,7 @@ import { type Say, say, type Ask, type Language, translate } from './prompts.ts'
 function warning(t: Say) {
   say(
     t(
-      "개인 컴퓨터에서만 사용하세요. 앱 비밀번호와 승인 대기 요청은 암호화됩니다. 요청을 만든 뒤 15분 안에 Naver Mail Kit를 다시 열고 해당 메일함의 '승인 대기 및 되돌리기'를 선택하면 이어서 검토할 수 있습니다.",
+      "개인 컴퓨터에서만 사용하세요. 앱 비밀번호와 승인 대기 요청은 암호화됩니다. 요청을 만든 뒤 15분 안에 Naver Mail Kit을 다시 열고 해당 메일함의 '승인 대기 및 되돌리기'를 선택하면 이어서 검토할 수 있습니다.",
       'Use a personal computer. Local credentials and pending requests are encrypted. Within 15 minutes of the request, reopen Naver Mail Kit and select "Review requests and undo" in the same mailbox.',
     ),
   );
