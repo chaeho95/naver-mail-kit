@@ -51,6 +51,10 @@ Following Parnas's information hiding principle, CLI input, authorization, mail 
 
 Additional offline checks used an isolated Redis 7.4.12 server for concurrency and expiry. The owner interface ran against the real server code with in-memory storage in Chrome 159 with a virtual authenticator. That run covered setup values, sign-up, sign-in, permissions, a move approval, a rejected send, automatic approval, starting and stopping a sorting plan, disconnection and recovery. The mail provider and external AI were simulated. These checks do not certify a production Vercel deployment, Upstash REST service, live Naver account or AI account integration.
 
+2027년 1월 2일에는 Vercel Hobby와 Upstash Redis Free로 만든 서버에 실제 네이버 계정을 등록하고 ChatGPT, Claude, Gemini를 연결했습니다. 세 AI 모두 메일함을 조회해 최근 메일의 제목을 답했습니다. AI가 요청한 이동과 발송, 예약 실행은 이 서버에서 시험하지 않았습니다.
+
+On January 2, 2027, we registered a real Naver account on a server running on Vercel Hobby and Upstash Redis Free, then connected ChatGPT, Claude and Gemini. All three read the mailbox and answered with recent subjects. We did not test moves or sends requested by an AI, or scheduled runs, on that server.
+
 ## 검증 방법 / Verification methods
 
 각 커밋의 실행 결과는 위 GitHub Actions에서 확인하세요. Check the linked workflow runs for the exact commit you plan to use.
@@ -76,9 +80,9 @@ pnpm run starter
 
 ### 브라우저 검사 / Browser checks
 
-Chromium 161, Firefox 162, WebKit 27.2에서 모의 소유자 API와 로컬 안내서로 확인했습니다. 소유자 화면은 38개 상태를 한국어와 영어로 320~1600px의 10개 너비에서, 안내서는 12개 경로를 두 언어로 320~1280px의 5개 너비에서 점검했습니다. 가로 넘침은 없었습니다. 승인, 거절, 발송, 자동 승인, 전체 정리, 로그인과 복구 등 11개 흐름을 자동 조작으로 확인했고 키보드 이동도 포함했습니다. 승인 응답이 늦는 동안 세션이 끝나도 로그인 화면이 유지됐습니다. Firefox는 기본 아이콘 요청이 보안 정책에 의해 차단됐다는 경고를 표시했습니다.
+Chromium 161, Firefox 162, WebKit 27.2에서 모의 소유자 API와 로컬 안내서로 확인했습니다. 소유자 화면은 38개 상태를 한국어와 영어로 320~1600px의 10개 너비에서, 안내서는 12개 경로를 두 언어로 320~1280px의 5개 너비에서 점검했습니다. 가로 넘침은 없었습니다. 승인, 거절, 발송, 자동 승인, 전체 정리, 로그인과 복구 등 11개 흐름을 자동 조작으로 확인했고 키보드 이동도 포함했습니다. 승인 응답이 늦는 동안 세션이 끝나도 로그인 화면이 유지됐습니다.
 
-Headless checks covered 2,280 owner screen and 360 guide combinations across Chromium, Firefox and WebKit and found no sideways scrolling. Eleven scripted flows covered approvals, rejections, sends, automatic approval, sorting, sign-in, recovery and keyboard navigation. The sign-in screen stayed in place when an approval response arrived after the session ended. Firefox reported a blocked default favicon. These checks use simulated data. They do not validate device passkeys, assistive technology or a live AI connection.
+Headless checks covered 2,280 owner screen and 360 guide combinations across Chromium, Firefox and WebKit and found no sideways scrolling. Eleven scripted flows covered approvals, rejections, sends, automatic approval, sorting, sign-in, recovery and keyboard navigation. The sign-in screen stayed in place when an approval response arrived after the session ended. These checks use simulated data. They do not validate device passkeys, assistive technology or a live AI connection.
 
 ## CLI 시작 비용 / CLI startup cost
 

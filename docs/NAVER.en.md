@@ -171,7 +171,7 @@ These responses mean the automatic request didn't run.
 | Redis connection error after about a month without use | Your free database may have been deleted. See "If your database was deleted after a long break" below.                                                                                                                                                                                                                                             |
 | The AI connection is refused                           | Check that the MCP URL ends in `/api/agent-mcp`. Your AI must support automatic registration (DCR) and PKCE. If the five-minute approval window has passed, start again from your AI.                                                                                                                                                              |
 | The AI can't find your mail                            | In a new chat, type `@`, pick Naver Mail Kit and ask again. In Claude, check that the connector is on under `+` in the message box. If it still fails, check that the AI is still listed under "My AI connections" on your server.                                                                                                                 |
-| The AI stops while answering                           | Some AIs take more than a minute. If nothing has changed after three minutes, stop it and ask again in a new chat. If it happens often, [update your server to the latest version](#help).                                                                                                                                                         |
+| The AI stops while answering                           | Some AIs take more than a minute. If nothing has changed after three minutes, stop it and ask again in a new chat. If it happens often, follow "Update your server to the latest version" below.                                                                                                                                                   |
 | A "too many requests" message or 429                   | Wait about a minute. Up to six connection requests can wait, and they expire after five minutes. If you already have ten AI connections, disconnect one you don't use.                                                                                                                                                                             |
 | No tools to move or send mail                          | Disconnect, then turn on "Request moves, read status changes and sends" when you reconnect. Refresh the tool list in your AI.                                                                                                                                                                                                                      |
 | "503 DEPLOYMENT_PAUSED"                                | Vercel paused your account or project. Check whether you [went over a free limit](HOSTING.md#security) and contact Vercel support.                                                                                                                                                                                                                 |
@@ -189,13 +189,24 @@ Upstash deletes free databases that get no requests for about 30 days. First che
 - If you haven't registered yet, don't use that code. No account is stored, so delete this Vercel project and its dedicated Redis database and [set up from the beginning](HOSTING.md#vercel).
 - If you never registered but see "Sign in with a passkey", someone else registered first. Don't enter your Naver account details. Set up again the same way.
 
-### If you already have a server
+### Update your server to the latest version
 
-To get new features, update your GitHub repository to the [latest version](https://github.com/chaeho95/naver-mail-kit) and deploy it to Production. If your menus differ from this guide, you may have an older version. On servers created up to January 2, 2027, ChatGPT may fail to load the mail tools and Gemini may stop while answering. Redeploying an old commit changes nothing. Keep your Production address, Redis database and encryption key. If a job is running, don't delete its deployment until it finishes.
+If your menus differ from this guide, you may have an older version. On servers created up to January 2, 2027, ChatGPT may fail to load the mail tools and Gemini may stop while answering. Clicking "Redeploy" on an old deployment publishes the same code again. To upload the new code, follow these steps.
 
-Check that Fluid compute is on in your Vercel project settings. Background sorting uses [Vercel Queues](https://vercel.com/docs/queues), a beta feature. The repository already contains the settings it needs.
+1. Open "Sorting" in your server's menu and check for a running job. If there is one, wait until it finishes.
+2. Download the [latest code as a ZIP file](https://github.com/chaeho95/naver-mail-kit/archive/refs/heads/main.zip) and unzip it. You should see a folder named `naver-mail-kit-main`.
+3. Open your existing project in Vercel and go to "Git" under "Settings". Under "Connected Git Repository", click "Disconnect". You can deploy by uploading a folder only when the project has no Git connection.
+4. Go back to the project's main page and drag the `naver-mail-kit-main` folder onto it. This starts a [Production deployment](https://vercel.com/docs/drop). Check the project name first. Dropping the folder on the page for new projects creates a second server.
+5. When the status changes to "Ready", open your server from your bookmarks and sign in.
+6. Refresh the tool list in your AI. In ChatGPT, open the settings for Naver Mail Kit on the Plugins page, go to app management and refresh the tools. Then [ask what mail has arrived](CONNECT.md#practice) in a new chat.
 
-After deploying, refresh the tool list in your AI. In ChatGPT, open the settings for Naver Mail Kit on the Plugins page, go to app management and refresh the tools. Then [ask what mail has arrived](CONNECT.md#practice) in a new chat.
+You're uploading to the same project, so your server address, environment variables and Redis database stay as they are. Don't change the encryption key or delete old deployments. If the new version has a problem, Vercel's [Instant Rollback](https://vercel.com/docs/instant-rollback) takes you back to the previous deployment. Before you update again after a rollback, read "Undo a rollback" on the same page.
+
+If you update with Git, commit and push from your own account. On Hobby, a private repository deploys [only commits made by the owner of the Vercel account](https://vercel.com/docs/git#using-hobby-teams).
+
+We wrote these steps from Vercel's help pages on January 2, 2027 and couldn't test them on a live server.
+
+If you use background sorting, check that Fluid compute is on in your Vercel project settings. Sorting uses [Vercel Queues](https://vercel.com/docs/queues), a beta feature. The code already contains the settings it needs.
 
 ### Disconnect an AI
 
