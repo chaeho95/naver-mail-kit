@@ -71,8 +71,8 @@ export function mailboxContext(state: State, user: User, ask: Ask, language: Lan
     if (user && credentials(state).id !== owner)
       throw new Usage(
         t(
-          '계정이 변경됐습니다. Naver Mail MCP 첫 화면으로 돌아가세요.',
-          'Account changed. Return to the Naver Mail MCP main menu.',
+          '계정이 변경됐습니다. Naver Mail Kit 첫 화면으로 돌아가세요.',
+          'Account changed. Return to the Naver Mail Kit main menu.',
         ),
       );
   };

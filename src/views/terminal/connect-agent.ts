@@ -172,14 +172,14 @@ export async function connect(
   );
   say(
     t(
-      "pending_owner_approval은 승인 대기입니다. 요청 후 15분 안에 서버를 실행한 컴퓨터의 Naver Mail MCP 창에서 해당 메일함의 '승인 대기 및 되돌리기'를 선택하세요.",
-      'For pending_owner_approval, open Naver Mail MCP on the server computer. Select "Review requests and undo" in the same mailbox within 15 minutes of the request.',
+      "pending_owner_approval은 승인 대기입니다. 요청 후 15분 안에 서버를 실행한 컴퓨터의 Naver Mail Kit 창에서 해당 메일함의 '승인 대기 및 되돌리기'를 선택하세요.",
+      'For pending_owner_approval, open Naver Mail Kit on the server computer. Select "Review requests and undo" in the same mailbox within 15 minutes of the request.',
     ),
   );
   say(
     t(
-      "자동 승인을 쓰려면 Naver Mail MCP 첫 화면의 'AI 자동 승인 범위 설정'에서 규칙을 저장하세요. AI가 autoApprove: true로 요청한 작업 중 규칙에 맞는 것만 실행됩니다.",
-      'To opt in, select "Set AI auto-approval rules" in the Naver Mail MCP main menu. Only matching actions requested with autoApprove: true run automatically.',
+      "자동 승인을 쓰려면 Naver Mail Kit 첫 화면의 'AI 자동 승인 범위 설정'에서 규칙을 저장하세요. AI가 autoApprove: true로 요청한 작업 중 규칙에 맞는 것만 실행됩니다.",
+      'To opt in, select "Set AI auto-approval rules" in the Naver Mail Kit main menu. Only matching actions requested with autoApprove: true run automatically.',
     ),
   );
   say(

@@ -24,7 +24,7 @@ export async function startMenu(
   for (;;) {
     if (!lang) {
       const answer = await ask(
-        '\nNaver Mail MCP\n1. 한국어    2. English    0. Exit\n언어 선택 / Language > ',
+        '\nNaver Mail Kit\n1. 한국어    2. English    0. Exit\n언어 선택 / Language > ',
       );
       if (answer === '0') return;
       if (answer !== '1' && answer !== '2') continue;
@@ -33,8 +33,8 @@ export async function startMenu(
     const t = translate(lang);
     say(
       t(
-        "\nNaver Mail MCP • 첫 화면(홈)\n처음이라면 '이 컴퓨터에서 연결 검사'를 선택하세요. 검사에 성공하면 'AI 에이전트 연결하기'를 선택하세요.\n이 프로젝트는 공용 MCP 서버나 접속 주소를 제공하지 않습니다.",
-        '\nNaver Mail MCP • Main menu (Home)\nStart with "Test the local MCP server". Once it passes, select "Connect an AI agent".\nThis project does not provide a hosted MCP server or a shared endpoint.',
+        "\nNaver Mail Kit • 첫 화면(홈)\n처음이라면 '이 컴퓨터에서 연결 검사'를 선택하세요. 검사에 성공하면 'AI 에이전트 연결하기'를 선택하세요.\n이 프로젝트는 공용 MCP 서버나 접속 주소를 제공하지 않습니다.",
+        '\nNaver Mail Kit • Main menu (Home)\nStart with "Test the local MCP server". Once it passes, select "Connect an AI agent".\nThis project does not provide a hosted MCP server or a shared endpoint.',
       ),
     );
     say(
@@ -59,8 +59,8 @@ export async function startMenu(
               'Local check passed. Found 7 tools and the practice inbox. In this window, choose "Connect an AI agent", then "Try sample mail".',
             )
           : t(
-              "연결 검사를 마치지 못했습니다. Naver Mail MCP를 다시 열고 '이 컴퓨터에서 연결 검사'를 선택하세요. 계속 실패하면 README에 적힌 Node.js 버전과 설치 명령을 확인하세요.",
-              'Local check failed. Reopen Naver Mail MCP and choose "Test the local MCP server". If it still fails, check the Node.js version and install command in the README.',
+              "연결 검사를 마치지 못했습니다. Naver Mail Kit를 다시 열고 '이 컴퓨터에서 연결 검사'를 선택하세요. 계속 실패하면 README에 적힌 Node.js 버전과 설치 명령을 확인하세요.",
+              'Local check failed. Reopen Naver Mail Kit and choose "Test the local MCP server". If it still fails, check the Node.js version and install command in the README.',
             ),
       );
       continue;
@@ -79,15 +79,15 @@ export async function startMenu(
       if (action === '6') {
         const source = await ask(
           t(
-            'Naver Mail MCP • AI에 연결할 메일함 선택\n1. 연습 메일로 연결   2. 연결한 내 계정 사용   0. 돌아가기\n번호를 입력하고 Enter > ',
-            'Naver Mail MCP • Choose the mailbox for your AI\n1. Try sample mail   2. Use my linked account   0. Back\nType a number and press Enter > ',
+            'Naver Mail Kit • AI에 연결할 메일함 선택\n1. 연습 메일로 연결   2. 연결한 내 계정 사용   0. 돌아가기\n번호를 입력하고 Enter > ',
+            'Naver Mail Kit • Choose the mailbox for your AI\n1. Try sample mail   2. Use my linked account   0. Back\nType a number and press Enter > ',
           ),
         );
         if (source === '2' && state.read('account.json') === undefined) {
           say(
             t(
-              "실제 메일을 쓰려면 Naver Mail MCP 첫 화면에서 '네이버 메일 연결'을 선택해 계정을 등록하세요.",
-              'First select "Connect Naver Mail" in the Naver Mail MCP main menu to link your Naver account.',
+              "실제 메일을 쓰려면 Naver Mail Kit 첫 화면에서 '네이버 메일 연결'을 선택해 계정을 등록하세요.",
+              'First select "Connect Naver Mail" in the Naver Mail Kit main menu to link your Naver account.',
             ),
           );
           continue;
@@ -117,8 +117,8 @@ export async function startMenu(
         if (state.read('account.json') === undefined) {
           say(
             t(
-              "연결된 계정이 없습니다. Naver Mail MCP 첫 화면에서 '네이버 메일 연결'을 선택하세요.",
-              'No account linked. Select "Connect Naver Mail" in the Naver Mail MCP main menu first.',
+              "연결된 계정이 없습니다. Naver Mail Kit 첫 화면에서 '네이버 메일 연결'을 선택하세요.",
+              'No account linked. Select "Connect Naver Mail" in the Naver Mail Kit main menu first.',
             ),
           );
           continue;

@@ -12,10 +12,10 @@ export const help = {
     title +
     '\n\n' +
     [
-      '처음이라면 nmail-mcp start를 입력하세요. Naver Mail MCP 창에서 메뉴 앞의 숫자를 입력하고 Enter를 누르세요.',
+      '처음이라면 nmail-mcp start를 입력하세요. Naver Mail Kit 창에서 메뉴 앞의 숫자를 입력하고 Enter를 누르세요.',
       "첫 화면에서 '이 컴퓨터에서 연결 검사'를 선택하세요. 성공하면 'AI 에이전트 연결하기'를 열고 '연습 메일로 연결'을 선택하세요.",
       '사용하는 AI 앱을 선택해 설정을 마치고 AI 대화창에 "list_folders로 mode와 폴더 이름만 보여 줘"라고 입력하세요. demo와 INBOX가 보이면 성공입니다.',
-      "실계정은 Naver Mail MCP 첫 화면의 '네이버 메일 연결'에서 등록하세요.",
+      "실계정은 Naver Mail Kit 첫 화면의 '네이버 메일 연결'에서 등록하세요.",
       "이어서 'AI 에이전트 연결하기'를 열고 '연결한 내 계정 사용'을 선택하세요. 채팅에 비밀번호나 인증 코드를 입력하지 마세요.",
       '한국어는 --lang ko, 영어는 --lang en을 붙이세요. NMAIL_LANG 환경 변수도 사용할 수 있습니다.',
       '',
@@ -38,7 +38,7 @@ export const help = {
       '  cancel --id ID         대기 요청 취소',
       '  receive                Vercel 검토 코드를 이 컴퓨터의 대기열에 등록',
       '대기 요청은 15분 뒤 만료됩니다. 이미 보낸 메일은 취소할 수 없습니다.',
-      "기본은 직접 승인입니다. Naver Mail MCP에서 해당 메일함을 열고 '승인 대기 및 되돌리기'를 선택하세요.",
+      "기본은 직접 승인입니다. Naver Mail Kit에서 해당 메일함을 열고 '승인 대기 및 되돌리기'를 선택하세요.",
       "선택 사항으로 첫 화면의 'AI 자동 승인 범위 설정'에서 이동할 폴더 쌍, 읽음 상태를 바꿀 폴더나 받는 주소를 미리 허용할 수 있습니다.",
       '로컬 또는 공인 IP 서버에서 규칙과 일치하고 AI가 autoApprove: true로 요청하면 즉시 실행합니다. Vercel에 만든 서버의 자동 승인은 그 서버에서 따로 설정하세요.',
       '',
@@ -61,10 +61,10 @@ export const help = {
     title +
     '\n\n' +
     [
-      'New here? Run nmail-mcp start --lang en. In the Naver Mail MCP window, type the number next to a menu item and press Enter.',
+      'New here? Run nmail-mcp start --lang en. In the Naver Mail Kit window, type the number next to a menu item and press Enter.',
       'Select "Test the local MCP server". Once it passes, open "Connect an AI agent" and choose "Try sample mail".',
       'Finish setup for your app. In the AI chat, ask "Call list_folders and show only the mode and folder names." Look for demo and INBOX.',
-      'For live mail, choose "Connect Naver Mail" in the Naver Mail MCP main menu to link your account.',
+      'For live mail, choose "Connect Naver Mail" in the Naver Mail Kit main menu to link your account.',
       'Then open "Connect an AI agent" and choose "Use my linked account". Keep passwords and verification codes out of chat.',
       'Choose --lang en for English or --lang ko for Korean. You can also set NMAIL_LANG.',
       '',
@@ -87,7 +87,7 @@ export const help = {
       '  cancel --id ID         Cancel a pending request',
       '  receive                Import a Vercel review code on this computer',
       'Requests expire after 15 minutes. Sending a message cannot be undone.',
-      'Manual approval is the default. Open the matching mailbox in Naver Mail MCP and select "Review requests and undo".',
+      'Manual approval is the default. Open the matching mailbox in Naver Mail Kit and select "Review requests and undo".',
       'You can choose "Set AI auto-approval rules" in the main menu to allow specific move paths, folders for read status changes or individual recipients.',
       'Local and public IP servers can act immediately when a rule matches and the AI sets autoApprove: true. Set automatic approval for a Vercel server on that server.',
       '',

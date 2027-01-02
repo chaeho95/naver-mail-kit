@@ -315,7 +315,7 @@ test('시간 초과 후 뒤늦게 UID 조회가 완료되어도 변경을 실행
   assert.equal(m.close.callCount(), 1);
 });
 
-for (const brand of ['Naver Mail MCP', 'Naver Agent Kit']) {
+for (const brand of ['Naver Mail Kit', 'Naver Mail MCP', 'Naver Agent Kit']) {
   test(brand + ' 자체 인증 메일은 본문 다운로드 전에 차단한다', async (t) => {
     const m = mockImap(t, {
       fetchOne: async () => ({

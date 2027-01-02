@@ -1,6 +1,6 @@
 **한국어** | [English](./README.en.md) | [연결 가이드](https://chaeho95.github.io/naver-mail-kit/#ko/overview) | [도움말](https://chaeho95.github.io/naver-mail-kit/#ko/help)
 
-[![Naver Mail MCP](docs/assets/mail.svg)](https://chaeho95.github.io/naver-mail-kit/#ko/overview)
+[![Naver Mail Kit](docs/assets/mail.svg)](https://chaeho95.github.io/naver-mail-kit/#ko/overview)
 
 [![MIT](https://img.shields.io/badge/license-MIT-116b59)](LICENSE)
 [![Version 0.4.3](https://img.shields.io/badge/version-0.4.3-116b59)](https://github.com/chaeho95/naver-mail-kit/releases/tag/v0.4.3)

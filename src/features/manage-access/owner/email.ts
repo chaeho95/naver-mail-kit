@@ -63,7 +63,7 @@ export async function confirmAddress(
     checking = false;
     await send(account, {
       to: account.login + '@naver.com',
-      subject: 'Naver Mail MCP 이메일 인증',
+      subject: 'Naver Mail Kit 이메일 인증',
       text:
         '인증번호 ' +
         code +

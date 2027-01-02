@@ -139,7 +139,7 @@ export async function messageText(credentials: Account, ref: MailRef): Promise<s
     if (
       (row.envelope?.subject ?? '')
         .normalize('NFKC')
-        .match(/Naver (?:Mail MCP|Agent Kit)(?: 이메일 인증|\]? 보안 알림)/u)
+        .match(/Naver (?:Mail Kit|Mail MCP|Agent Kit)(?: 이메일 인증|\]? 보안 알림)/u)
     )
       return '[민감 정보 보호]';
     const part = plainPart(row.bodyStructure);

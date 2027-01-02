@@ -341,7 +341,7 @@ function render() {
   pages = data[lang];
   page = byId(id) || pages[0];
   document.documentElement.lang = lang;
-  document.title = page.title + ' | Naver Mail MCP';
+  document.title = page.title + ' | Naver Mail Kit';
   $('.brand').href = '#' + lang + '/overview';
   $('#setup-link').href = '#' + lang + '/vercel';
   $('#setup-link').textContent = t('서버 만들기', 'Create a server');

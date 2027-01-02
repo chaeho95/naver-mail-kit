@@ -69,7 +69,7 @@ export function page(title, kicker, ...children) {
   heading.tabIndex = -1;
   screen.className = '';
   screen.replaceChildren(...[kicker, heading, ...children].filter(Boolean));
-  document.title = title + ' | Naver Mail MCP';
+  document.title = title + ' | Naver Mail Kit';
   heading.focus();
 }
 

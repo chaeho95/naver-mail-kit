@@ -56,11 +56,11 @@ test('터미널이 아닌 환경의 기본 도움말과 영어 시작 안내에�
   assert.match(english, /nmail-mcp start --lang en/);
   assert.match(
     defaultHelp,
-    /Naver Mail MCP.*이 컴퓨터에서 연결 검사.*AI 에이전트 연결하기.*연습 메일로 연결.*AI 자동 승인 범위 설정/su,
+    /Naver Mail Kit.*이 컴퓨터에서 연결 검사.*AI 에이전트 연결하기.*연습 메일로 연결.*AI 자동 승인 범위 설정/su,
   );
   assert.match(
     english,
-    /Naver Mail MCP.*Test the local MCP server.*Connect an AI agent.*Try sample mail.*Set AI auto-approval rules/su,
+    /Naver Mail Kit.*Test the local MCP server.*Connect an AI agent.*Try sample mail.*Set AI auto-approval rules/su,
   );
   assert.doesNotMatch(defaultHelp + english, /(?:홈|메일함|Home|mailbox option)\s*\d/u);
   assert.doesNotMatch(english, /[가-힣]/u);

@@ -124,7 +124,7 @@ jobs:
           test "$(gh api "$repo/git/ref/heads/main" --jq '.object.sha')" = "$GITHUB_SHA"
           gh release create "$TAG" "$ASSET" SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Naver Mail MCP $TAG" --notes-file "$RUNNER_TEMP/notes.md" \
+            --title "Naver Mail Kit $TAG" --notes-file "$RUNNER_TEMP/notes.md" \
             --latest
 
   npm:

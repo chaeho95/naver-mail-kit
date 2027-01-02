@@ -148,6 +148,31 @@ test('문서 파일과 문단 링크가 실제로 존재한다', () => {
   }
 });
 
+test('로고와 화면에 보이는 이름이 패키지 이름과 같다', () => {
+  const name = pkg.name
+    .split('-')
+    .map((word) => word[0].toUpperCase() + word.slice(1))
+    .join(' ');
+  const pages = ['scripts/guide/template.html', 'web/index.html'];
+  for (const file of [
+    ...pages,
+    'README.md',
+    'README.en.md',
+    'docs/assets/mail.svg',
+    'scripts/guide/app.js',
+    'web/shared/ui/screen.js',
+    'src/views/terminal/home.ts',
+  ]) {
+    assert.ok(read(file).includes(name), file);
+    assert.ok(!read(file).includes('Naver Mail MCP'), file);
+  }
+  const [guide, server] = pages.map((file) =>
+    [...read(file).matchAll(/<path\s+d="([^"]+)"/gu)].map((match) => match[1]),
+  );
+  assert.equal(guide.length, 3);
+  assert.deepEqual(server, guide);
+});
+
 test('한국어와 영어의 웹 가이드 목록과 링크가 모두 유효하다', () => {
   const data = guideData();
   assert.deepEqual(readdirSync('docs/assets'), ['mail.svg']);

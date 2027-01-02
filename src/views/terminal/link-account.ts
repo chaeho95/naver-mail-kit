@@ -7,8 +7,8 @@ import { type Say, say, type Ask, type Language, translate } from './prompts.ts'
 function warning(t: Say) {
   say(
     t(
-      "개인 컴퓨터에서만 사용하세요. 앱 비밀번호와 승인 대기 요청은 암호화됩니다. 요청을 만든 뒤 15분 안에 Naver Mail MCP를 다시 열고 해당 메일함의 '승인 대기 및 되돌리기'를 선택하면 이어서 검토할 수 있습니다.",
-      'Use a personal computer. Local credentials and pending requests are encrypted. Within 15 minutes of the request, reopen Naver Mail MCP and select "Review requests and undo" in the same mailbox.',
+      "개인 컴퓨터에서만 사용하세요. 앱 비밀번호와 승인 대기 요청은 암호화됩니다. 요청을 만든 뒤 15분 안에 Naver Mail Kit를 다시 열고 해당 메일함의 '승인 대기 및 되돌리기'를 선택하면 이어서 검토할 수 있습니다.",
+      'Use a personal computer. Local credentials and pending requests are encrypted. Within 15 minutes of the request, reopen Naver Mail Kit and select "Review requests and undo" in the same mailbox.',
     ),
   );
 }
@@ -30,8 +30,8 @@ export async function linkAccount(
   if (state.read('account.json') !== undefined) {
     say(
       t(
-        "이미 연결된 계정이 있습니다. 계정을 바꾸려면 Naver Mail MCP 첫 화면에서 '이 컴퓨터에서 연결 해제'를 선택하세요.",
-        'An account is already linked. To switch accounts, select "Disconnect on this computer" in the Naver Mail MCP main menu first.',
+        "이미 연결된 계정이 있습니다. 계정을 바꾸려면 Naver Mail Kit 첫 화면에서 '이 컴퓨터에서 연결 해제'를 선택하세요.",
+        'An account is already linked. To switch accounts, select "Disconnect on this computer" in the Naver Mail Kit main menu first.',
       ),
     );
     return;
@@ -94,8 +94,8 @@ export async function linkAccount(
   state.save('account.json', parsed.data);
   say(
     t(
-      "네이버 계정을 연결했습니다. 아직 메일을 보내지 않았습니다. Naver Mail MCP 첫 화면에서 'AI 에이전트 연결하기'를 선택한 다음 '연결한 내 계정 사용'을 선택하세요.",
-      'Account linked. No mail was sent. In the Naver Mail MCP main menu, select "Connect an AI agent", then "Use my linked account".',
+      "네이버 계정을 연결했습니다. 아직 메일을 보내지 않았습니다. Naver Mail Kit 첫 화면에서 'AI 에이전트 연결하기'를 선택한 다음 '연결한 내 계정 사용'을 선택하세요.",
+      'Account linked. No mail was sent. In the Naver Mail Kit main menu, select "Connect an AI agent", then "Use my linked account".',
     ),
   );
 }

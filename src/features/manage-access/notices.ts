@@ -96,7 +96,7 @@ export async function deliverNotice(ctx: Context, task: NoticeTask, send: typeof
     }).format(task.at);
     await send(task.account, {
       to: task.account.login + '@naver.com',
-      subject: '[Naver Mail MCP] 보안 알림 - ' + subject[task.kind],
+      subject: '[Naver Mail Kit] 보안 알림 - ' + subject[task.kind],
       text: [
         when + ' (KST)',
         description(task),

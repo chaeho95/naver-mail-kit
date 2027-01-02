@@ -782,9 +782,20 @@ footer a {
   article > h2 {
     padding-top: 28px;
   }
-  .brand svg,
   #setup-link {
     display: none;
+  }
+  .bar {
+    gap: 2px;
+  }
+  .bar .brand {
+    gap: 8px;
+  }
+  .brand svg {
+    width: 28px;
+  }
+  .bar > :not(.brand) {
+    padding: 0 10px;
   }
   .hero {
     padding: 22px 18px;
@@ -860,5 +871,10 @@ footer a {
   }
   td[align='right']:before {
     white-space: normal;
+  }
+}
+@media (max-width: 340px) {
+  .brand svg {
+    display: none;
   }
 }

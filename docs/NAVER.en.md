@@ -35,7 +35,7 @@ You'll create a new app password just for this server. You never enter your regu
 
 1. Return to "보안설정" in your Naver ID and click "관리" (Manage) next to "2단계 인증".
 2. If Naver asks you to confirm your identity, enter your regular Naver password.
-3. Find "애플리케이션 비밀번호 관리" (App passwords). Choose "직접 입력" (Enter manually) as the app type and name it `Naver Mail MCP`.
+3. Find "애플리케이션 비밀번호 관리" (App passwords). Choose "직접 입력" (Enter manually) as the app type and name it `Naver Mail Kit`.
 4. Click "생성하기" (Generate) and copy the password. You can't see it again after you close the window.
 
 Keep the app password and verification codes out of AI chats. If you later turn off two-step verification, Naver deletes all app passwords and your mail connection ends.

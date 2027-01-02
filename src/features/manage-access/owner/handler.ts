@@ -57,7 +57,7 @@ export async function handleOwner(
     case 'enrollOptions': {
       const body = await generateRegistrationOptions({
         rpID,
-        rpName: 'Naver Mail MCP',
+        rpName: 'Naver Mail Kit',
         // 복구할 때에도 동일한 계정으로 표시하되 메일 주소는 인증기에 전달하지 않는다.
         userID: Buffer.from(ctx.sign('webauthn-user:' + ctx.origin), 'base64url'),
         userName: 'Naver Mail',
