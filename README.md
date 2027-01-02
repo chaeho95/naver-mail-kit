@@ -36,10 +36,10 @@
 | AI별 안내                                                            | 확인할 메뉴                                                     |
 | -------------------------------------------------------------------- | --------------------------------------------------------------- |
 | [ChatGPT](https://chaeho95.github.io/naver-mail-kit/#ko/chatgpt-web) | 플러그인에서 '추가'를 누르면 나오는 '사용자 지정 MCP 서버 추가' |
-| [Claude](https://chaeho95.github.io/naver-mail-kit/#ko/claude-web)   | 커넥터에서 '+ 추가'를 누르면 나오는 '커스텀 커넥터 추가'        |
+| [Claude](https://chaeho95.github.io/naver-mail-kit/#ko/claude-web)   | 플러그인에서 '추가'를 누르면 나오는 '커스텀 커넥터 추가'        |
 | [Gemini](https://chaeho95.github.io/naver-mail-kit/#ko/gemini-web)   | 맞춤설정의 '커넥터'에 있는 '+ 맞춤'                             |
 
-메뉴 이름은 각 회사의 도움말과 [법제처의 연결 안내](https://open.law.go.kr/LSO/mcp/mcpConnectGuide.do)에서 2027년 1월 2일에 확인했습니다.
+메뉴 이름은 2027년 1월 2일에 실제 화면과 각 회사의 도움말, [법제처의 연결 안내](https://open.law.go.kr/LSO/mcp/mcpConnectGuide.do)에서 확인했습니다.
 
 ### 2. 준비물을 챙기세요
 

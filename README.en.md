@@ -33,13 +33,13 @@ You create the server in your own account. This project does not provide a hoste
 
 Before you create a server, see whether your account has the connection menu. Click the name of your AI for instructions. You add the server once, in a computer browser. After that, you can use it on the web and in the apps signed in to the same account.
 
-| Guide                                                                | Menu to look for                                            |
-| -------------------------------------------------------------------- | ----------------------------------------------------------- |
-| [ChatGPT](https://chaeho95.github.io/naver-mail-kit/#en/chatgpt-web) | "Add custom MCP server" after clicking "Add" in Plugins     |
-| [Claude](https://chaeho95.github.io/naver-mail-kit/#en/claude-web)   | "Add custom connector" after clicking "+ Add" in Connectors |
-| [Gemini](https://chaeho95.github.io/naver-mail-kit/#en/gemini-web)   | "+ Custom" under "Connectors" in Customize                  |
+| Guide                                                                | Menu to look for                                                     |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [ChatGPT](https://chaeho95.github.io/naver-mail-kit/#en/chatgpt-web) | "Add custom MCP server" after clicking "Add" in Plugins              |
+| [Claude](https://chaeho95.github.io/naver-mail-kit/#en/claude-web)   | "Add custom connector" after clicking "Add" in Connectors or Plugins |
+| [Gemini](https://chaeho95.github.io/naver-mail-kit/#en/gemini-web)   | "+ Custom" under "Connectors" in Customize                           |
 
-We checked the menu names on January 2, 2027, using each company's help pages and a [guide from Korea's Ministry of Government Legislation](https://open.law.go.kr/LSO/mcp/mcpConnectGuide.do).
+We checked the menu names on January 2, 2027, on the Korean screens, in each company's help pages and in a [guide from Korea's Ministry of Government Legislation](https://open.law.go.kr/LSO/mcp/mcpConnectGuide.do).
 
 ### 2. Get these ready
 

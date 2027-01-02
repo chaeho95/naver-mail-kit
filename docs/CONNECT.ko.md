@@ -28,14 +28,15 @@
 
 메뉴 이름은 한국어 화면 기준이며 괄호 안은 영어 화면의 이름입니다. 등록은 컴퓨터 브라우저에서 한 번만 하면 됩니다. 그다음부터는 같은 계정으로 로그인한 Claude 웹과 앱에서 모두 쓸 수 있습니다.
 
-1. 컴퓨터 브라우저에서 [Claude 커넥터](https://claude.ai/customize/connectors)를 열고 오른쪽 위의 '+ 추가(+ Add)'를 누르세요. '커스텀 커넥터 추가(Add custom connector)'가 보이면 다음으로 넘어가세요. 보이지 않으면 서버를 만들기 전에 [Claude 도움말](https://support.claude.com/ko/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)을 확인하세요.
+1. 컴퓨터 브라우저에서 [Claude 커넥터](https://claude.ai/customize/connectors)를 여세요. 왼쪽 메뉴의 '플러그인(Plugins)'을 눌러도 됩니다. 오른쪽 위의 '추가(Add)'를 눌렀을 때 '커스텀 커넥터 추가(Add custom connector)'가 보이면 다음으로 넘어가세요. 보이지 않으면 서버를 만들기 전에 [Claude 도움말](https://support.claude.com/ko/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)을 확인하세요.
 2. 서버가 없다면 새 탭에서 [Vercel에 서버를 만들고](HOSTING.ko.md#vercel) [네이버 메일을 연결하세요](NAVER.md#naver). 이미 만들었다면 건너뛰세요.
 3. 내 서버의 '내 AI 연결' 화면에서 'MCP 주소 복사'를 누르세요.
-4. Claude로 돌아와 '커스텀 커넥터 추가'를 고르고 'MCP 서버 URL'에 복사한 주소를 붙여 넣으세요. 주소가 `/api/agent-mcp`로 끝나는지 확인하고 '계속(Continue)'을 누르세요.
-5. 이름은 알아보기 쉽게 `Naver Mail Kit`으로 적으세요. 이름 칸은 주소와 같은 화면이나 다음 화면에 있습니다.
-6. 로그인 방식을 묻는 화면에서 'OAuth'를 고르세요. 한국어 화면에서는 '지금 로그인'입니다. 등록 방식도 묻는다면 'Automatic registration (DCR)'을 고르세요. 그다음 '추가(Add)'를 누르고, '연결(Connect)' 버튼이 보이면 눌러 주세요.
+4. Claude로 돌아와 '커스텀 커넥터 추가'를 고르고 '서버 URL'에 복사한 주소를 붙여 넣으세요. 주소가 `/api/agent-mcp`로 끝나는지 확인하고 '계속(Continue)'을 누르세요.
+5. 다음 화면에는 이름이 자동으로 채워져 있습니다. 알아보기 쉽게 `Naver Mail Kit`으로 바꾸세요.
+6. '로그인 방법(Sign-in method)'은 'OAuth', 'OAuth 클라이언트'는 '자동 등록(DCR)'으로 골라져 있습니다. 영어 화면에서는 'Automatic registration (DCR)'입니다. 그대로 두고 '추가(Add)'를 누르세요. 내 서버가 열리지 않고 '연결(Connect)' 버튼이 보이면 눌러 주세요.
 7. 내 서버가 열리면 주소와 AI 이름을 확인하고 [권한을 고른 뒤](HOSTING.ko.md#oauth) '연결 허용'을 누르세요.
-8. Claude의 새 대화에서 입력창 왼쪽 아래의 `+`를 누르고 '커넥터(Connectors)'를 여세요. 방금 추가한 커넥터를 켜고 [어떤 메일이 왔는지 물어보세요](#practice).
+8. Claude의 새 대화에서 입력창 왼쪽 아래의 `+`를 누르고 '플러그인(Plugins)' 안의 '커넥터(Connectors)'를 여세요. `+` 메뉴에 '커넥터'가 바로 보이기도 합니다. 방금 추가한 이름이 켜져 있는지 확인하고 [어떤 메일이 왔는지 물어보세요](#practice).
+9. Claude가 도구를 써도 되는지 물으면 도구 이름을 보고 '한 번 허용(Allow once)'을 누르세요. '항상 허용(Always allow)'을 고르면 그 도구는 다음부터 묻지 않으니, 메일을 옮기거나 보내는 도구에는 고르지 마세요.
 
 설치 코드, 암호화 키, 네이버 앱 비밀번호는 Claude에 입력하지 마세요. 메일을 옮기거나 보내기 전에 Claude가 확인을 요청하기도 합니다. Claude에서 확인해도 [내 서버의 승인](NAVER.md#approval)은 따로 해야 합니다.
 

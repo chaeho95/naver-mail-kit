@@ -28,14 +28,15 @@ Never enter your setup code, encryption key or Naver app password in ChatGPT. Ch
 
 Menu names are from the English screens. You add the server once, in a computer browser. After that, you can use it in Claude on the web and in the apps signed in to the same account.
 
-1. In a browser on your computer, open [Claude connectors](https://claude.ai/customize/connectors) and click "+ Add" at the upper right. If you see "Add custom connector", continue. If you don't, check [Claude's help page](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) before you create a server.
+1. In a browser on your computer, open [Claude connectors](https://claude.ai/customize/connectors). You can also click "Plugins" in the sidebar. Click "Add" at the upper right. If you see "Add custom connector", continue. If you don't, check [Claude's help page](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp) before you create a server.
 2. If you don't have a server, open a new tab to [create one on Vercel](HOSTING.md#vercel) and [connect Naver Mail](NAVER.en.md#naver). Skip this step if you already have one.
 3. On your server's "My AI connections" page, click "Copy MCP URL".
 4. Return to Claude, select "Add custom connector" and paste the URL. Check that it ends in `/api/agent-mcp` and click "Continue".
-5. Name it `Naver Mail Kit` so that it's easy to recognize. The name field is on the same screen as the address or on the next one.
-6. When asked how to sign in, choose "OAuth" under "Sign-in method". If you're also asked how to register, choose "Automatic registration (DCR)". Then click "Add", and click "Connect" if you see the button.
+5. Claude fills in a name on the next screen. Change it to `Naver Mail Kit` so that it's easy to recognize.
+6. Claude selects "OAuth" under "Sign-in method" and "Automatic registration (DCR)" for you. Leave them as they are and click "Add". If your server doesn't open and you see a "Connect" button, click it.
 7. When your server opens, check the address and AI name, [choose permissions](HOSTING.md#oauth) and click "Allow connection".
-8. In a new Claude chat, click `+` at the lower left of the message box and open "Connectors". Turn on the connector you added and [ask what mail has arrived](#practice).
+8. In a new Claude chat, click `+` at the lower left of the message box and open "Connectors". It may be inside "Plugins". Check that the connector you added is on and [ask what mail has arrived](#practice).
+9. If Claude asks whether it can use a tool, check the tool name and click "Allow once". If you choose "Always allow", Claude stops asking about that tool, so don't choose it for tools that move or send mail.
 
 Never enter your setup code, encryption key or Naver app password in Claude. Claude may ask you to confirm before it moves or sends mail. You still need to [approve the request on your server](NAVER.en.md#approval) separately.
 
