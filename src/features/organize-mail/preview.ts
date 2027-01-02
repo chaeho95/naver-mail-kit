@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { folder } from '../../entities/mailbox/index.ts';
 
 export type Category = 'work' | 'delivery' | 'promotion' | 'review';
 const domain = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
@@ -11,12 +12,7 @@ const rule = z
   })
   .refine((r) => Boolean(r.sender) !== Boolean(r.domain));
 export const pageFields = {
-  folder: z
-    .string()
-    .min(1)
-    .max(256)
-    .regex(/^[^\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]+$/u)
-    .optional(),
+  folder: folder.optional(),
   step: z.enum(['start', 'resume', 'next', 'finish']).optional(),
   pageKey: z
     .string()

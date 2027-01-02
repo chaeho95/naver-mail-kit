@@ -2,11 +2,14 @@ import { z } from 'zod';
 import { validateLetter } from '../api/smtp.ts';
 import type { Action } from './action.ts';
 
+// 정규식으로 지정한 조건은 AI에 보내는 도구 정의에도 실린다. ChatGPT는 \p{...} 표기를 읽지 못해
+// 연결의 모든 도구를 거부하므로 서버에서만 검사한다.
+const hidden = /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]/u;
 export const folder = z
   .string()
   .min(1)
   .max(256)
-  .regex(/^[^\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}]+$/u);
+  .refine((v) => !hidden.test(v));
 export const reference = z.strictObject({
   folder,
   uidValidity: z

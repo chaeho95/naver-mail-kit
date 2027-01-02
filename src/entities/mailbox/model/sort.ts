@@ -2,12 +2,13 @@ import { z } from 'zod';
 import type { Batch } from '../api/imap/batch.ts';
 import type { snapshotMail } from '../api/imap/snapshot.ts';
 
+// 도구 정의에 실리지 않도록 정규식 조건 대신 서버에서만 검사한다. 이유는 target.ts에 적었다.
+const forbidden = /[*?\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/u;
 const folder = z
   .string()
   .min(1)
   .max(256)
-  .regex(/^[^*?\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]+$/u)
-  .refine((v) => v.trim() === v);
+  .refine((v) => v.trim() === v && !forbidden.test(v));
 const categories = ['work', 'delivery', 'promotion', 'newsletter', 'shopping', 'finance'] as const;
 export type SortCategory = (typeof categories)[number] | 'review';
 const matches = z

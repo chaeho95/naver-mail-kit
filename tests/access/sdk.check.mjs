@@ -137,6 +137,20 @@ test('실제 MCP SDK의 자동 등록, PKCE, 토큰 교환과 갱신 후 권한�
         tools.map((tool) => tool.name).sort(),
         prepare ? [...readTools, ...prepareTools].sort() : readTools,
       );
+      // ChatGPT는 도구 하나의 정규식이라도 읽지 못하면 이 연결의 도구를 모두 거부한다.
+      for (const tool of tools)
+        assert.doesNotMatch(JSON.stringify(tool.inputSchema), /\\p\{/i, tool.name);
+      for (const folder of ['INBOX\u200b', '업무\n', '\u2028']) {
+        for (const [name, args] of [
+          ['organize_page', { folder }],
+          ['select_messages', { folder }],
+          ['get_message', { ref: { folder, uidValidity: '1', uid: 1 } }],
+        ]) {
+          const { isError, content } = await client.callTool({ name, arguments: args });
+          assert.equal(isError, true, name);
+          assert.match(content[0].text, /^Input validation error/, name);
+        }
+      }
       const page = tools.find((tool) => tool.name === 'organize_page');
       const batch = tools.find((tool) => tool.name === 'prepare_batch');
       assert.equal(page?.annotations.destructiveHint, false);
