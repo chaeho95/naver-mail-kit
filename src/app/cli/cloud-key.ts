@@ -42,8 +42,8 @@ export async function createCloudKey(values: Options, text: Text) {
   if (values.oauth) {
     console.error(
       text(
-        'Vercel Production에 설정하세요. NMAIL_KEY_SHA256은 제거하고, 연결 가이드에서 Auth0 발급자와 소유자 및 클라이언트 제한을 설정하세요.',
-        'Use these settings in Vercel Production. Remove NMAIL_KEY_SHA256 and follow the connection guide to restrict the Auth0 issuer, owner and clients.',
+        'Vercel Production에 설정하세요. NMAIL_KEY_SHA256은 제거하세요. Auth0에서 확인한 값으로 NMAIL_OAUTH_ISSUER(발급자), NMAIL_OAUTH_SUBJECT(소유자), NMAIL_OAUTH_CLIENT_ID(클라이언트)도 등록하세요.',
+        'Use these settings in Vercel Production. Remove NMAIL_KEY_SHA256. Also set NMAIL_OAUTH_ISSUER, NMAIL_OAUTH_SUBJECT (owner) and NMAIL_OAUTH_CLIENT_ID with the values from Auth0.',
       ),
     );
     console.log(

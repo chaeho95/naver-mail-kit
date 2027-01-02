@@ -14,6 +14,6 @@ export function previewOrganization({ messages }: Awaited<ReturnType<typeof sele
     counts,
     messages: rows,
     instructions:
-      '제목만으로 추정한 업무, 배송, 광고·뉴스레터, 직접 확인 분류입니다. 먼저 목록을 보여 주고 선택을 기다리세요. These are suggestions. Show the list first. Wait for the user before requesting a move to an existing folder.',
+      '제목만으로 추정한 업무, 배송, 광고와 뉴스레터, 직접 확인으로 나눈 결과입니다. 먼저 목록을 보여 주고 선택을 기다리세요. These are suggestions. Show the list first. Wait for the user before requesting a move to an existing folder.',
   };
 }

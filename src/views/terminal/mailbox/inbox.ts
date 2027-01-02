@@ -91,8 +91,8 @@ export function inboxMenu(
       );
     say(
       t(
-        '‘돌아가기’를 선택하면 이 메일함 메뉴로 돌아갑니다.',
-        'Select “Back” to return to the mailbox menu.',
+        "'돌아가기'를 선택하면 이 메일함 메뉴로 돌아갑니다.",
+        'Select "Back" to return to the mailbox menu.',
       ),
     );
     const operation = await pick([

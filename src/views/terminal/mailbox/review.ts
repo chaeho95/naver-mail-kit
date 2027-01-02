@@ -71,8 +71,8 @@ export function reviewMenu({
     if (typed !== code) {
       say(
         t(
-          '실행하지 않았습니다. 요청을 만든 뒤 15분 안에 이 메일함에서 ‘승인 대기 및 되돌리기’를 선택하세요.',
-          'No action taken. Select “Review requests and undo” in this mailbox within 15 minutes of creation.',
+          "실행하지 않았습니다. 요청을 만든 뒤 15분 안에 이 메일함에서 '승인 대기 및 되돌리기'를 선택하세요.",
+          'No action taken. Select "Review requests and undo" in this mailbox within 15 minutes of creation.',
         ),
       );
       return;
@@ -110,19 +110,19 @@ export function reviewMenu({
     if (a.type === 'move')
       say(
         t(
-          '이 메일함에서 ‘다른 폴더 열기’를 선택한 다음 ‘' +
+          "이 메일함에서 '다른 폴더 열기'를 선택한 다음 '" +
             display(a.destination) +
-            '’ 폴더를 확인하세요.',
-          'Select “Open another folder” in this mailbox and check “' +
+            "' 폴더를 확인하세요.",
+          'Select "Open another folder" in this mailbox and check "' +
             display(a.destination) +
-            '”.',
+            '".',
         ),
       );
     if (result.undoId)
       say(
         t(
-          '되돌리려면 15분 안에 이 메일함에서 ‘승인 대기 및 되돌리기’를 선택하고 반대 작업을 검토하세요.',
-          'To undo, select “Review requests and undo” in this mailbox and review the reverse action within 15 minutes.',
+          "되돌리려면 15분 안에 이 메일함에서 '승인 대기 및 되돌리기'를 선택하고 반대 작업을 검토하세요.",
+          'To undo, select "Review requests and undo" in this mailbox and review the reverse action within 15 minutes.',
         ),
       );
     else if (a.type === 'move')

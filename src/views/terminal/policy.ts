@@ -20,7 +20,7 @@ function rules(policy: Policy, t: Translate) {
       remove: () => policy.moves.splice(index, 1),
     })),
     ...policy.read.map((name, index) => ({
-      label: t('읽음·안읽음', 'Read/unread') + '  ' + JSON.stringify(name),
+      label: t('읽음/안읽음', 'Read/unread') + '  ' + JSON.stringify(name),
       remove: () => policy.read.splice(index, 1),
     })),
     ...policy.recipients.map((address, index) => ({
@@ -46,16 +46,16 @@ export async function policyMenu(state: State, ask: Ask, language: 'ko' | 'en'):
   if (mode !== '1' && mode !== '2') {
     if (mode && mode !== '0')
       say(
-        '‘연습’ 또는 ‘실제 네이버 계정’ 앞의 번호를 입력하세요.',
-        'Enter the number beside “Practice” or “Live Naver account”.',
+        "'연습' 또는 '실제 네이버 계정' 앞의 번호를 입력하세요.",
+        'Enter the number beside "Practice" or "Live Naver account".',
       );
     return;
   }
   const live = mode === '2';
   if (live && state.read('account.json') === undefined) {
     say(
-      'Naver Mail MCP 첫 화면에서 먼저 ‘네이버 메일 연결’을 선택해 계정을 등록하세요.',
-      'First select “Connect Naver Mail” in the Naver Mail MCP main menu to link your Naver account.',
+      "Naver Mail MCP 첫 화면에서 먼저 '네이버 메일 연결'을 선택해 계정을 등록하세요.",
+      'First select "Connect Naver Mail" in the Naver Mail MCP main menu to link your Naver account.',
     );
     return;
   }
@@ -103,8 +103,8 @@ export async function policyMenu(state: State, ask: Ask, language: 'ko' | 'en'):
   }
 
   say(
-    '기존 규칙을 바꾸려면 ‘선택 삭제’로 지우고 새로 추가하세요. ‘검토·저장’에서 확인해야 변경됩니다.',
-    'To replace a rule, choose “Remove one” and add a new one. Confirm with “Review and save” to apply your changes.',
+    "기존 규칙을 바꾸려면 '선택 삭제'로 지우고 새로 추가하세요. '검토 후 저장'에서 확인해야 변경됩니다.",
+    'To replace a rule, choose "Remove one" and add a new one. Confirm with "Review and save" to apply your changes.',
   );
   for (;;) {
     const changed = !isDeepStrictEqual(original, draft);
@@ -112,7 +112,7 @@ export async function policyMenu(state: State, ask: Ask, language: 'ko' | 'en'):
       changed ? t('수정 중 • 저장 전', 'Unsaved changes') : t('현재 규칙', 'Current rules'),
     );
     say(
-      '1. 이동 추가   2. 읽음·안읽음 추가   3. 발송 추가\n4. 선택 삭제   5. 전체 삭제   6. 검토·저장   0. 저장 없이 나가기',
+      '1. 이동 추가   2. 읽음/안읽음 추가   3. 발송 추가\n4. 선택 삭제   5. 전체 삭제   6. 검토 후 저장   0. 저장 없이 나가기',
       '1. Add move   2. Add read/unread   3. Add send\n4. Remove one   5. Remove all   6. Review and save   0. Leave without saving',
     );
     const step = await ask(t('번호를 입력하고 Enter > ', 'Type a number and press Enter > '));
@@ -212,8 +212,8 @@ export async function policyMenu(state: State, ask: Ask, language: 'ko' | 'en'):
         !isDeepStrictEqual(readPolicy(state, owner), saved)
       ) {
         say(
-          '계정이나 규칙이 바뀌어 저장하지 않았습니다. Naver Mail MCP 첫 화면에서 ‘AI 자동 승인 범위 설정’을 다시 열어 확인하세요.',
-          'The account or rules changed. Nothing was saved. Reopen “Set AI auto-approval rules” in the Naver Mail MCP main menu.',
+          "계정이나 규칙이 바뀌어 저장하지 않았습니다. Naver Mail MCP 첫 화면에서 'AI 자동 승인 범위 설정'을 다시 열어 확인하세요.",
+          'The account or rules changed. Nothing was saved. Reopen "Set AI auto-approval rules" in the Naver Mail MCP main menu.',
         );
         return;
       }
