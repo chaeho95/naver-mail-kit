@@ -4,6 +4,7 @@ dist/
 coverage/
 *.tgz
 *.log
+*.mp4
 .env*
 .vercel/
 .nmail-ip/

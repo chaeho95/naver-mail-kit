@@ -53,7 +53,6 @@ function verifyArchive() {
       'LICENSE',
       'README.md',
       'README.en.md',
-      'README.ko.md',
       'VERIFICATION.md',
       'index.html',
       'docs/README.md',

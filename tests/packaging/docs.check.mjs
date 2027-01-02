@@ -120,7 +120,6 @@ test('문서 파일과 문단 링크가 실제로 존재한다', () => {
   for (const path of [
     'README.md',
     'README.en.md',
-    'README.ko.md',
     'VERIFICATION.md',
     ...readdirSync('docs')
       .filter((x) => x.endsWith('.md'))

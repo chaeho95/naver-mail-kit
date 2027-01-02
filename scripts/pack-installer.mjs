@@ -20,7 +20,6 @@ export const guides = [
   'LICENSE',
   'README.md',
   'README.en.md',
-  'README.ko.md',
   'VERIFICATION.md',
   'docs/NAVER.md',
   'docs/NAVER.en.md',
