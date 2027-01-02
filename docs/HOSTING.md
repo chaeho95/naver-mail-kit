@@ -24,21 +24,22 @@ A GitHub repository stores the server's program files. Vercel creates a **new pr
 
 1. Open the link below. If asked to sign in, choose "Continue with GitHub" and use your own GitHub account.
 
-   [Create a new project on Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fchaeho95%2Fnaver-mail-kit)
+   [Create a new project on Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fchaeho95%2Fnaver-mail-kit&repository-name=my-naver-mail&project-name=my-naver-mail)
 
 2. Leave "cloning from GitHub" unchanged and check these three fields.
 
-   | Field                   | What to choose                                                                                                                                                                                        |
-   | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | Git Scope               | Select your personal GitHub account. If the list is empty, click "Add GitHub Scope" to link the two accounts. Hobby can't deploy private repositories that belong to a company or group organization. |
-   | Private Repository Name | Keep the suggested name. If you already use it, enter another name such as `my-naver-mail`. Leave out the account name and slash.                                                                     |
-   | Vercel Team             | Select your own workspace marked "Hobby".                                                                                                                                                             |
+   | Field                   | What to choose                                                                                                                                                                                                                                                              |
+   | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | Git Scope               | Select your personal GitHub account. If the list is empty, click "Add GitHub Scope" to link your GitHub account. You'll need this if you signed up for Vercel with Google or email. Hobby can't deploy private repositories that belong to a company or group organization. |
+   | Private Repository Name | `my-naver-mail` is filled in. If the field is empty, enter it yourself. If you already use that name, enter another. Leave out the account name and slash.                                                                                                                  |
+   | Vercel Team             | Select your own workspace marked "Hobby".                                                                                                                                                                                                                                   |
 
 3. If you see a visibility switch beside the repository name, set it to "Private".
-4. Leave the other settings alone and click "Create". If a separate "Deploy" button appears, click that too. Deploying means putting the program on the server and starting it.
-5. When the deployment finishes, open the new repository on GitHub. You should see **Private** beside its name. If it says Public, [make it private](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility) before entering any secrets.
-6. Return to your Vercel project. Under "Domains", open the Production address in a new tab. This is your server address. It can differ from the repository name, so use the exact address shown.
-7. Switch to English. When you see "Set up your server", bookmark the page. Leave the Vercel and server tabs open.
+4. Leave the other settings alone and click "Create". Deployment starts right away. Deploying means putting the program on the server and starting it. If a separate "Deploy" button appears, click that too.
+5. Deployment is finished when you see "Deployed to Production". Click "Continue to Project" to open your project.
+6. Open the new repository on GitHub. You should see **Private** beside its name. If it says Public, [make it private](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility) before entering any secrets.
+7. Return to your Vercel project. Under "Domains", open the Production address in a new tab. This is your server address. It can differ from the repository name, so use the exact address shown.
+8. Switch to English. When you see "Set up your server", bookmark the page. Leave the Vercel and server tabs open.
 
 Sign-in is disabled on Preview deployments. Anyone can open the Production address, but reading mail requires authentication. Keep passwords, keys, tokens and populated `.env` files out of GitHub, even in a private repository.
 
@@ -47,12 +48,13 @@ Sign-in is disabled on Preview deployments. Anyone can open the Production addre
 Redis is the database where your server keeps encrypted sign-in details and progress. You'll connect the free plan from a company called Upstash inside Vercel.
 
 1. Open "Storage" in your Vercel project and click "Create Database". The button may say "Create Storage".
-2. Select Upstash for Redis. If it isn't listed, click "Install" in [Upstash's integration guide](https://upstash.com/docs/redis/howto/vercelintegration).
+2. Under "Upstash", select "Upstash for Redis" and click "Continue". Skip "Redis (Official Redis for Vercel)", which is another company's product. If Upstash isn't listed, click "Install" in [Upstash's integration guide](https://upstash.com/docs/redis/howto/vercelintegration).
 3. If asked about an account, choose "Create New Upstash Account". You can't create a free database in an existing Upstash account that has a payment method.
-4. Choose one nearby region. Tokyo is close to Korea. Select the "Free" plan and turn off "Auto Upgrade", "Prod Pack" and paid backups.
-5. Create the database if the final screen shows "Free". If "Free" is missing or you're asked for a payment method, stop and [review costs and limits](#security).
-6. Under "Connect Project", choose the project you just created. Deselect "Preview" and "Development" to leave only "Production", and turn on "Sensitive". Leave any name or prefix field blank and click "Connect".
-7. Open "Environment Variables" in the project. You're connected if `KV_REST_API_URL` and `KV_REST_API_TOKEN` are listed. You don't need to reveal or copy the values.
+4. Change "Primary Region" to "Tokyo, Japan (Northeast)", which is close to Korea. Washington, D.C. is selected at first. Leave "Read Regions" empty and "Eviction" off.
+5. Choose the "Free" plan. "Auto Upgrade" is **on at first, so be sure to turn it off.** If you see "Prod Pack" or paid backups, turn those off too.
+6. Click "Continue". If the confirmation screen shows "Free", click "Create". If "Free" is missing or you're asked for a payment method, stop and [review costs and limits](#security).
+7. When you see "Your Upstash database is ready to use", click "Continue" and choose the project you just created. Under "Environments", deselect "Preview" and "Development" to leave only "Production". Keep "Sensitive" on, leave the name field blank and click "Connect".
+8. Open "Environment Variables" in the project. You're connected if `KV_REST_API_URL` and `KV_REST_API_TOKEN` are listed. You don't need to reveal or copy the values.
 
 ### 3. Save the encryption key and setup code
 
@@ -67,10 +69,11 @@ You'll create the two values below and save them as environment variables in Ver
 | `NMAIL_SETUP_CODE` | The setup code. You enter it once to register your Naver account and remove it afterward.                     |
 
 1. In your server tab, choose "I am setting it up for the first time". You've already done the Redis step, so click "Connected, next" there. Then click "Generate setup values" and your browser creates both values in this tab. Your server settings haven't changed yet.
-2. Click "Copy" beside each name and save the two values separately in a password manager. Only the names appear on screen. You can no longer copy them here after 10 minutes, or once you reload the page or click "Clear values". Values copied to your clipboard aren't cleared automatically. Once you've saved them, click "Saved, next" for buttons that copy each name and value.
-3. In your Vercel project, open "Environment Variables" in the left menu. If it isn't there, look inside "Settings".
-4. Enter `NMAIL_VAULT_KEY` as the name and paste the encryption key as the value. Choose [Secret](https://vercel.com/docs/environment-variables/sensitive-environment-variables) as the type and only "Production" as the environment, then click "Save". If you see a "Sensitive" switch, turn it on.
-5. Save `NMAIL_SETUP_CODE` and the setup code the same way.
+2. Click "Copy" beside each name and save the two values separately in a password manager. Only the names appear on screen. You can no longer copy them here after 10 minutes, or once you reload the page or click "Clear values". Values copied to your clipboard aren't cleared automatically. Once you've saved them, click "Saved, next" for buttons that copy each name and value. Keep this tab open.
+3. Go to your Vercel tab, open "Environment Variables" in the project's left menu and click "Add Environment Variable". If the menu isn't there, look inside "Settings".
+4. Enter `NMAIL_VAULT_KEY` in the name field. In your server tab, copy the value with this name, then paste it into the value field in Vercel.
+5. Click "Add new variable" for another row and fill in `NMAIL_SETUP_CODE` the same way.
+6. Check that the type is [Secret](https://vercel.com/docs/environment-variables/sensitive-environment-variables) and that only "Production" is selected, then click "Save". If you see a "Sensitive" switch, turn it on.
 
 **To add or change environment variables, sign in to Vercel with an account that can edit this project's settings.** Someone else can open your server address and generate values, but that leaves your project unchanged.
 
@@ -80,8 +83,8 @@ Keep both values out of GitHub and AI chats. If your setup code leaks before you
 
 [Environment variable changes](https://vercel.com/docs/environment-variables/managing-environment-variables) apply only to new deployments. Redeploy after you save the values.
 
-1. In Vercel, open "Deployments" and click the three dots (⋯) next to the "Production" deployment.
-2. Select "Redeploy". When the confirmation window opens, click "Redeploy" again.
+1. Click "Redeploy" in the notice that appears after you save. If the notice is gone, open "Deployments", click the three dots (⋯) next to the "Production" deployment and select "Redeploy".
+2. In the confirmation window, check that "Production" is selected and click "Redeploy" again. Vercel may ask for a code to verify it's you.
 3. When the status changes to "Ready", open your server from your bookmarks. Avoid old deployments and Preview addresses.
 4. Your server is ready when you see "Connect Naver Mail". Next, [register your Naver account](NAVER.en.md#naver).
 
@@ -102,7 +105,7 @@ OAuth lets you grant chosen permissions to an AI without giving it your Naver pa
 1. When your server opens, check the address bar, AI name and return address. Click "Deny" if you didn't start the request.
 2. Use the table below to choose only the permissions you need. Mail access alone is enough to start.
 3. Click "Allow connection". If you signed in more than five minutes ago, you'll need to use your passkey again. The connection request also expires after five minutes. If it does, start again from your AI.
-4. Return to your AI and [check that it can list folders](CONNECT.md#practice).
+4. Return to your AI and [ask what mail has arrived](CONNECT.md#practice).
 
 | Permission              | What your AI can do                                                                                                                                     |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -209,22 +212,22 @@ Your server pauses background sorting when it reaches a threshold above, or when
 
 ### Email security alerts
 
-Once you verify your email and register your first passkey, the server tries to send alerts only to your own Naver address. Your Naver account sends them, so you don't need a separate email service. Alerts contain no passwords, verification codes, recovery codes or sign-in links.
+Once you verify your email and register your first passkey, the server tries to send alerts only to your own Naver address. Your Naver account sends them, so you don't need a separate email service. Alerts contain no passwords, verification codes, recovery codes, sign-in links or attachments.
 
-| When it arrives            | What it means                                                                                                                                           |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Installation complete      | You verified your email and registered your first passkey. Deploying on Vercel alone sends nothing.                                                     |
-| Passkey recovered          | Registering a new passkey ended previous sessions and disconnected all AIs.                                                                             |
-| AI connection approved     | It names the AI and the permissions you granted.                                                                                                        |
-| Automatic approval changed | Someone enabled, edited or turned off automatic approval. Disconnect the AI immediately if it wasn't you.                                               |
-| Repeated failures          | Setup code, passkey, recovery code or MCP checks failed five times in five minutes. It doesn't mean that anyone signed in.                              |
-| Reused credentials         | A used authorization code or refresh token was submitted again, so the server blocked that connection. Retrying the same request can also trigger this. |
+| When it arrives            | What it means                                                                                                                                                                                   |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Installation complete      | You verified your email and registered your first passkey. Deploying on Vercel alone sends nothing.                                                                                             |
+| Passkey recovered          | Registering a new passkey ended previous sessions and disconnected all AIs.                                                                                                                     |
+| AI connection approved     | It names the AI and the permissions you granted.                                                                                                                                                |
+| Automatic approval changed | Someone enabled, edited or turned off automatic approval. Disconnect the AI immediately if it wasn't you.                                                                                       |
+| Repeated failures          | Setup code, passkey, recovery code or MCP checks failed five times in five minutes. It doesn't mean that anyone signed in.                                                                      |
+| Reused credentials         | A used authorization code or refresh token was submitted again, so the server blocked that connection. A refresh token resent within 30 seconds of its use counts as a retry and isn't blocked. |
 
 Repeated failure alerts are at least 30 minutes apart and reuse alerts at least one minute apart, with up to five emails of each type per 24 hours. Automatic approval changes send up to ten per 24 hours. The server keeps blocking suspicious access after it reaches an email limit.
 
 If an email doesn't arrive, open "Security" in your server's menu. It lists the latest eight alerts from the past 24 hours. "Accepted by mail server" means Naver accepted the message for delivery. Spam filters, outages and limits can delay or drop alerts, so check this page as well.
 
-If you don't recognize an event, avoid links in the email. Open your server from your bookmarks and see how to [disconnect or recover](NAVER.en.md#help).
+If you don't recognize an event, open your server from your bookmarks and see how to [disconnect or recover](NAVER.en.md#help). If a similar email contains a link, this server didn't send it. Don't open the link.
 
 ### Where does my mail go?
 
@@ -238,7 +241,8 @@ If you don't recognize an event, avoid links in the email. Open your server from
 
 - Redis never stores the bodies or attachments of incoming mail. Requests waiting for approval are the only exception for message details. The server encrypts the IDs of messages to change, or the recipient and text of a new message, and keeps them for up to 15 minutes.
 - If you use a dot in ChatGPT or Claude Duet, your mail can be read without a request from you. If you don't want that, see [what to check before automating](CONNECT.md#automate), then pause the feature or disconnect it.
-- When the AI requests a message body, the server sends the first part of one message as text, up to 4,000 characters. It doesn't send attachments. Lines that look like verification codes, account numbers or payments are replaced with "[민감 정보 보호]" (Sensitive information hidden), but the filter can miss some.
+- When the AI requests a message body, the server sends the first part of one message as text, up to 4,000 characters. It doesn't send attachments.
+- Subjects and bodies are sent as they are so that your AI can tell what each message is. That includes payment amounts, hospital bookings and salary notices. Only verification codes, passwords, resident registration numbers, card and account numbers, your Naver ID and the details of links are replaced with "[민감 정보 보호]" (Sensitive information hidden). The filter works automatically and can miss some values.
 - When you approve background sorting, the server encrypts and keeps the folder range, rules, progress and IDs of messages being processed. It deletes the working list and rules when the job finishes or you stop it. Vercel's queue only receives a signed job number.
 - The server blocks repeated automatic requests by comparing hashes of their contents. Duplicate moves and read status changes are blocked for 15 minutes, and automatic sends for 24 hours.
 

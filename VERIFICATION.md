@@ -4,9 +4,9 @@
 
 ## 연결 확인 / Verify your connection
 
-1. [운영 주소 설정](docs/HOSTING.ko.md#vercel)과 [패스키 등록](docs/NAVER.md#naver)을 마친 다음 본인 AI에서 [폴더만 확인](docs/CONNECT.ko.md#practice)하세요. `naver`와 `INBOX`가 보이는지 확인하세요. 이 확인은 실제 메일함에 접근합니다.
+1. [운영 주소 설정](docs/HOSTING.ko.md#vercel)과 [패스키 등록](docs/NAVER.md#naver)을 마친 다음 본인 AI에 [어떤 메일이 왔는지 물어보세요](docs/CONNECT.ko.md#practice). 내 폴더 이름과 최근 메일이 보이는지 확인하세요. 이 확인은 실제 메일함에 접근합니다.
 2. 변경 권한을 선택했다면 [발송 요청](docs/NAVER.md#approval) 한 건을 검토하고 **거절**하세요. 네이버에서 발송되지 않았는지 확인하세요. 연결 해제 후 새 대화에서는 이전 권한으로 폴더를 조회할 수 없어야 합니다.
-3. [Set up Production](docs/HOSTING.md#vercel) and [register a passkey](docs/NAVER.en.md#naver). [Check folders](docs/CONNECT.md#practice) and verify `naver` and `INBOX`. This reads your real mailbox.
+3. [Set up Production](docs/HOSTING.md#vercel) and [register a passkey](docs/NAVER.en.md#naver). [Ask your AI what mail has arrived](docs/CONNECT.md#practice) and verify your own folders and recent mail. This reads your real mailbox.
 4. With requests enabled, review and **reject** one [proposed send](docs/NAVER.en.md#approval). Confirm no message was sent. Disconnect and verify that the former credentials cannot list folders.
 
 ## 코드와 검사 위치 / Code and tests

@@ -216,12 +216,16 @@ export function firstRun() {
         ),
         steps(
           t(
-            '본인 Vercel 프로젝트에서 Storage를 열고 Upstash for Redis를 고르세요.',
-            'Open Storage in your Vercel project and choose Upstash for Redis.',
+            '본인 Vercel 프로젝트에서 Storage를 열고 Create Database를 누른 뒤 Upstash for Redis를 고르세요.',
+            'Open Storage in your Vercel project, click Create Database and choose Upstash for Redis.',
           ),
           t(
-            'Free 플랜을 고르고 Production에만 연결하세요.',
-            'Choose the Free plan and connect it to Production only.',
+            'Primary Region은 Tokyo로 바꾸고 Free 플랜을 고르세요. Auto Upgrade는 처음부터 켜져 있으니 꼭 끄세요.',
+            'Change Primary Region to Tokyo and choose the Free plan. Auto Upgrade is on at first, so be sure to turn it off.',
+          ),
+          t(
+            '이 프로젝트에 연결하면서 Preview를 해제하고 Production만 남기세요.',
+            'Connect it to this project. Deselect Preview and leave only Production.',
           ),
         ),
         notice(
@@ -318,8 +322,8 @@ export function firstRun() {
             tag(
               'p',
               t(
-                '아래 두 항목의 이름과 값을 하나씩 등록하세요. 유형은 Secret, 환경은 Production만 고르고 Save를 누르세요. Sensitive 스위치가 보이면 켜세요.',
-                'Add the two entries below, one name and value at a time. Choose Secret, select Production only and click Save. Turn on Sensitive if shown.',
+                'Add Environment Variable을 누르고 아래 첫 번째 항목의 이름과 값을 넣으세요. Add new variable로 칸을 하나 더 만들어 두 번째 항목도 넣으세요. 유형은 Secret, 환경은 Production만 선택됐는지 확인하고 Save를 누르세요.',
+                'Click Add Environment Variable and fill in the name and value of the first entry below. Click Add new variable for another row and add the second. Check that the type is Secret and only Production is selected, then click Save.',
               ),
             ),
             ...entries(true),
@@ -332,8 +336,8 @@ export function firstRun() {
               ),
           ],
           t(
-            'Deployments에서 Production 배포 옆의 점 세 개를 누르고 Redeploy를 고르세요. 확인 창에서 Redeploy를 한 번 더 누르세요.',
-            'Open Deployments. Click the three dots beside the Production deployment and select Redeploy. Click Redeploy again in the confirmation window.',
+            '저장하면 나오는 알림에서 Redeploy를 누르세요. 알림이 없으면 Deployments에서 Production 배포 옆의 점 세 개를 누르고 Redeploy를 고르세요. 확인 창에서 Redeploy를 한 번 더 누르세요.',
+            'Click Redeploy in the notice that appears after you save. If there is no notice, open Deployments, click the three dots beside the Production deployment and select Redeploy. Click Redeploy again in the confirmation window.',
           ),
           t(
             "Ready가 표시되면 Domains에 나온 Production 주소를 여세요. '설치 코드' 칸에는 NMAIL_SETUP_CODE 값만 입력하세요.",

@@ -102,10 +102,10 @@ function overview() {
       ),
     ],
     [
-      link('practice', t('메일함 목록부터 확인해 보세요', 'Start with your folder list')),
+      link('practice', t('어떤 메일이 왔는지 물어보세요', 'Ask what mail has arrived')),
       t(
-        '결과에 naver와 INBOX가 보이면 연결된 것입니다. 그다음 작은 폴더 하나를 먼저 정리해 보세요.',
-        "You're connected if the result includes naver and INBOX. Then try sorting one small folder.",
+        '내 폴더 이름과 최근 메일이 보이면 연결된 것입니다. 그다음 작은 폴더 하나를 먼저 정리해 보세요.',
+        "You're connected if you see your own folders and recent mail. Then try sorting one small folder.",
       ),
     ],
   ];
@@ -341,7 +341,14 @@ function render() {
   pages = data[lang];
   page = byId(id) || pages[0];
   document.documentElement.lang = lang;
-  document.title = page.title + ' | Naver Mail Kit';
+  const title =
+    page.id === 'overview'
+      ? t(
+          '네이버 메일을 ChatGPT, Claude, Gemini에 연결하기',
+          'Connect Naver Mail to ChatGPT, Claude and Gemini',
+        )
+      : page.title;
+  document.title = title + ' | Naver Mail Kit';
   $('.brand').href = '#' + lang + '/overview';
   $('#setup-link').href = '#' + lang + '/vercel';
   $('#setup-link').textContent = t('서버 만들기', 'Create a server');

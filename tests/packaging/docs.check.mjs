@@ -246,8 +246,17 @@ test('한국어와 영어의 웹 가이드 목록과 링크가 모두 유효하�
       assert.ok(page('oauth').includes(key), key);
     for (const key of ['AES-256-GCM', 'Vercel Hobby', 'Upstash Redis Free'])
       assert.ok(page('security').includes(key), key);
-    for (const key of ['list_folders', 'naver', 'INBOX'])
-      assert.ok(page('practice').includes(key), key);
+    // 시험 문장에는 일반인이 모르는 도구 이름이나 내부 값을 넣지 않는다.
+    assert.ok(
+      page('practice').includes(
+        lang === 'ko'
+          ? '현재 메일함을 확인하고 어떤 메일이 왔는지 알려 줘.'
+          : 'Check my Naver mailbox and tell me what mail has arrived.',
+      ),
+    );
+    for (const { id, html } of pages)
+      for (const [quote] of html.matchAll(/<blockquote>[\s\S]*?<\/blockquote>/g))
+        assert.doesNotMatch(quote, /\w_\w|INBOX|autoApprove|\bmode\b/, id);
     for (const key of [
       'pending_owner_approval',
       '15',
@@ -279,6 +288,31 @@ test('가이드에는 메일, 인증 정보 입력, 외부 스크립트, 외부 
     .update(html.match(/<script>([\s\S]+?)<\/script>/u)[1])
     .digest('base64');
   assert.ok(html.includes("script-src 'sha256-" + hash + "'"));
+});
+test('안내 페이지는 검색과 공유에 쓸 정보와 로고를 담고 내 서버 화면은 검색에서 뺀다', () => {
+  const html = site();
+  const head = html.slice(0, html.indexOf('</head>'));
+  assert.doesNotMatch(head, /noindex|nofollow/);
+  for (const part of [
+    '<title>네이버 메일을 ChatGPT, Claude, Gemini에 연결하기 | Naver Mail Kit</title>',
+    'name="description"',
+    '<link rel="canonical" href="' + pkg.homepage + '" />',
+    '<meta property="og:url" content="' + pkg.homepage + '" />',
+  ])
+    assert.ok(head.includes(part), part);
+  // 스크립트를 실행하지 않는 검색 로봇도 제목과 차례는 읽는다.
+  const main = html.match(/<main[^>]*>([\s\S]+?)<\/main>/u)[1];
+  for (const { title } of guideData().ko.slice(1)) assert.ok(main.includes(title), title);
+  const icons = [...head.matchAll(/<link rel="icon" [^>]*href="data:[a-z/+-]+;base64,([^"]+)"/gu)];
+  assert.deepEqual(
+    icons.map((match) => match[1]),
+    ['web/favicon.ico', 'web/icon.svg'].map((file) => readFileSync(file).toString('base64')),
+  );
+  assert.match(head, /img-src data:;/);
+  assert.match(read('web/index.html'), /<meta name="robots" content="noindex,nofollow" \/>/);
+  const [{ source, headers }] = JSON.parse(read('vercel.json')).headers;
+  assert.equal(source, '/(.*)');
+  assert.equal(headers.find(({ key }) => key === 'X-Robots-Tag').value, 'noindex, nofollow');
 });
 test('개인 주소는 Vercel 운영 빌드로 한정하고 계정 정보와 개별 배포 주소는 제외한다', () => {
   const env = {
@@ -329,9 +363,8 @@ test('한영 웹 가이드의 대량 정리, 승인 범위와 사용량 안내�
       assert.ok(page('practice').includes(text), text);
     for (const text of [
       'Claude Duet',
-      'INBOX',
-      'prepare_sort',
-      'autoApprove=true',
+      lang === 'ko' ? '어떤 메일이 왔는지 알려 줘' : 'what mail has arrived',
+      lang === 'ko' ? '자동 승인으로 바로 실행해 줘' : 'right away with automatic approval',
       lang === 'ko' ? 'ChatGPT의 dot' : 'Dots in ChatGPT',
       lang === 'ko' ? 'Gemini의 태스크' : 'Tasks in Gemini',
       lang === 'ko' ? '15분 안에 승인' : 'within 15 minutes',

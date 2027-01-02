@@ -78,7 +78,7 @@ Your AI needs your approval to move mail, change read status or send. It can mak
 
 ### Review and approve a request
 
-1. If the AI shows `pending_owner_approval`, it's waiting for you. Nothing has changed yet. Open your server from your bookmarks and sign in.
+1. When the AI says it's waiting for your approval, nothing has changed yet. Some AIs show this as `pending_owner_approval`. Open your server from your bookmarks and sign in.
 2. On "Home", find the request under "Pending requests" and click "Review details". If it isn't there, click "Refresh" beside the heading.
 3. Scroll to the end of the list. Check senders, subjects, the message count and the destination folder or read status. For outgoing mail, check the recipient, subject and body.
 4. To leave out even one message, click "Reject" and ask your AI again with only the messages you want.
@@ -117,7 +117,7 @@ Automatic approval is off by default. When it's on, your AI acts **without furth
 2. Turn on only what you need from the table below and fill it in. Each field takes up to ten entries. Ask your AI for the folder list and use the exact names. You can't use `*` or `?` to cover several folders or addresses.
 3. Set "Action limit" from 1 to 10,000 and "Hours" from 1 to 24. Click "Enable automatic approval" and check the connection name and limits.
 4. If you signed in more than five minutes ago, click "Sign in again with passkey", check the settings and save again.
-5. Tell your AI to use `autoApprove=true` **only for actions you specify yourself**. Requests without this option need your approval.
+5. Use automatic approval **only for actions you specify yourself**. Send your AI a request such as "Move these three messages right away with automatic approval." Requests without this wording need your approval. The option your AI uses is `autoApprove=true`.
 
 | Field              | What it allows                                                                            |
 | ------------------ | ----------------------------------------------------------------------------------------- |
@@ -170,6 +170,8 @@ These responses mean the automatic request didn't run.
 | Mail access suddenly stopped                           | Check that "IMAP/SMTP 사용" is set to "사용함" (Enabled) in Naver Mail. [Naver may turn it off](https://help.naver.com/service/30029/contents/21344?lang=ko&osType=COMMONOS) after 90 days of abnormal sign-in attempts or connection problems. If your app password was deleted, you'll need to [set up again](HOSTING.md#vercel) with a new one. |
 | Redis connection error after about a month without use | Your free database may have been deleted. See "If your database was deleted after a long break" below.                                                                                                                                                                                                                                             |
 | The AI connection is refused                           | Check that the MCP URL ends in `/api/agent-mcp`. Your AI must support automatic registration (DCR) and PKCE. If the five-minute approval window has passed, start again from your AI.                                                                                                                                                              |
+| The AI can't find your mail                            | In a new chat, type `@`, pick Naver Mail Kit and ask again. In Claude, turn on the connector from `+` in the message box. If it still fails, check that the AI is still listed under "My AI connections" on your server.                                                                                                                           |
+| The AI stops while answering                           | Some AIs take more than a minute. If nothing has changed after three minutes, stop it and ask again in a new chat. If it happens often, [update your server to the latest version](#help).                                                                                                                                                         |
 | A "too many requests" message or 429                   | Wait about a minute. Up to six connection requests can wait, and they expire after five minutes. If you already have ten AI connections, disconnect one you don't use.                                                                                                                                                                             |
 | No tools to move or send mail                          | Disconnect, then turn on "Request moves, read status changes and sends" when you reconnect. Refresh the tool list in your AI.                                                                                                                                                                                                                      |
 | "503 DEPLOYMENT_PAUSED"                                | Vercel paused your account or project. Check whether you [went over a free limit](HOSTING.md#security) and contact Vercel support.                                                                                                                                                                                                                 |
@@ -189,11 +191,11 @@ Upstash deletes free databases that get no requests for about 30 days. First che
 
 ### If you already have a server
 
-To get new features, update your GitHub repository to the [latest version](https://github.com/chaeho95/naver-mail-kit) and deploy it to Production. If your menus differ from this guide, you may have an older version. Redeploying an old commit changes nothing. Keep your Production address, Redis database and encryption key. If a job is running, don't delete its deployment until it finishes.
+To get new features, update your GitHub repository to the [latest version](https://github.com/chaeho95/naver-mail-kit) and deploy it to Production. If your menus differ from this guide, you may have an older version. On servers created up to January 2, 2027, ChatGPT may fail to load the mail tools and Gemini may stop while answering. Redeploying an old commit changes nothing. Keep your Production address, Redis database and encryption key. If a job is running, don't delete its deployment until it finishes.
 
 Check that Fluid compute is on in your Vercel project settings. Background sorting uses [Vercel Queues](https://vercel.com/docs/queues), a beta feature. The repository already contains the settings it needs.
 
-After deploying, refresh the tool list in your AI. With request permission, you'll see `prepare_sort`. [Try a small folder first](CONNECT.md#practice).
+After deploying, refresh the tool list in your AI. In ChatGPT, open the settings for Naver Mail Kit on the Plugins page, go to app management and refresh the tools. Then [ask what mail has arrived](CONNECT.md#practice) in a new chat.
 
 ### Disconnect an AI
 

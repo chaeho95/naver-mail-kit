@@ -83,8 +83,8 @@ export function consent(consentId, email, { client, redirect, scopes }) {
     ),
     hint(
       t(
-        "민감한 정보도 AI에 전달될 수 있습니다. 로그아웃해도 연결은 유지됩니다. 메일 조회를 막으려면 내 서버의 '내 AI 연결' 메뉴에서 '연결 해제'를 누르세요.",
-        'Your AI may receive sensitive information. Signing out leaves the connection active. To stop access, open My AI on this server and select Disconnect.',
+        "메일 제목과 본문 일부가 AI에 그대로 전달됩니다. 인증번호, 비밀번호, 카드번호 같은 값만 가리며 놓치는 값이 있을 수 있습니다. 로그아웃해도 연결은 유지됩니다. 메일 조회를 막으려면 내 서버의 '내 AI 연결' 메뉴에서 '연결 해제'를 누르세요.",
+        'Your AI receives subjects and message excerpts as they are. Only values such as codes, passwords and card numbers are hidden, and the filter can miss some. Signing out leaves the connection active. To stop access, open My AI on this server and select Disconnect.',
       ),
     ),
     styled(

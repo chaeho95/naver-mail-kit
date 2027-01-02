@@ -46,6 +46,8 @@ function fingerprint() {
     'scripts/guide/template.html',
     'scripts/guide/style.css',
     'scripts/guide/app.js',
+    'web/favicon.ico',
+    'web/icon.svg',
     'scripts/make-plugins.mjs',
     ...guides,
     ...readdirSync(path('src'), { recursive: true, withFileTypes: true })

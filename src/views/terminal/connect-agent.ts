@@ -156,12 +156,14 @@ export async function connect(
   }
   say(
     t(
-      '연결한 AI 대화창에 "list_folders를 호출해 mode와 폴더 이름만 보여 줘"라고 입력하세요. INBOX와 ' +
-        (user ? 'naver' : 'demo') +
-        '가 보일 때만 진행하세요.',
-      'In your AI chat, ask "Call list_folders and show only the mode and folder names." Continue only if you see INBOX and ' +
-        (user ? 'naver' : 'demo') +
-        '.',
+      '연결한 AI 대화창에 "현재 메일함을 확인하고 어떤 메일이 왔는지 알려 줘"라고 입력하세요. ' +
+        (user
+          ? '내 폴더 이름과 최근 메일이 보일 때만 진행하세요.'
+          : "'오전 회의 일정' 같은 연습 메일이 보일 때만 진행하세요."),
+      'In your AI chat, ask "Check my Naver mailbox and tell me what mail has arrived." ' +
+        (user
+          ? 'Continue only if you see your own folders and recent mail.'
+          : 'Continue only if you see practice mail such as "오전 회의 일정" (Morning meeting).'),
     ),
   );
   say(

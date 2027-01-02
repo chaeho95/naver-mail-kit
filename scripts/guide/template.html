@@ -5,14 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-SCRIPT_HASH'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'sha256-SCRIPT_HASH'; base-uri 'none'; form-action 'none'"
     />
     <meta name="referrer" content="no-referrer" />
     <meta
       name="description"
       content="ChatGPT, Claude, Gemini에 네이버 메일을 연결해 정리하고 매일 하는 메일 확인을 자동으로 맡기세요. Connect Naver Mail to your AI and automate your daily mail check."
     />
-    <title>Naver Mail Kit | 사용 가이드</title>
+    <link rel="canonical" href="https://chaeho95.github.io/naver-mail-kit/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Naver Mail Kit" />
+    <meta property="og:url" content="https://chaeho95.github.io/naver-mail-kit/" />
+    <meta property="og:title" content="네이버 메일을 ChatGPT, Claude, Gemini에 연결하기" />
+    <meta
+      property="og:description"
+      content="AI에 말로 부탁해 네이버 메일을 찾고 나눕니다. 기본 설정에서는 내가 승인해야 메일을 옮기거나 보냅니다."
+    />
+    <title>네이버 메일을 ChatGPT, Claude, Gemini에 연결하기 | Naver Mail Kit</title>
+    <!-- GUIDE_ICON -->
     <!-- GUIDE_STYLE -->
   </head>
   <body>
@@ -50,6 +60,12 @@
     <div class="frame">
       <nav id="nav" aria-label="목차"></nav>
       <main id="main" tabindex="-1">
+        <h1>네이버 메일을 ChatGPT, Claude, Gemini에 연결하기</h1>
+        <p>
+          ChatGPT, Claude, Gemini에 말로 부탁해 네이버 메일을 찾고 나눕니다. 기본 설정에서는 내가
+          승인해야 메일을 옮기거나 보냅니다.
+        </p>
+        <!-- GUIDE_LIST -->
         <noscript
           >이 안내서는 JavaScript를 사용합니다.
           <a href="https://github.com/chaeho95/naver-mail-kit/tree/main/docs"

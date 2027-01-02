@@ -4,7 +4,8 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
+const load = (file) => readFileSync(new URL('../' + file, import.meta.url));
+const read = (file) => load(file).toString('utf8');
 const escape = (str) =>
   str
     .replaceAll('&', '&amp;')
@@ -141,6 +142,17 @@ export function guideData(env = {}) {
   return { version, ko: chapters('ko'), en: chapters('en'), host: productionHost(env) };
 }
 
+// The guide is a single file, so it carries the server's icons instead of linking to them.
+// The guide is a single file, so it carries the icons instead of linking to them.
+const icon = (file, type, attribute) =>
+  '<link rel="icon" ' +
+  attribute +
+  ' href="data:' +
+  type +
+  ';base64,' +
+  load(file).toString('base64') +
+  '" />';
+
 export function site(env = {}) {
   const template = read('scripts/guide/template.html');
   const style = read('scripts/guide/style.css');
@@ -148,16 +160,28 @@ export function site(env = {}) {
   const marker = 'const data = {};';
   if (
     !source.includes(marker) ||
+    !template.includes('<!-- GUIDE_ICON -->') ||
+    !template.includes('<!-- GUIDE_LIST -->') ||
     !template.includes('<!-- GUIDE_STYLE -->') ||
     !template.includes('<!-- GUIDE_SCRIPT -->')
   )
     throw Error('Guide template marker missing');
+  const data = guideData(env);
   const script = source.replace(
     marker,
-    () => 'const data = ' + JSON.stringify(guideData(env)).replaceAll('<', '\\u003c') + ';',
+    () => 'const data = ' + JSON.stringify(data).replaceAll('<', '\\u003c') + ';',
   );
+  // Search engines that do not run the script still find the topics of the guide.
+  const list = data.ko.slice(1).map(({ title }) => '<li>' + title + '</li>');
   const hash = createHash('sha256').update(script).digest('base64');
   return template
+    .replace('<!-- GUIDE_ICON -->', () =>
+      [
+        icon('web/favicon.ico', 'image/x-icon', 'sizes="32x32"'),
+        icon('web/icon.svg', 'image/svg+xml', 'type="image/svg+xml"'),
+      ].join('\n    '),
+    )
+    .replace('<!-- GUIDE_LIST -->', () => '<ul>' + list.join('') + '</ul>')
     .replace('<!-- GUIDE_STYLE -->', () => '<style>' + style + '</style>')
     .replace('<!-- GUIDE_SCRIPT -->', () => '<script>' + script + '</script>')
     .replace('SCRIPT_HASH', hash)

@@ -395,7 +395,7 @@ test('AI 연결에서 로컬 설정과 플러그인을 모드별로 분리하고
   assert.match(help, /Naver Mail Kit 첫 화면.*네이버 메일 연결/u);
   const practice = await menu('ko', '6', '1', '2', '5', '3', '5', '4', '0', '0');
   assert.match(practice, /Claude Desktop/);
-  assert.match(practice, /list_folders.*INBOX.*demo/u);
+  assert.match(practice, /어떤 메일이 왔는지 알려 줘.*오전 회의 일정.*연습 메일/u);
   assert.match(practice, /requires_local_import.*15분.*receive/u);
   assert.match(practice, /내 AI 연결.*MCP 주소.*OAuth/u);
   assert.doesNotMatch(practice, /사전 등록한 OAuth|Vercel은 자동 승인을 지원하지 않습니다/u);
@@ -422,7 +422,7 @@ test('AI 연결에서 로컬 설정과 플러그인을 모드별로 분리하고
     args: [join(home, 'cli.js'), 'stdio', '--naver', '--write'],
   });
   assert.match(personal, /NaverMail-Personal.zip/);
-  assert.match(personal, /list_folders.*INBOX.*naver/u);
+  assert.match(personal, /tell me what mail has arrived.*your own folders and recent mail/u);
   assert.match(
     personal,
     /pending_owner_approval.*Naver Mail Kit.*Review requests and undo.*Set AI auto-approval rules.*autoApprove: true/su,

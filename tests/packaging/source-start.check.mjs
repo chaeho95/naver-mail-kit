@@ -56,7 +56,8 @@ function project(t) {
     writeFileSync(file, data, { mode });
   };
   const local = (name) => join(source, name);
-  for (const file of ['start.sh', 'start.command', 'scripts', 'starter', ...guides])
+  const icons = ['web/favicon.ico', 'web/icon.svg'];
+  for (const file of ['start.sh', 'start.command', 'scripts', 'starter', ...icons, ...guides])
     cpSync(join(root, file), local(file), { recursive: true });
   for (const file of [
     'tsconfig.json',

@@ -10,7 +10,7 @@
 
 **Organize Naver Mail with ChatGPT, Claude or Gemini.**
 
-> Plan a move of delivery notices from INBOX to my existing Delivery folder. Leave other folders alone and wait for my approval.
+> Plan a move of delivery notices from my inbox to my existing Delivery folder. Leave other folders alone and wait for my approval.
 
 This is a single-user server that connects Naver Mail to your AI. Ask your AI to find or group messages. By default, it moves or sends mail only after you approve. The connection uses MCP, a standard that lets an AI use other services.
 
@@ -54,9 +54,9 @@ We checked the menu names on January 2, 2027, using each company's help pages an
 3. [Create a Naver app password and connect your mailbox](https://chaeho95.github.io/naver-mail-kit/#en/naver). Verify your email, register a passkey and save the recovery code. Then delete only the setup code (`NMAIL_SETUP_CODE`) from Vercel and redeploy. Keep the encryption key unchanged.
 4. On your server's "My AI connections" page, click "Copy MCP URL". Paste only that address into your AI's connection settings and [choose permissions](https://chaeho95.github.io/naver-mail-kit/#en/oauth). Keep keys and passwords out of AI chats.
 
-### 4. Start with your folder list
+### 4. Ask what mail has arrived
 
-Ask your AI to [show your folders](https://chaeho95.github.io/naver-mail-kit/#en/practice). You're connected if the result includes `naver` and `INBOX`.
+[Send your AI](https://chaeho95.github.io/naver-mail-kit/#en/practice) "Check my Naver mailbox and tell me what mail has arrived." You're connected if you see your own folders and recent mail.
 
 To move mail, change read status or send, select "Request moves, read status changes and sends" when you connect. Each request runs only after you [approve it on your server within 15 minutes](https://chaeho95.github.io/naver-mail-kit/#en/approval). **Leave automatic approval off while you try it out.**
 
@@ -66,11 +66,11 @@ To move mail, change read status or send, select "Request moves, read status cha
 2. Under "Background mail sorting" on your server, check the message count, "Source folders" and "Where mail will move". If you see folders you didn't ask for, click "Reject sorting plan".
 3. If the plan is right, click "Approve and start" before the deadline shown. Once you see "Running", you can close the chat. To stop, click "Stop sorting" on your server.
 
-Your server sorts by subject and any sender rules you specify. It doesn't move messages whose subject is masked, has 120 characters or more, or matches several categories. **It doesn't check message bodies for sensitive content.** You can't undo completed moves on this screen.
+Your server sorts by subject and any sender rules you specify. It doesn't move messages whose subject contains a code or a private topic such as a sign-in, a payment or health. The same applies if the subject has 120 characters or more or matches several categories. **It doesn't check message bodies for sensitive content.** You can't undo completed moves on this screen.
 
 ### 6. Automate your daily mail check
 
-Dots in ChatGPT, Claude Duet and tasks in Gemini start work on their own at a time you set. First ask for your folder list to check that the feature can use your server. Then send a prompt like this.
+Dots in ChatGPT, Claude Duet and tasks in Gemini start work on their own at a time you set. First ask what mail has arrived to check that the feature can use your server. Then send a prompt like this.
 
 > Every morning at 8, check the last 30 messages in my Naver Mail inbox using only their subjects. Tell me which unread ones seem to need a reply. Don't move or send anything.
 

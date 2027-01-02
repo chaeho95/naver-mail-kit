@@ -48,8 +48,8 @@ function missingAccess(access) {
 
 function introduction(available, access) {
   const example = t(
-    "prepare_sort로 받은메일함(INBOX)에서 배송 안내만 기존 '배송' 폴더로 옮길 계획을 만들어 줘. 다른 폴더는 건드리지 말고 내 승인을 기다려 줘.",
-    'Use prepare_sort to plan a move of delivery notices from INBOX to my existing Delivery folder. Leave other folders alone and wait for my approval.',
+    "받은메일함에서 배송 안내만 기존 '배송' 폴더로 옮길 계획을 만들어 줘. 다른 폴더는 건드리지 말고 내 승인을 기다려 줘.",
+    'Plan a move of delivery notices from my inbox to my existing Delivery folder. Leave other folders alone and wait for my approval.',
   );
   return stack(
     available ? access !== 'ready' && missingAccess(access) : unavailable(),
@@ -192,8 +192,8 @@ export function sortPanel(job, available, load, access = 'ready') {
           tag(
             'li',
             t(
-              '요청 전에 도착한 메일만 제목과 발신자 조건으로 분류합니다. 제목이 가려졌거나 여러 기준에 해당하면 옮기지 않습니다. 본문에 민감한 정보가 있는지는 검사하지 않습니다.',
-              'Sorting uses subjects and any sender rules. New arrivals, masked subjects and conflicting matches stay in place. The sorter does not check bodies for sensitive information.',
+              '요청 전에 도착한 메일만 제목과 발신자 조건으로 분류합니다. 제목이 로그인, 결제, 병원처럼 민감한 주제이거나 여러 기준에 해당하면 옮기지 않습니다. 본문에 민감한 정보가 있는지는 검사하지 않습니다.',
+              'Sorting uses subjects and any sender rules. New arrivals, private topics such as sign-ins, payments or health, and conflicting matches stay in place. The sorter does not check bodies for sensitive information.',
             ),
           ),
           tag(
