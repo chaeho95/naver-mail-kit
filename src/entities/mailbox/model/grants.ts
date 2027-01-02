@@ -18,7 +18,11 @@ export type Grant = Omit<Consent, 'state' | 'browser'> & {
   codeEnd: number;
   access?: string;
   accessEnd?: number;
+  // 새 토큰을 발급한 뒤에도 만료될 때까지 받아 주는 이전 액세스 토큰이다.
+  earlier?: { access: string; end: number }[];
   current?: string;
+  // 방금 교체한 갱신 토큰이다. 요청이 겹치거나 응답을 받지 못해 다시 보낸 경우에만 잠시 받아 준다.
+  replaced?: { refresh: string; end: number };
 };
 export type Grants = { pending?: Consent[]; active?: Grant[] };
 

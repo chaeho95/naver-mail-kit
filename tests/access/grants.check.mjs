@@ -137,7 +137,9 @@ test('인증 방식과 시크릿을 고정하고 받은 토큰으로 해당 연�
   }
 });
 
-test('갱신마다 기존 토큰을 교체하며 재사용과 소유자 연결 해제는 즉시 반영한다', async () => {
+test('갱신마다 갱신 토큰을 교체하며 재사용과 소유자 연결 해제는 즉시 반영한다', async (t) => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
   const { ctx, allow, exchange, refresh, session } = await fixture();
   const { code, id } = await allow(true);
   const first = await (await exchange(code)).json();
@@ -149,13 +151,15 @@ test('갱신마다 기존 토큰을 교체하며 재사용과 소유자 연결 �
   assert.equal((await refresh(first.refresh_token, { resource: origin })).status, 400);
   const second = await (await refresh(first.refresh_token)).json();
   assert.notEqual(first.refresh_token, second.refresh_token);
-  assert.equal(await access(ctx, 'Bearer ' + first.access_token), undefined);
-  assert.ok(await access(ctx, 'Bearer ' + second.access_token));
+  for (const { access_token } of [first, second])
+    assert.deepEqual(await access(ctx, 'Bearer ' + access_token), authorization);
   const other = await allow();
   const third = await (await exchange(other.code)).json();
+  now += 30000;
   assert.equal((await refresh(first.refresh_token)).status, 400);
   assert.equal((await refresh(second.refresh_token)).status, 400);
-  assert.equal(await access(ctx, 'Bearer ' + second.access_token), undefined);
+  for (const { access_token } of [first, second])
+    assert.equal(await access(ctx, 'Bearer ' + access_token), undefined);
   assert.equal(hasGrant(await ctx.vault.read(), id), false);
   const { connections, notices } = await manage(ctx, 'connections', {}, session);
   assert.deepEqual(connections, [{ id: other.id, client: 'Claude', scopes: ['mail:read'] }]);

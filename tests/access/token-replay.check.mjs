@@ -4,18 +4,90 @@ import { randomId } from '../../src/entities/mailbox/index.ts';
 import { access, manage } from '../../src/features/manage-access/index.ts';
 import { fixture, register, fake } from './oauth-fixture.mjs';
 
-test('동시 코드 교환과 갱신은 한 번만 성공하고 재사용된 연결을 닫는다', async () => {
-  const { ctx, allow, exchange, refresh } = await fixture();
+test('동시 코드 교환은 한 번만 성공하고 재사용된 연결을 닫는다', async () => {
+  const { ctx, allow, exchange } = await fixture();
   const { code } = await allow();
   const codes = await Promise.all([exchange(code), exchange(code)]);
   assert.deepEqual(codes.map((r) => r.status).sort(), [200, 400]);
   const first = await codes.find((r) => r.ok).json();
   assert.equal(await access(ctx, 'Bearer ' + first.access_token), undefined);
-  const { refresh_token } = await (await exchange((await allow()).code)).json();
-  const refreshed = await Promise.all([refresh(refresh_token), refresh(refresh_token)]);
-  assert.deepEqual(refreshed.map((r) => r.status).sort(), [200, 400]);
-  const second = await refreshed.find((r) => r.ok).json();
-  assert.equal(await access(ctx, 'Bearer ' + second.access_token), undefined);
+});
+
+// AI 회사는 여러 서버에서 같은 연결을 쓴다. 한쪽이 토큰을 새로 받아도 다른 쪽 요청이 끊기면 안 된다.
+test('새 토큰을 받아도 이전 액세스 토큰은 15분 동안 쓸 수 있고 연결을 끊으면 모두 막힌다', async (t) => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const { ctx, session, allow, exchange, refresh } = await fixture();
+  const { code, id } = await allow(true);
+  const issued = [await (await exchange(code)).json()];
+  const usable = async () =>
+    (
+      await Promise.all(issued.map(({ access_token }) => access(ctx, 'Bearer ' + access_token)))
+    ).map(Boolean);
+  for (let i = 0; i < 3; i++) {
+    now += 120000;
+    issued.push(await (await refresh(issued.at(-1).refresh_token)).json());
+  }
+  assert.deepEqual(await usable(), [true, true, true, true]);
+  now += 540000;
+  assert.deepEqual(await usable(), [false, true, true, true]);
+  now += 240000;
+  assert.deepEqual(await usable(), [false, false, false, true]);
+  issued.push(await (await refresh(issued.at(-1).refresh_token)).json());
+  assert.deepEqual(await usable(), [false, false, false, true, true]);
+  await ctx.vault.change((s) => {
+    s.owner.session.end = now + 900000;
+  });
+  await manage(ctx, 'disconnect', { id }, session);
+  assert.deepEqual(await usable(), Array(5).fill(false));
+});
+
+test('이전 액세스 토큰은 최근 16개까지만 받고 저장소에는 해시값만 남긴다', async () => {
+  const { ctx, allow, exchange, refresh } = await fixture();
+  const issued = [await (await exchange((await allow()).code)).json()];
+  for (let i = 0; i < 20; i++)
+    issued.push(await (await refresh(issued.at(-1).refresh_token)).json());
+  const usable = [];
+  for (const { access_token } of issued)
+    usable.push(Boolean(await access(ctx, 'Bearer ' + access_token)));
+  assert.deepEqual(usable, [...Array(4).fill(false), ...Array(17).fill(true)]);
+  const saved = JSON.stringify(await ctx.vault.read());
+  for (const { access_token, refresh_token } of issued)
+    for (const value of [access_token, refresh_token]) {
+      assert.ok(!saved.includes(value));
+      assert.ok(!saved.includes(value.split('.')[2]));
+    }
+});
+
+test('겹치거나 응답을 받지 못해 다시 보낸 갱신은 30초 동안 같은 갱신 토큰으로 이어 준다', async (t) => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
+  const notices = [];
+  const { ctx, allow, exchange, refresh } = await fixture({}, async (_, letter) => {
+    notices.push(letter);
+  });
+  const first = await (await exchange((await allow()).code)).json();
+  const together = await Promise.all([1, 2, 3].map(() => refresh(first.refresh_token)));
+  assert.deepEqual(
+    together.map((r) => r.status),
+    [200, 200, 200],
+  );
+  const tokens = await Promise.all(together.map((r) => r.json()));
+  now += 29999;
+  tokens.push(await (await refresh(first.refresh_token)).json());
+  assert.equal(new Set(tokens.map((r) => r.refresh_token)).size, 1);
+  assert.equal(new Set(tokens.map((r) => r.access_token)).size, 4);
+  for (const { access_token } of [first, ...tokens])
+    assert.ok(await access(ctx, 'Bearer ' + access_token));
+  const next = await (await refresh(tokens[0].refresh_token)).json();
+  assert.notEqual(next.refresh_token, tokens[0].refresh_token);
+  assert.deepEqual(notices, []);
+  // 두 번 전에 쓴 토큰은 30초가 지나지 않았어도 재사용으로 본다.
+  assert.equal((await refresh(first.refresh_token)).status, 400);
+  for (const { access_token } of [first, ...tokens, next])
+    assert.equal(await access(ctx, 'Bearer ' + access_token), undefined);
+  assert.equal((await refresh(next.refresh_token)).status, 400);
+  assert.equal(notices.length, 1);
 });
 
 test('대기와 연결 수에 상한을 적용하고 만료 또는 해제한 자리를 다시 쓴다', async (t) => {
@@ -37,7 +109,9 @@ test('대기와 연결 수에 상한을 적용하고 만료 또는 해제한 자
   assert.ok((await act('allow')).redirect);
 });
 
-test('인가 코드와 갱신 토큰 재사용 시 먼저 권한을 폐기하고 본인에게 한 번만 알린다', async () => {
+test('인가 코드와 갱신 토큰 재사용 시 먼저 권한을 폐기하고 본인에게 한 번만 알린다', async (t) => {
+  let now = Date.now();
+  t.mock.method(Date, 'now', () => now);
   for (const kind of ['code', 'refresh']) {
     const attempts = [];
     const notify = async (account, letter) => {
@@ -53,6 +127,7 @@ test('인가 코드와 갱신 토큰 재사용 시 먼저 권한을 폐기하고
     assert.equal((await refresh(issued.refresh_token, { client_id: wrongId })).status, 400);
     assert.ok(await access(ctx, 'Bearer ' + current.access_token));
     assert.equal(attempts.length, 0);
+    now += 30000;
     const replay = () => (kind === 'code' ? exchange(code) : refresh(issued.refresh_token));
     for (const response of await Promise.all([replay(), replay()])) {
       assert.equal(response.status, 400);

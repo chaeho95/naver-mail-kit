@@ -45,8 +45,8 @@ function authenticate(ctx: Context, request: Request, p: URLSearchParams) {
 
 // 서명으로 위조 토큰을 저장소 조회 전에 거부한다. 유효한 과거 갱신 토큰이 다시 도착하면
 // 재사용 목록을 영구 보관하지 않고도 해당 연결 하나의 모든 권한을 폐기할 수 있다.
-export function issue(ctx: Context, kind: 'a' | 'r' | 'c', id: string) {
-  const payload = [kind, id, randomId()].join('.');
+export function issue(ctx: Context, kind: 'a' | 'r' | 'c', id: string, nonce = randomId()) {
+  const payload = [kind, id, nonce].join('.');
   return payload + '.' + ctx.sign('token:' + ctx.origin + ':' + payload);
 }
 function tokenId(ctx: Context, token: string, kind?: 'a' | 'r' | 'c') {
@@ -63,13 +63,29 @@ function tokenId(ctx: Context, token: string, kind?: 'a' | 'r' | 'c') {
     return;
   if (equal(mac, ctx.sign('token:' + ctx.origin + ':' + [type, id, nonce].join('.')))) return id;
 }
-function mint(ctx: Context, grant: Grant, now: number) {
+
+// AI 회사는 여러 서버에서 연결 하나를 함께 쓴다. 한 서버가 토큰을 새로 받아도 다른 서버는 이전 토큰으로
+// 접속한다. 그래서 이전 액세스 토큰도 만료될 때까지 받아 준다. 연결을 해제하면 모두 바로 막힌다.
+const earlierLimit = 16;
+const reuseWindow = 30_000;
+function mint(ctx: Context, grant: Grant, now: number, used?: string) {
+  if (grant.access && grant.accessEnd)
+    grant.earlier = [...(grant.earlier ?? []), { access: grant.access, end: grant.accessEnd }]
+      .filter((item) => item.end > now)
+      .slice(-earlierLimit);
   const access_token = issue(ctx, 'a', grant.id);
   grant.access = digest(access_token);
   grant.accessEnd = Math.min(grant.expires, now + accessLife * 1000);
-  const refresh_token = grant.refresh ? issue(ctx, 'r', grant.id) : undefined;
-  if (refresh_token) grant.current = digest(refresh_token);
-  else grant.expires = grant.accessEnd;
+  // 다음 갱신 토큰은 서버 키로 정한다. 같은 요청이 겹쳐도 같은 값을 주므로 연결이 둘로 갈라지지 않는다.
+  const refresh_token = grant.refresh
+    ? issue(ctx, 'r', grant.id, used && ctx.sign('next:' + used))
+    : undefined;
+  if (refresh_token) {
+    const next = digest(refresh_token);
+    if (used && next !== grant.current)
+      grant.replaced = { refresh: digest(used), end: now + reuseWindow };
+    grant.current = next;
+  } else grant.expires = grant.accessEnd;
   return {
     access_token,
     token_type: 'Bearer',
@@ -139,10 +155,12 @@ export async function token(
         !equal(grant.challenge, digest(verifier)))
     )
       return;
+    const { current, replaced } = grant;
     if (
       type === 'authorization_code'
         ? grant.access !== undefined
-        : !grant.current || !equal(grant.current, digest(refresh))
+        : !(current && equal(current, digest(refresh))) &&
+          !(replaced && replaced.end > now && equal(replaced.refresh, digest(refresh)))
     ) {
       state.grants.active = active.filter((item) => item !== grant);
       clearGrant(state, grant.id);
@@ -153,7 +171,7 @@ export async function token(
       const requested = parseScopes(p.get('scope'), grant.scopes);
       if (!requested || requested.length !== grant.scopes.length) return 'invalid_scope';
     }
-    return mint(ctx, grant, now);
+    return mint(ctx, grant, now, type === 'refresh_token' ? refresh : undefined);
   });
   if (task && notify) await deliverNotice(ctx, task, notify);
   if (result === 'invalid_scope') return error(result);
@@ -170,13 +188,12 @@ export async function access(ctx: Context, authorization: string) {
   const now = Date.now();
   if (
     grant &&
-    grant.access &&
-    grant.accessEnd &&
-    grant.accessEnd > now &&
     grant.expires > now &&
     grant.resource === resource(ctx.origin) &&
     grant.scopes.includes(readScope) &&
-    equal(grant.access, digest(value))
+    [{ access: grant.access, end: grant.accessEnd }, ...(grant.earlier ?? [])].some(
+      (item) => item.access && item.end && item.end > now && equal(item.access, digest(value)),
+    )
   ) {
     const account = credentials(state);
     if (account) return { id, scopes: grant.scopes, credentials: account };
