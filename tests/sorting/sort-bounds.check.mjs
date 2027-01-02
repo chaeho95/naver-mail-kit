@@ -96,7 +96,21 @@ test('한 연결에서 LIST로 원본의 UIDNEXT를 고정하고 민감한 이�
   assert.deepEqual(calls.list.calls[0].arguments, [
     { statusQuery: { messages: true, uidNext: true, uidValidity: true } },
   ]);
-  for (const name of ['없음', '보낸메일함', '별칭/과거', '계좌', '선택 불가', '중요 별칭']) {
+  // 민감한 이름의 폴더는 전체 정리에서 빠지지만 이름을 직접 지정하면 정리할 수 있다.
+  for (const name of ['계좌', '로그인 정보'])
+    assert.deepEqual(
+      (await snapshotMail(account, [name], [name])).map(({ folder }) => folder),
+      [name],
+    );
+  for (const name of [
+    '없음',
+    '보낸메일함',
+    '별칭/과거',
+    'fixture',
+    '[민감 정보 보호]',
+    '선택 불가',
+    '중요 별칭',
+  ]) {
     await assert.rejects(snapshotMail(account, [name]));
     await assert.rejects(snapshotMail(account, ['INBOX'], [name]));
   }

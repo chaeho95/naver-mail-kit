@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { folder } from '../../entities/mailbox/index.ts';
+import { folder, isPrivate } from '../../entities/mailbox/index.ts';
 
 export type Category = 'work' | 'delivery' | 'promotion' | 'review';
 const domain = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
@@ -44,7 +44,7 @@ export function subjectCategories(s: string) {
 }
 export const isNewsletter = (s: string) => /뉴스레터|\bnewsletter\b/iu.test(s);
 export function suggest(s: string, sender?: string, rules: Input['rules'] = []): Category {
-  if (s === '[민감 정보 보호]') return 'review';
+  if (isPrivate(s)) return 'review';
   const categories: Set<Category> = subjectCategories(s);
   if (isNewsletter(s)) categories.add('promotion');
   // Header addresses are unverified. They may suggest a category, never a permission.

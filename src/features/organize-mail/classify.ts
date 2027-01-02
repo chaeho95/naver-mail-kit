@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { SortRule, SortCategory } from '../../entities/mailbox/index.ts';
+import { type SortRule, type SortCategory, isPrivate } from '../../entities/mailbox/index.ts';
 import { subjectCategories, isNewsletter } from './preview.ts';
 
 const address = z.email().max(254);
@@ -8,7 +8,7 @@ export function classify(
   sender: string | undefined,
   rules: SortRule[],
 ): SortCategory {
-  if (subject === '[민감 정보 보호]') return 'review';
+  if (isPrivate(subject)) return 'review';
   const choices: Set<SortCategory> = subjectCategories(subject);
   if (isNewsletter(subject)) choices.add('newsletter');
   if (/주문|쇼핑|구매|반품|장바구니|\b(order|shopping|purchase|returns?)\b/iu.test(subject))

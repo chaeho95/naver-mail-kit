@@ -1,4 +1,4 @@
-import type { Action } from '../../../entities/mailbox/index.ts';
+import { type Action, HIDDEN } from '../../../entities/mailbox/index.ts';
 import { type State, approvals, credentials } from '../../../features/local-mail/index.ts';
 import { Usage } from '../../../shared/lib/usage.ts';
 import { type User, type Ask, type Language, translate, clean, say, choice } from '../prompts.ts';
@@ -16,18 +16,14 @@ export function mailboxContext(state: State, user: User, ask: Ask, language: Lan
     ['합성 발송 기록입니다.', 'This is a practice record.'],
     ['내일 오전 열 시에 회의실에서 만나요.', 'See you in the meeting room at ten tomorrow.'],
     ['합성 메일 예시입니다.', 'This is a sample email.'],
-    ['로그인 인증번호 123456', '[Hidden for privacy]'],
+    ['로그인 인증번호 ' + HIDDEN, 'Sign-in code ' + HIDDEN],
     ['업무', 'Work'],
   ]);
   const example = (s: string) =>
     clean(
       language === 'ko'
         ? s
-        : s === '[민감 정보 보호]'
-          ? '[Hidden for privacy]'
-          : user
-            ? s
-            : (examples.get(s) ?? s),
+        : (user ? s : (examples.get(s) ?? s)).replaceAll(HIDDEN, '[Hidden for privacy]'),
     );
   const owner = user?.id ?? 'demo';
   const queue = approvals(state, owner);

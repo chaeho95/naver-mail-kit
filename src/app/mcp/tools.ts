@@ -28,6 +28,8 @@ type Workflow =
       page(args: Parameters<typeof organize>[2]): Promise<object>;
     };
 export type { Workflow };
+export const hiddenNote =
+  ' 인증번호와 비밀번호 같은 값만 [민감 정보 보호]로 바뀝니다. Only values such as codes, passwords and card numbers are replaced with [민감 정보 보호].';
 export function registerActions(
   mcp: McpServer,
   user: Credentials,
@@ -160,7 +162,8 @@ export function registerActions(
   tool(
     'get_message',
     { ref: reference },
-    '선택한 메일의 평문 본문 일부를 읽습니다. 첨부와 HTML은 제외합니다. Read a plain text excerpt without attachments or HTML. Only call when the user asks to read content. Never open bodies for a list or subject-only request.',
+    '선택한 메일의 평문 본문 일부를 읽습니다. 첨부와 HTML은 제외합니다. Read a plain text excerpt without attachments or HTML. Only call when the user asks to read content. Never open bodies for a list or subject-only request.' +
+      hiddenNote,
     async ({ ref }) => {
       return getMessage(user, state, ref);
     },

@@ -6,6 +6,7 @@ import {
   type Context,
   type sendMail,
 } from '../../entities/mailbox/index.ts';
+import { renderEmail } from '../../shared/ui/email.ts';
 
 const day = 86400000;
 const minute = 60000;
@@ -64,46 +65,139 @@ export function reserveNotice(
 function description({ kind, detail }: NoticeTask) {
   switch (kind) {
     case 'installed':
-      return '네이버 메일 확인과 최초 패스키 등록을 마쳤습니다. 아직 AI에 메일 접근 권한을 주지 않았습니다.\nSetup and passkey registration completed. No AI access was granted by setup.';
+      return {
+        title: '설치를 마쳤습니다',
+        lines: [
+          '네이버 메일 확인과 패스키 등록이 끝났습니다. 아직 어떤 AI도 내 메일을 볼 수 없습니다.',
+          "내 서버의 '내 AI 연결' 메뉴에서 사용할 AI를 연결하세요.",
+        ],
+        english: {
+          title: 'Setup is complete',
+          lines: [
+            "Your Naver Mail and passkey are registered. No AI can read your mail yet. Open 'My AI' on your server to connect one.",
+          ],
+        },
+      };
     case 'recovered':
-      return '패스키가 교체되었고 기존 세션과 AI 연결이 해제되었습니다.\nPasskey replaced. Previous sessions and AI connections were revoked.';
+      return {
+        title: '패스키를 새로 등록했습니다',
+        lines: [
+          '이전 패스키와 로그인은 더 이상 쓸 수 없습니다. AI 연결도 모두 해제됐으니 사용할 AI를 다시 연결하세요.',
+        ],
+        english: {
+          title: 'New passkey registered',
+          lines: [
+            'Your previous passkey and sign-ins no longer work. All AI connections were removed, so connect your AI again.',
+          ],
+        },
+      };
     case 'access':
-      return '5분 이내에 인증이 5회 거부되었습니다. 접근 성공을 의미하지 않습니다.\nFive authentication attempts were rejected within five minutes. This does not indicate a successful sign-in.';
+      return {
+        urgent: true,
+        title: '인증 시도가 여러 번 거절됐습니다',
+        lines: [
+          '5분 안에 인증이 5회 실패해 모두 차단했습니다. 누군가 로그인에 성공했다는 뜻은 아닙니다.',
+          '코드를 잘못 입력했거나 연결이 해제된 AI가 다시 접속하려 할 때도 이 알림이 옵니다.',
+        ],
+        english: {
+          title: 'Repeated sign-in attempts were rejected',
+          lines: [
+            'Five attempts failed within five minutes and all were blocked. This does not mean anyone signed in. A mistyped code or a disconnected AI can also cause this.',
+          ],
+        },
+      };
     case 'policy':
-      return 'AI 자동 승인 설정이 변경되었습니다. 직접 설정하지 않았다면 바로 연결을 해제하세요.\nAn automatic approval rule changed. Disconnect the AI if this was unexpected.';
+      return {
+        title: '자동 승인 설정이 바뀌었습니다',
+        lines: ["켜져 있는지와 허용 범위는 내 서버의 '내 AI 연결' 메뉴에서 확인하세요."],
+        english: {
+          title: 'Automatic approval settings changed',
+          lines: ["Open 'My AI' on your server to check whether it is on and what it allows."],
+        },
+      };
     case 'replay':
-      return '이미 사용한 인가 코드 또는 갱신 토큰이 다시 제출되어 해당 AI 연결을 차단했습니다. 중복 요청이 원인일 수도 있습니다.\nA previously used authorization code or refresh token was presented. This connection was revoked. Duplicate requests can also cause this.';
+      return {
+        urgent: true,
+        title: 'AI 연결 하나를 차단했습니다',
+        lines: [
+          '한 번만 쓸 수 있는 인증 정보가 다시 제출돼 그 AI의 연결을 끊었습니다. AI가 같은 요청을 두 번 보냈을 때도 생깁니다.',
+          '계속 쓰려면 AI를 다시 연결하세요.',
+        ],
+        english: {
+          title: 'One AI connection was blocked',
+          lines: [
+            'Sign-in data that works only once was submitted again, so that connection was revoked. A duplicate request can also cause this. Connect the AI again to keep using it.',
+          ],
+        },
+      };
     case 'connected': {
       const name =
         detail && ['ChatGPT', 'Claude', 'Gemini'].includes(detail.client) ? detail.client : 'AI';
-      return (
-        name +
-        ' 연결을 허용했습니다. / Connection approved for ' +
-        name +
-        '.\n' +
-        (detail?.prepare ? '조회 및 변경 요청 / Read and request changes' : '조회 / Read')
-      );
+      return {
+        title: name + ' 연결을 허용했습니다',
+        lines: detail?.prepare
+          ? [
+              name + '가 메일을 조회하고 변경이나 발송을 요청할 수 있습니다.',
+              '자동 승인을 켜기 전에는 내 서버에서 승인한 요청만 실행합니다.',
+            ]
+          : [name + '가 메일을 조회할 수 있습니다. 변경이나 발송은 요청할 수 없습니다.'],
+        facts: [
+          ['AI', name],
+          ['권한', detail?.prepare ? '메일 조회와 이동, 읽음 변경, 발송 요청' : '메일 조회'],
+        ] as [string, string][],
+        english: {
+          title: name + ' is connected',
+          lines: [
+            detail?.prepare
+              ? name +
+                ' can read your mail and request changes or sends. Until you turn on automatic approval, only requests you approve on your server will run.'
+              : name + ' can read your mail. It cannot request changes or sends.',
+          ],
+        },
+      };
     }
   }
+}
+function compose(task: NoticeTask) {
+  const { english, facts = [], ...message } = description(task);
+  const when = new Intl.DateTimeFormat('ko-KR', {
+    timeZone: 'Asia/Seoul',
+    dateStyle: 'medium',
+    timeStyle: 'medium',
+  }).format(task.at);
+  return renderEmail({
+    ...message,
+    label: '보안 알림',
+    facts: [...facts, ['시각', when + ' (KST)']],
+    care: {
+      title: '내가 한 일이 아니라면',
+      lines: [
+        '즐겨찾기로 내 서버를 열어 모르는 AI의 연결을 해제하세요. 네이버에서 이 서버의 앱 비밀번호를 삭제하면 메일 접근이 모두 끊깁니다.',
+        '인증번호와 복구 코드는 누구에게도 알려 주지 마세요.',
+      ],
+    },
+    english: {
+      ...english,
+      lines: [
+        ...english.lines,
+        'If this was not you, open your server from your bookmark and disconnect any AI you do not recognize. Deleting the app password in Naver stops all mail access through this server. Keep verification and recovery codes private.',
+      ],
+    },
+  });
 }
 export async function deliverNotice(ctx: Context, task: NoticeTask, send: typeof sendMail) {
   let delivery: 'sent' | 'failed' = 'failed';
   try {
-    const when = new Intl.DateTimeFormat('ko-KR', {
-      timeZone: 'Asia/Seoul',
-      dateStyle: 'medium',
-      timeStyle: 'medium',
-    }).format(task.at);
-    await send(task.account, {
-      to: task.account.login + '@naver.com',
-      subject: '[Naver Mail Kit] 보안 알림 - ' + subject[task.kind],
-      text: [
-        when + ' (KST)',
-        description(task),
-        '본인의 활동이 아니라면 즐겨찾기에서 서버를 직접 열어 AI 연결을 확인하고 필요한 경우 네이버 앱 비밀번호를 폐기하세요. 인증번호와 복구 코드는 공유하지 마세요.',
-        'If unexpected, open your bookmarked site, review connected apps and revoke the Naver app password if needed. Keep verification and recovery codes private.',
-      ].join('\n\n'),
-    });
+    const { text, html } = compose(task);
+    await send(
+      task.account,
+      {
+        to: task.account.login + '@naver.com',
+        subject: '[Naver Mail Kit] 보안 알림 - ' + subject[task.kind],
+        text,
+      },
+      html,
+    );
     delivery = 'sent';
   } catch {
     // SMTP may have accepted the message even if the response was lost. Never retry.

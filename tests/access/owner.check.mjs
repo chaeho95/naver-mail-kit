@@ -107,9 +107,9 @@ function fixture() {
     password: account.password,
     setup: ctx.setup,
   };
-  const send = async (user, mail) => {
+  const send = async (user, mail, html) => {
     assert.deepEqual(user, account);
-    mailbox.push(mail);
+    mailbox.push({ ...mail, html });
   };
   const inspect = async (user, op) => {
     assert.deepEqual(user, account);
@@ -183,6 +183,9 @@ test('소유자만 본인 네이버 주소로 인증 메일 한 통을 보낼 �
   assert.match(mailbox[0].subject, /인증/);
   assert.doesNotMatch(mailbox[0].subject, /\d/);
   assert.match(code(), /^\d{6}$/);
+  // 화면에도 같은 번호를 한 번만 보여 준다. 메일 목록의 미리보기 문장에는 번호가 없다.
+  assert.equal(mailbox[0].html.split(code()).length, 2);
+  assert.doesNotMatch(mailbox[0].html.match(/display:none[^>]*>([^<]+)</)[1], /\d{6}/);
   assert.deepEqual(first.body, { stage: 'verify' });
   const state = await ctx.vault.read();
   assert.equal(credentials(state), null);

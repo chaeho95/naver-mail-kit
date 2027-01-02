@@ -26,10 +26,10 @@ async function fixture(active = true) {
       };
     });
   const notices = [];
-  const send = async (user, mail) => {
+  const send = async (user, mail, html) => {
     assert.deepEqual(user, account);
     validateLetter(mail);
-    notices.push(mail);
+    notices.push({ ...mail, html });
   };
   const mcp = cloudHandler(env, ctx, send),
     web = webHandler(env, ctx, undefined, send);
@@ -126,6 +126,31 @@ test('5분 이동 구간, 동시 알림, 30분 중복 억제와 하루 한도를
   assert.deepEqual(recentNotices(await ctx.vault.read()), []);
   for (let i = 0; i < 5; i++) await reject();
   assert.equal(notices.length, 6);
+});
+
+test('보안 알림은 종류마다 제목과 할 일을 알리고 서버 주소나 계정 정보를 넣지 않는다', async () => {
+  const { ctx, send, notices } = await fixture();
+  const kinds = [
+    ['installed', /설치를 마쳤습니다/],
+    ['recovered', /패스키를 새로 등록했습니다/],
+    ['policy', /자동 승인 설정이 바뀌었습니다/],
+    ['access', /인증 시도가 여러 번 거절됐습니다/],
+    ['replay', /AI 연결 하나를 차단했습니다/],
+    ['connected', /Claude 연결을 허용했습니다[\s\S]+권한: 메일 조회\n/, false],
+    ['connected', /Claude 연결을 허용했습니다[\s\S]+권한: 메일 조회와 이동/, true],
+  ];
+  for (const [kind, message, prepare] of kinds) {
+    const detail = { client: 'Claude', prepare };
+    const task = await ctx.vault.change((s) => reserveNotice(s, kind, detail));
+    assert.equal(await deliverNotice(ctx, task, send), 'sent');
+    const { subject, text, html } = notices.at(-1);
+    assert.match(subject, /^\[Naver Mail Kit\] 보안 알림 - /);
+    assert.match(text, message);
+    assert.match(text, /\(KST\)[\s\S]+내가 한 일이 아니라면[\s\S]+If this was not you/);
+    assert.equal(html.includes('확인 필요'), ['access', 'replay'].includes(kind));
+    for (const value of [account.login, account.password, origin, 'vercel.app'])
+      assert.ok(!(text + html).includes(value), kind);
+  }
 });
 
 test('보안 알림 목록은 최신 8건의 최소 정보만 노출하며 외부 이름을 메일에 반영하지 않는다', async () => {

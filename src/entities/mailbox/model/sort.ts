@@ -49,7 +49,7 @@ export const sortFields = {
     .max(30)
     .optional()
     .describe(
-      'Exact sender or domain hints. Conflicts and masked subjects stay in place. Bodies are not inspected.',
+      'Exact sender or domain hints. Conflicts and private topics such as payments, sign-ins or health stay in place. Bodies are not inspected.',
     ),
 };
 export const sortInputSchema = z.strictObject(sortFields);

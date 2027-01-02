@@ -8,7 +8,7 @@ export {
 export { selectMail, pageMail } from './api/imap/list.ts';
 export { inspectMail, changeMail, messageText } from './api/imap/message.ts';
 export { snapshotMail } from './api/imap/snapshot.ts';
-export { label, type Credentials, readMail, recentRange } from './api/read.ts';
+export { readMail, recentRange } from './api/read.ts';
 export { sendMail, letterFields, validateLetter } from './api/smtp.ts';
 export { configuration, builtIn } from './api/vault/config.ts';
 export { memoryVault } from './api/vault/memory.ts';
@@ -16,10 +16,17 @@ export { redisVault } from './api/vault/redis.ts';
 export { schema, type Action, type MailRef } from './model/action.ts';
 export type { Checkpoint } from './model/checkpoint.ts';
 export { readScope, prepareScope, prune, type Grant } from './model/grants.ts';
-export type { Owner, OwnerAccount, Pending, PasskeyRecord } from './model/owner-record.ts';
+export type {
+  Credentials,
+  Owner,
+  OwnerAccount,
+  Pending,
+  PasskeyRecord,
+} from './model/owner-record.ts';
 export { validSession, tokenPattern, credentials, requireOwner } from './model/owner.ts';
 export { hasGrant } from './model/permission.ts';
 export { policyFields, claimFields } from './model/policy.ts';
+export { HIDDEN, label, excerpt, isPrivate } from './model/privacy.ts';
 export { savedPages, clearGrant, canRead, validCheckpoint } from './model/progress.ts';
 export {
   policyFor,

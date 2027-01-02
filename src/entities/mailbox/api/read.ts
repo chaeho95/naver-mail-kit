@@ -1,6 +1,8 @@
 import { type StatusObject, type FetchMessageObject, ImapFlow } from 'imapflow';
+import type { Credentials } from '../model/owner-record.ts';
+import { HIDDEN, label } from '../model/privacy.ts';
+import { type Account, connection } from './imap/session.ts';
 
-export type Credentials = { login: string; password: string } | null;
 type MailTool = 'list_folders' | 'recent_messages';
 type FolderRow = {
   path: string;
@@ -19,41 +21,9 @@ type RecentMessages = {
 type MailData = FolderList | RecentMessages;
 
 const FOLDER_LIMIT = 100;
-const HIDDEN = '[민감 정보 보호]';
-
-// 제목과 폴더 이름은 신뢰하지 않는 외부 데이터다. 의심되면 일부가 아닌 전체를 가린다.
-const sensitive = [
-  /인증|일회용|보안|로그인|비밀번호|비번|복구|재설정|본인확인|승인번호|개인정보|주민등록/u,
-  /결제|계좌|입금|출금|카드|급여|세금|대출|은행|송금|보험|의료|검진|진료|처방|병원|진단/u,
-  /otp|2fa|mfa|pass(word|code|key)|verif|authenticat|security|signin|login|recover|reset|accesscode|\b(code|pin|token)\b/iu,
-  /bank|payment|invoice|medical|health|salary|payroll|https?:|www\.|@/iu,
-  /(?:\p{N}[\s.-]*){4}|\b(?=[a-zA-Z\d]{5,}\b)(?=[a-zA-Z\d]*\d)[a-zA-Z\d]+\b|\b[A-Z]{6,8}\b/u,
-];
-
-export function label(value: unknown, credentials: Credentials): string {
-  if (typeof value !== 'string') return '';
-  if (value.length > 1024) return HIDDEN;
-  const text = value
-    .normalize('NFKC')
-    .replace(/[\p{Cf}\p{Cs}]/gu, '')
-    .replace(/[\p{Cc}\s]+/gu, ' ')
-    .trim();
-  const compact = text.replace(/[\s._-]/gu, '').toLowerCase();
-  if (sensitive.some((pattern) => pattern.test(text) || pattern.test(compact))) return HIDDEN;
-  if (
-    credentials &&
-    [credentials.login, credentials.password].some((secret) =>
-      compact.includes(
-        secret
-          .normalize('NFKC')
-          .replace(/[\s._-]/gu, '')
-          .toLowerCase(),
-      ),
-    )
-  )
-    return HIDDEN;
-  return Array.from(text).slice(0, 120).join('');
-}
+// 네이버는 폴더마다 메일 수를 따로 물어야 해서 폴더가 많으면 오래 걸린다. 그때만 연결을 나눠 함께 센다.
+const MANY_FOLDERS = 15;
+const EXTRA_CONNECTIONS = 3;
 
 function count(value: unknown): number | null {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
@@ -73,6 +43,40 @@ export function recentRange(exists: number, limit = 5): string | null {
   return `${Math.max(1, exists - limit + 1)}:${exists}`;
 }
 
+const selectable = (row: FolderRow) => !row.flags?.has('\\Noselect');
+
+async function countMessages(client: ImapFlow, credentials: Account, rows: readonly FolderRow[]) {
+  const waiting: FolderRow[] = [];
+  for (const row of rows) {
+    if (waiting.length === FOLDER_LIMIT) break;
+    if (selectable(row) && !row.flags?.has('\\NonExistent')) waiting.push(row);
+  }
+  const lane = async (worker: ImapFlow) => {
+    for (let row = waiting.shift(); row; row = waiting.shift()) {
+      const status = await worker
+        .status(row.path, { messages: true, unseen: true })
+        .catch(() => false as const);
+      if (status) row.status = status;
+      else if (!worker.usable) {
+        // 연결이 끊겼다면 이 폴더는 남은 연결이 센다.
+        waiting.unshift(row);
+        throw new Error();
+      }
+    }
+  };
+  const extra = Array.from({ length: waiting.length > MANY_FOLDERS ? EXTRA_CONNECTIONS : 0 }, () =>
+    connection(credentials, true, lane).catch(() => {}),
+  );
+  try {
+    await lane(client);
+    await Promise.all(extra);
+    await lane(client);
+  } finally {
+    // 기본 연결이 끊기면 추가 연결도 하던 폴더까지만 세고 끝낸다.
+    waiting.length = 0;
+  }
+}
+
 function folderList(
   rows: readonly FolderRow[],
   credentials: Credentials = null,
@@ -80,7 +84,7 @@ function folderList(
 ): FolderList {
   const folders: FolderList['folders'] = [];
   for (const row of rows) {
-    if (row.flags?.has('\\Noselect')) continue;
+    if (!selectable(row)) continue;
     if (folders.length === FOLDER_LIMIT) return { folders, truncated: true };
     const name = label(row.path, credentials);
     // 메뉴에서 표시용 이름을 실제 IMAP 경로로 잘못 쓰지 않는다.
@@ -134,14 +138,15 @@ function demo(name: MailTool, limit: number): MailData {
 
 async function query(
   client: ImapFlow,
-  credentials: NonNullable<Credentials>,
+  credentials: Account,
   name: MailTool,
   limit: number,
   exactNames: boolean,
 ): Promise<MailData> {
   await client.connect();
   if (name === 'list_folders') {
-    const rows = await client.list({ statusQuery: { messages: true, unseen: true } });
+    const rows: FolderRow[] = await client.list();
+    await countMessages(client, credentials, rows);
     return folderList(rows, credentials, exactNames);
   }
   // 매 호출은 전용 연결을 쓴다. EXAMINE으로 열고 본문이나 첨부파일은 요청하지 않는다.

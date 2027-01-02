@@ -1,5 +1,4 @@
-import type { Credentials } from '../api/read.ts';
-
+export type Credentials = { login: string; password: string } | null;
 export type OwnerAccount = NonNullable<Credentials>;
 export type Session = { token: string; end: number };
 type Challenge = { challenge: string; end: number };

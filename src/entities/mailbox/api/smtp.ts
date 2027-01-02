@@ -1,7 +1,7 @@
 import nodemailer from 'nodemailer';
 import type { SMTPTransportOptions } from 'nodemailer';
 import { z } from 'zod';
-import type { Credentials } from './read.ts';
+import type { Credentials } from '../model/owner-record.ts';
 
 export type Letter = { to: string; subject: string; text: string };
 
@@ -65,6 +65,8 @@ export function validateLetter(letter: Letter): void {
 export async function sendMail(
   credentials: NonNullable<Credentials>,
   letter: Letter,
+  // 서버가 직접 만든 안내 메일에만 쓴다. AI나 사용자가 쓴 편지는 승인한 글자 그대로 보낸다.
+  html?: string,
 ): Promise<void> {
   const { to, subject, text } = checkedLetter(letter);
   const login = credentials?.login;
@@ -109,6 +111,7 @@ export async function sendMail(
         envelope: { from, to: [to] },
         subject,
         text,
+        ...(html !== undefined && { html }),
         signal: AbortSignal.timeout(20_000),
       });
       if (

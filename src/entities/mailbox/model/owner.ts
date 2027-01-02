@@ -1,5 +1,4 @@
-import type { Credentials } from '../api/read.ts';
-import type { Session } from './owner-record.ts';
+import type { Credentials, Session } from './owner-record.ts';
 import { equal, digest, type State, Fault } from './vault.ts';
 
 export const tokenPattern = /^[\w-]{43}$/;

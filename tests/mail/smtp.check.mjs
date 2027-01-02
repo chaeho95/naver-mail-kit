@@ -2,6 +2,7 @@ import { sendMail, validateLetter } from '../../src/entities/mailbox/index.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import nodemailer from 'nodemailer';
+import { renderEmail } from '../../src/shared/ui/email.ts';
 
 const fake = { login: 'smtp_test', password: 'for-tests-only' };
 const from = 'smtp_test@naver.com';
@@ -146,6 +147,27 @@ test('465 TLS와 단일 봉투만 사용하고 SMTP 수신자가 접수되면 �
   assert.match(raw, /^Content-Type: text\/plain\b/im);
   assert.doesNotMatch(raw, /^(?:Cc|Bcc|Reply-To|Content-Disposition):/im);
   assert.ok(!raw.includes(fake.password));
+});
+
+test('서버가 만든 안내 메일만 글자 본문 뒤에 화면을 붙이고 첨부파일은 만들지 않는다', async (t) => {
+  const stream = nodemailer.createTransport({ streamTransport: true, buffer: true });
+  const { send } = mockSMTP(t);
+  const { text, html } = renderEmail({
+    label: '보안 알림',
+    title: '제목',
+    lines: ['본문'],
+    english: { title: 'Title', lines: ['Body'] },
+  });
+  await sendMail(fake, { ...letter, text }, html);
+  const [mail] = send.calls[0].arguments;
+  assert.deepEqual([mail.text, mail.html], [text, html]);
+  const raw = (await stream.sendMail(mail)).message.toString();
+  assert.match(raw, /^Content-Type: multipart\/alternative;/im);
+  assert.deepEqual(
+    [...raw.matchAll(/^Content-Type: (text\/[a-z]+)/gim)].map((match) => match[1]),
+    ['text/plain', 'text/html'],
+  );
+  assert.doesNotMatch(raw, /^(?:Cc|Bcc|Reply-To|Content-Disposition|Content-ID):/im);
 });
 
 test('수신자, 발신자 또는 접수 응답이 다르거나 응답이 유실되면 내용 노출과 재전송 없이 종료한다', async (t) => {

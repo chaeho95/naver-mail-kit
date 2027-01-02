@@ -9,6 +9,7 @@ import {
   digest,
   equal,
 } from '../../../entities/mailbox/index.ts';
+import { renderEmail } from '../../../shared/ui/email.ts';
 import { lifetime, pending, minute } from './session.ts';
 
 export function accountFrom(data: Record<string, unknown>): OwnerAccount {
@@ -22,6 +23,27 @@ export function accountFrom(data: Record<string, unknown>): OwnerAccount {
     throw new Fault(400, 'invalid_account');
   return { login: email.slice(0, -10), password };
 }
+
+const verification = (code: string) =>
+  renderEmail({
+    label: '이메일 인증',
+    title: '이메일 인증번호',
+    lines: ['내 서버의 설정 화면에 아래 숫자 6자리를 입력하세요. 5분이 지나면 새로 받아야 합니다.'],
+    code,
+    care: {
+      title: '다른 사람이나 AI에게 알려 주지 마세요',
+      lines: [
+        '직접 요청하지 않았다면 누군가 내 앱 비밀번호로 메일에 접속한 것입니다. 네이버에서 앱 비밀번호를 바로 삭제하세요.',
+      ],
+    },
+    english: {
+      title: 'Email verification code',
+      lines: [
+        'Enter the six digits above on your own setup page within 5 minutes. Never share them with anyone or an AI.',
+        'If you did not ask for this code, someone signed in to your mail with your app password. Delete that password in Naver right away.',
+      ],
+    },
+  });
 
 export async function confirmAddress(
   ctx: Context,
@@ -61,14 +83,12 @@ export async function confirmAddress(
   try {
     if (first) await inspect(account, 'list_folders');
     checking = false;
-    await send(account, {
-      to: account.login + '@naver.com',
-      subject: 'Naver Mail Kit 이메일 인증',
-      text:
-        '인증번호 ' +
-        code +
-        '\n5분 안에 본인의 설정 화면에서만 입력하세요. 다른 사람이나 AI에게 전달하지 마세요.\nEnter this verification code within 5 minutes on your own setup page only. Never share it with anyone or an AI.',
-    });
+    const { text, html } = verification(code);
+    await send(
+      account,
+      { to: account.login + '@naver.com', subject: 'Naver Mail Kit 이메일 인증', text },
+      html,
+    );
   } catch {
     await ctx.vault.change(({ owner }) => {
       if (owner.pending?.otp?.mac === mac) delete owner.pending;

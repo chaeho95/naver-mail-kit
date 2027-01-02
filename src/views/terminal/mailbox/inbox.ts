@@ -1,4 +1,4 @@
-import { readMail } from '../../../entities/mailbox/index.ts';
+import { HIDDEN, readMail } from '../../../entities/mailbox/index.ts';
 import { demoSummary, selectMessages, getMessage } from '../../../features/local-mail/index.ts';
 import { say } from '../prompts.ts';
 import type { MailboxContext } from './context.ts';
@@ -16,9 +16,7 @@ export function inboxMenu(
       .map((f) => f.name)
       .filter(
         (n) =>
-          n !== '[민감 정보 보호]' &&
-          n !== '(이름 없음)' &&
-          (n === 'INBOX' || n !== display('INBOX')),
+          !n.includes(HIDDEN) && n !== '(이름 없음)' && (n === 'INBOX' || n !== display('INBOX')),
       );
     if (result.truncated || names.length < result.folders.length)
       say(

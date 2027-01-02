@@ -3,6 +3,8 @@ import {
   type Action,
   inspectMail,
   label,
+  excerpt,
+  HIDDEN,
   checkAction,
   sendMail,
   letter,
@@ -97,11 +99,19 @@ export async function selectMessages(
   };
 }
 export async function getMessage(user: Credentials, state: State | undefined, ref: MailRef) {
-  const raw = user ? await messageText(user, ref) : item(demoRows(state), ref).text;
-  const lines = raw.slice(0, 4000).split(/\r?\n/u);
+  const { subject, text, cut }: Awaited<ReturnType<typeof messageText>> = user
+    ? await messageText(user, ref)
+    : item(demoRows(state), ref);
   return {
     ref,
-    text: lines.map((l) => label(l, user)).join('\n'),
-    truncated: raw.length > 4000 || lines.some((l) => l.length > 120),
+    subject: label(subject, user),
+    ...(text === null
+      ? {
+          text:
+            HIDDEN +
+            ' 내 서버가 보낸 보안 메일입니다. 네이버 메일에서 직접 여세요. This is a security email from your own server. Open it in Naver Mail.',
+          truncated: false,
+        }
+      : excerpt(text, subject, user, cut)),
   };
 }

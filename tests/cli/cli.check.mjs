@@ -80,7 +80,7 @@ test(
       assert.deepEqual(folders[0], { name: 'INBOX', messages: 6, unseen: 2 });
       const { messages } = await read('recent_messages', { limit: 2 });
       assert.equal(messages.length, 2);
-      assert.equal(messages[1].subject, '[민감 정보 보호]');
+      assert.equal(messages[1].subject, '로그인 인증번호 [민감 정보 보호]');
       for (const input of [
         { limit: 0 },
         { limit: 11 },

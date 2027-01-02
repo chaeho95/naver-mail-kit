@@ -262,7 +262,7 @@ test(
     assert.deepEqual(await selectMail(account, 'INBOX', 10), [{ ...ref, ...expected }]);
     assert.deepEqual(await inspectMail(account, ref), { ...expected, from: 'sender@example.org' });
     assert.deepEqual(wire.peeks, []);
-    assert.equal(await messageText(account, ref), text);
+    assert.deepEqual(await messageText(account, ref), { subject, text });
     assert.equal(wire.seen(), false);
     assert.deepEqual(wire.opens, ['EXAMINE INBOX', 'EXAMINE INBOX', 'EXAMINE INBOX']);
     const log = await run('en', '3', '1', '1', '0', '0', '0');
@@ -277,7 +277,7 @@ test(
       priorSeen: false,
     });
     assert.equal(wire.seen(), true);
-    assert.equal(await messageText(account, ref), text);
+    assert.deepEqual(await messageText(account, ref), { subject, text });
     assert.equal(wire.seen(), true);
     assert.deepEqual(await changeMail(account, ref, { type: 'read', seen: false }), {
       priorSeen: true,
@@ -297,7 +297,7 @@ test(
     );
     assert.deepEqual(await selectMail(account, 'INBOX', 10), []);
     assert.deepEqual(await selectMail(account, 'Archive', 10), [{ ...undoRef, ...expected }]);
-    assert.equal(await messageText(account, undoRef), text);
+    assert.deepEqual(await messageText(account, undoRef), { subject, text });
     assert.deepEqual(wire.peeks, [21, 21, 21, 21, 39]);
     assert.deepEqual(
       wire.opens.filter((op) => op.startsWith('SELECT')),

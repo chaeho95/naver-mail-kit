@@ -14,6 +14,7 @@ import {
   sortLimits,
   utcMonth,
 } from '../../entities/mailbox/index.ts';
+import { renderEmail } from '../../shared/ui/email.ts';
 import { parseTicket, ticket } from './plan.ts';
 import { type Account, stage } from './stage.ts';
 
@@ -128,6 +129,46 @@ async function advance(
     });
   }
 }
+function report({ scanned, moved, review, unconfirmed }: SortRun) {
+  const count = (value: number) => value.toLocaleString('ko-KR');
+  return renderEmail({
+    label: '정리 결과',
+    title: '메일 정리가 끝났습니다',
+    lines: [
+      '승인한 계획에 따라 메일 ' + count(scanned) + '통을 확인했습니다.',
+      ...(review ? ["'직접 확인' 메일은 원래 폴더에 그대로 있습니다."] : []),
+    ],
+    counts: [
+      ['이동 완료', moved],
+      ['직접 확인', review],
+      ['결과 미확인', unconfirmed],
+    ],
+    ...(unconfirmed && {
+      care: {
+        title: '옮겨졌는지 확인하지 못한 메일이 있습니다',
+        lines: [
+          '중복을 막으려고 다시 옮기지 않았습니다. 네이버에서 원래 폴더와 이동할 폴더를 확인하세요.',
+        ],
+      },
+    }),
+    english: {
+      title: 'Mail sorting finished',
+      lines: [
+        count(scanned) +
+          ' messages checked, ' +
+          count(moved) +
+          ' moved, ' +
+          count(review) +
+          ' left in place for your review, ' +
+          count(unconfirmed) +
+          ' unconfirmed.',
+        ...(unconfirmed
+          ? ['Unconfirmed moves are not retried. Check both folders in Naver Mail.']
+          : []),
+      ],
+    },
+  });
+}
 async function completeNotice(
   ctx: Context,
   r: SortRun,
@@ -136,18 +177,16 @@ async function completeNotice(
 ) {
   let delivery: 'sent' | 'failed' = 'failed';
   try {
-    await send(account, {
-      to: account.login + '@naver.com',
-      subject: '[Naver Mail Kit] 메일 정리 결과 / Sorting report',
-      text: [
-        '정리 작업이 끝났습니다. / Mail sorting finished.',
-        '검토한 메일 / Scanned  ' + r.scanned,
-        '이동 확인 / Moved  ' + r.moved,
-        '원래 위치에 남김 / Left in place  ' + r.review,
-        '확인 필요 / Unconfirmed  ' + r.unconfirmed,
-        '이동을 확인할 수 없는 메일은 네이버에서 확인하세요. Check uncertain results in Naver.',
-      ].join('\n'),
-    });
+    const { text, html } = report(r);
+    await send(
+      account,
+      {
+        to: account.login + '@naver.com',
+        subject: '[Naver Mail Kit] 메일 정리 결과 / Sorting report',
+        text,
+      },
+      html,
+    );
     delivery = 'sent';
   } catch {
     /* The provider may have accepted the message. No SMTP retries. */

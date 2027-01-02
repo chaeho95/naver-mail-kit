@@ -90,8 +90,8 @@ async function setup(count = 150, sourceCount = 1) {
     async inspectRemaining(_, batch) {
       return batch.uids.filter((uid) => !moved.has(messageId(batch.folder, uid)));
     },
-    async sendMail(_, letter) {
-      notices.push(letter);
+    async sendMail(_, letter, html) {
+      notices.push({ ...letter, html });
     },
   };
   const consume = (overrides = {}, publish = enqueue) =>
@@ -165,7 +165,10 @@ test('일괄 정리는 10만 통을 한 번 승인하고 대화와 로그인 종
   assert.equal(deliveries, 1000);
   assert.equal(f.notices.length, 1);
   assert.equal(f.notices[0].to, 'fixture@naver.com');
-  assert.doesNotMatch(f.notices[0].text, /secret@example|업무 회의/);
+  const { text, html } = f.notices[0];
+  assert.doesNotMatch(text + html, /secret@example|업무 회의/);
+  assert.match(text, /이동 완료: 100,000\n직접 확인: 0\n결과 미확인: 0\n/);
+  assert.match(html, />100,000</);
   assert.ok((await f.vault.usage()).commands - initial < 125000);
   assert.equal(r.rules.length + r.groups.length + r.sources.length, 0);
 });

@@ -1,5 +1,5 @@
 import { ImapFlow, type MailboxObject } from 'imapflow';
-import type { Credentials } from '../read.ts';
+import type { Credentials } from '../../model/owner-record.ts';
 
 export type MailRef = { folder: string; uidValidity: string; uid: number };
 export type Account = NonNullable<Credentials>;

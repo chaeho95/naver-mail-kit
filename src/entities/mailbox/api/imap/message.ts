@@ -125,7 +125,11 @@ function plainPart(node: MessageStructureObject | undefined, depth = 0): string 
   }
 }
 
-export async function messageText(credentials: Account, ref: MailRef): Promise<string> {
+// 이 서버가 보낸 인증 메일과 보안 알림은 본문을 내보내지 않고 null로 알린다.
+export async function messageText(
+  credentials: Account,
+  ref: MailRef,
+): Promise<{ subject: string; text: string | null; cut?: boolean }> {
   checkRef(ref);
   const { folder, uid, uidValidity } = ref;
   return session(credentials, folder, true, async (client, box, signal) => {
@@ -136,14 +140,15 @@ export async function messageText(credentials: Account, ref: MailRef): Promise<s
       { uid: true },
     );
     if (!row || row.uid !== uid || String(box.uidValidity) !== uidValidity) throw new Error();
+    const subject = row.envelope?.subject ?? '';
     if (
-      (row.envelope?.subject ?? '')
+      subject
         .normalize('NFKC')
         .match(/Naver (?:Mail Kit|Mail MCP|Agent Kit)(?: 이메일 인증|\]? 보안 알림)/u)
     )
-      return '[민감 정보 보호]';
+      return { subject, text: null };
     const part = plainPart(row.bodyStructure);
-    if (!part) return '';
+    if (!part) return { subject, text: '' };
     signal.throwIfAborted();
     const { content, meta } = await client.download(uid, part, {
       uid: true,
@@ -158,7 +163,7 @@ export async function messageText(credentials: Account, ref: MailRef): Promise<s
       meta.filename
     ) {
       content.destroy();
-      return '';
+      return { subject, text: '' };
     }
     const bytes = Buffer.alloc(TEXT_BYTES);
     let used = 0;
@@ -169,6 +174,10 @@ export async function messageText(credentials: Account, ref: MailRef): Promise<s
       if (used === TEXT_BYTES) break;
     }
     // UTF-8 다중 바이트 문자의 중간에서 잘리면 마지막 불완전한 문자만 버린다.
-    return new TextDecoder().decode(bytes.subarray(0, used), { stream: true });
+    return {
+      subject,
+      text: new TextDecoder().decode(bytes.subarray(0, used), { stream: true }),
+      ...(used === TEXT_BYTES && { cut: true }),
+    };
   });
 }

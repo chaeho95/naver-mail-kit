@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
 import { test } from 'node:test';
 import { ImapFlow } from 'imapflow';
+import { getMessage } from '../../src/features/local-mail/index.ts';
 
 const account = { login: 'test-only', password: 'mock-only' };
 const ref = { folder: 'INBOX', uid: 21, uidValidity: '72' };
@@ -247,7 +248,7 @@ test('본문은 읽기 전용으로 중첩된 평문 파트만 MIME 디코딩한
     ],
   };
   const m = mockImap(t, { fetchOne: async () => ({ uid: 21, bodyStructure }) });
-  assert.equal(await messageText(account, ref), '안녕하세요');
+  assert.deepEqual(await messageText(account, ref), { subject: '', text: '안녕하세요' });
   assert.deepEqual(m.mailboxOpen.calls[0].arguments, ['INBOX', { readOnly: true }]);
   assert.deepEqual(m.fetchOne.calls[0].arguments, [
     21,
@@ -272,7 +273,7 @@ test('HTML, 이름이 있는 파일, 첨부된 하위 MIME 트리와 비정상 �
     undefined,
   ];
   const m = mockImap(t, { fetchOne: async () => ({ uid: 21, bodyStructure: parts.shift() }) });
-  while (parts.length) assert.equal(await messageText(account, ref), '');
+  while (parts.length) assert.equal((await messageText(account, ref)).text, '');
   assert.equal(m.download.callCount(), 0);
 });
 
@@ -289,10 +290,14 @@ test('단일 본문은 최대 16KiB로 자르고 잘린 UTF-8 문자와 잘못�
     },
   ];
   const m = mockImap(t, { download: async () => responses.shift() });
-  assert.equal(await messageText(account, ref), '한'.repeat(Math.floor(16384 / 3)));
+  assert.deepEqual(await messageText(account, ref), {
+    subject: '',
+    text: '한'.repeat(Math.floor(16384 / 3)),
+    cut: true,
+  });
   assert.equal(m.download.calls[0].arguments[1], '1');
-  assert.equal(await messageText(account, ref), '');
-  assert.equal(await messageText(account, ref), '');
+  assert.equal((await messageText(account, ref)).text, '');
+  assert.equal((await messageText(account, ref)).text, '');
 });
 
 test('시간 초과 후 뒤늦게 UID 조회가 완료되어도 변경을 실행하지 않는다', async (t) => {
@@ -324,7 +329,10 @@ for (const brand of ['Naver Mail Kit', 'Naver Mail MCP', 'Naver Agent Kit']) {
         bodyStructure: plain,
       }),
     });
-    assert.equal(await messageText(account, ref), '[민감 정보 보호]');
+    assert.equal((await messageText(account, ref)).text, null);
+    const shown = await getMessage(account, undefined, ref);
+    assert.match(shown.text, /^\[민감 정보 보호\] 내 서버가 보낸 보안 메일입니다/);
+    assert.match(shown.subject, new RegExp(brand));
     assert.equal(m.download.callCount(), 0);
   });
 
@@ -336,7 +344,10 @@ for (const brand of ['Naver Mail Kit', 'Naver Mail MCP', 'Naver Agent Kit']) {
         bodyStructure: plain,
       }),
     });
-    assert.equal(await messageText(account, ref), '[민감 정보 보호]');
+    assert.equal((await messageText(account, ref)).text, null);
+    const shown = await getMessage(account, undefined, ref);
+    assert.match(shown.text, /^\[민감 정보 보호\] 내 서버가 보낸 보안 메일입니다/);
+    assert.match(shown.subject, new RegExp(brand));
     assert.equal(m.download.callCount(), 0);
   });
 }

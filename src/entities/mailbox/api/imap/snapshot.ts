@@ -1,6 +1,6 @@
 import type { ListResponse } from 'imapflow';
 import { z } from 'zod';
-import { label } from '../read.ts';
+import { HIDDEN, isPrivate, label } from '../../model/privacy.ts';
 import { batchFolder } from './batch.ts';
 import { validEpoch, validUid, MAX_UID, type Account, connection } from './session.ts';
 
@@ -72,7 +72,7 @@ export async function snapshotMail(
         Array.from(row.flags ?? []).some((flag) => /^\\noselect$/iu.test(flag)) ||
         !batchFolder.safeParse(name).success ||
         label(name, credentials) !== name ||
-        name === '[민감 정보 보호]'
+        name.includes(HIDDEN)
       )
         continue;
       const parts = name.split(row.delimiter || '/');
@@ -95,7 +95,11 @@ export async function snapshotMail(
       selected ??
       [...available.values()]
         .filter(
-          (row) => row.specialUse?.toLowerCase() !== '\\archive' && !row.flags?.has('\\Archive'),
+          (row) =>
+            row.specialUse?.toLowerCase() !== '\\archive' &&
+            !row.flags?.has('\\Archive') &&
+            // 급여나 병원처럼 민감한 이름의 폴더는 이름을 직접 지정했을 때만 정리한다.
+            !isPrivate(row.path),
         )
         .map((row) => row.path);
     const result: Snapshot[] = [];
