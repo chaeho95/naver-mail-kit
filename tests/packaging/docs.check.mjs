@@ -18,6 +18,7 @@ const routes = [
   'security',
   'practice',
   'approval',
+  'automate',
   'help',
 ];
 const noOtherGuides =
@@ -56,7 +57,16 @@ test('README는 npm 정식 설치와 한영 웹 연결을 구분하고 실제 �
     assert.ok(main.includes('npm install --global ' + target + '\n' + start + '\n'));
     assert.doesNotMatch(main, /npx\s|brew install|img\.shields\.io\/npm\//iu);
     const prefix = pkg.homepage + '#' + lang + '/';
-    for (const id of ['overview', ...apps, 'vercel', 'practice', 'naver', 'approval', 'help'])
+    for (const id of [
+      'overview',
+      ...apps,
+      'vercel',
+      'practice',
+      'naver',
+      'approval',
+      'automate',
+      'help',
+    ])
       assert.ok(main.includes(prefix + id + ')'), id);
     for (const [, hash] of main.matchAll(/github\.io\/naver-mail-kit\/#([^)]+)/gu))
       assert.ok(
@@ -97,7 +107,7 @@ test('한영 설치 안내에 마크다운 기호가 노출되지 않고 도움�
     ];
     for (const { id, html } of chapters) {
       const visible = html.replace(/<[^>]+>/gu, '');
-      assert.doesNotMatch(visible, /\*\*|\]\(|→/u, lang + '/' + id);
+      assert.doesNotMatch(visible, /\*\*|\]\(|\[!|→/u, lang + '/' + id);
     }
     const naver = data[lang].find(({ id }) => id === 'naver').html;
     assert.match(naver, /<li>[^\n]*애플리케이션 비밀번호 관리/u);
@@ -195,7 +205,7 @@ test('한국어와 영어의 웹 가이드 목록과 링크가 모두 유효하�
       assert.ok(page('vercel').includes(key), key);
     assert.doesNotMatch(
       page('vercel'),
-      /Auth0|고정 키|fixed key|‘Private’을 선택|Choose Private if available|저장소 이름이 .*인지 확인/u,
+      /Auth0|고정 키|fixed key|['‘]Private['’]을 선택|Choose Private if available|저장소 이름이 .*인지 확인/u,
     );
     for (const key of [
       'NMAIL_VAULT_KEY',
@@ -292,6 +302,20 @@ test('한영 웹 가이드의 대량 정리, 승인 범위와 사용량 안내�
       'step=finish',
     ])
       assert.ok(page('practice').includes(text), text);
+    for (const text of [
+      'Claude Duet',
+      'INBOX',
+      'prepare_sort',
+      'autoApprove=true',
+      lang === 'ko' ? 'ChatGPT의 dot' : 'Dots in ChatGPT',
+      lang === 'ko' ? 'Gemini의 태스크' : 'Tasks in Gemini',
+      lang === 'ko' ? '15분 안에 승인' : 'within 15 minutes',
+      lang === 'ko' ? '최대 24시간 뒤에 꺼집니다' : 'turns off after 24 hours at most',
+      lang === 'ko' ? '최대 30일' : 'up to 30 days',
+      lang === 'ko' ? '요청하지 않아도' : 'without being asked',
+      lang === 'ko' ? '시험하지 않았으니' : 'tested scheduled runs',
+    ])
+      assert.ok(page('automate').includes(text), text);
     for (const text of ['10,000', 'autoApprove=true', 'result_unknown', 'not_allowed'])
       assert.ok(page('approval').includes(text), text);
     for (const text of [

@@ -1,3 +1,3 @@
-# 네이버 메일 웹 연결
+# 네이버 메일 연결
 
-[한국어 README](README.md) | [웹 연결 가이드](https://chaeho95.github.io/naver-mail-kit/#ko/overview) | [English](README.en.md)
+[한국어 README](README.md) | [연결 가이드](https://chaeho95.github.io/naver-mail-kit/#ko/overview) | [English](README.en.md)

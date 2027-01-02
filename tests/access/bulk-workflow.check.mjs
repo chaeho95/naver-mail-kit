@@ -4,7 +4,64 @@ import { ImapFlow } from 'imapflow';
 import { test } from 'node:test';
 import { cloudHandler } from '../../src/app/http/agent.ts';
 import { webHandler } from '../../src/app/http/owner.ts';
+import { organize } from '../../src/features/organize-mail/index.ts';
 import { fixture, scope, origin, resource } from './oauth-fixture.mjs';
+
+test('가이드에 적은 일상 조회의 모의 Redis 명령 수가 일치한다', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2027, 0, 2, 12) });
+  const { ctx, session, allow, exchange } = await fixture({ scope });
+  const { code, id } = await allow();
+  const { access_token } = await (await exchange(code)).json();
+  const env = { NMAIL_AUTH: 'builtin' };
+  const mcp = cloudHandler(env, ctx);
+  const web = webHandler(env, ctx);
+  const send = async (handler, path, headers, body) => {
+    const response = await handler(
+      new Request(origin + path, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...headers },
+        body: JSON.stringify(body),
+      }),
+    );
+    assert.equal(response.status, 200);
+  };
+  const request = () =>
+    send(
+      mcp,
+      '/api/agent-mcp',
+      {
+        accept: 'application/json, text/event-stream',
+        authorization: 'Bearer ' + access_token,
+        'mcp-protocol-version': '2025-06-18',
+      },
+      { jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} },
+    );
+  const dashboard = async () => {
+    for (const action of ['status', 'connections', 'pending'])
+      await send(
+        web,
+        '/api/owner',
+        { origin, cookie: '__Host-nmail-owner=' + session },
+        { action },
+      );
+  };
+  const page = async () => ({
+    messages: [{ uid: 1, uidValidity: '1', subject: '배송 안내', sender: '', seen: false }],
+    next: null,
+  });
+  const commands = async (run) => {
+    const before = (await ctx.vault.usage()).commands;
+    await run();
+    // Exclude the usage query itself from the workload.
+    return (await ctx.vault.usage()).commands - before - 2;
+  };
+  t.mock.timers.tick(60_000);
+  assert.equal(await commands(request), 5);
+  const regular = await commands(request);
+  assert.equal(regular, 4);
+  assert.equal(regular + (await commands(() => organize(ctx, id, {}, page))), 16);
+  assert.equal(await commands(dashboard), 14);
+});
 
 test('OAuth와 MCP로 10,100통을 정리할 때 허용한 1만 통까지만 자동 이동하고 나머지는 직접 승인한다', async (t) => {
   const inbox = Array.from({ length: 10100 }, (_, i) => 3 * i + 1);

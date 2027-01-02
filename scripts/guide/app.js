@@ -1,142 +1,310 @@
 const data = {};
-const $ = (s) => document.querySelector(s),
-  main = $('main'),
-  nav = $('nav'),
-  menu = $('#menu');
+const $ = (selector) => document.querySelector(selector);
+const main = $('main');
+const nav = $('#nav');
+const menu = $('#menu');
 let lang, pages, page;
 const t = (ko, en) => (lang === 'ko' ? ko : en);
-const link = (id, text, label) =>
-  '<a href="#' +
-  lang +
-  '/' +
-  id +
-  '"' +
-  (label ? ' aria-label="' + label + '"' : '') +
-  '>' +
-  text +
-  '</a>';
 const byId = (id) => pages.find((p) => p.id === id);
-function jump(ids) {
+const link = (id, text) => '<a href="#' + lang + '/' + id + '">' + text + '</a>';
+const repository = 'https://github.com/chaeho95/naver-mail-kit';
+
+function make(name, text, className) {
+  const el = document.createElement(name);
+  if (text) el.textContent = text;
+  if (className) el.className = className;
+  return el;
+}
+
+// The same five steps appear on the first page and above every setup page.
+const route = ['overview', 'vercel', 'naver', 'oauth', 'practice'];
+function progress() {
+  const current = page.id.endsWith('-web') ? 0 : route.indexOf(page.id);
+  if (current < 0) return '';
+  const names = [
+    t('AI 확인', 'Check your AI'),
+    t('서버 만들기', 'Create a server'),
+    t('네이버 연결', 'Connect Naver'),
+    t('AI 연결', 'Connect your AI'),
+    t('사용해 보기', 'Try it'),
+  ];
   return (
-    '<div class="jump">' + ids.map((id) => link(id, byId(id).title + ' →')).join('') + '</div>'
+    '<nav class="path" aria-label="' +
+    t('설치 순서', 'Setup steps') +
+    '"><ol>' +
+    route
+      .map(
+        (id, i) =>
+          '<li' +
+          (i < current ? ' class="past"' : '') +
+          '><a href="#' +
+          lang +
+          '/' +
+          id +
+          '"' +
+          (i === current ? ' aria-current="step"' : '') +
+          '><b>' +
+          (i + 1) +
+          '</b><span>' +
+          names[i] +
+          '</span></a></li>',
+      )
+      .join('') +
+    '</ol></nav>'
   );
 }
+
 function overview() {
-  const apps = pages.filter((p) => p.id.endsWith('-web'));
+  const cards = ['chatgpt-web', 'claude-web', 'gemini-web']
+    .map((id) =>
+      link(
+        id,
+        '<b>' + byId(id).title + '</b><em>' + t('연결 방법 보기', 'How to connect') + '</em>',
+      ),
+    )
+    .join('');
+  const steps = [
+    [
+      t('내 AI에서 쓸 수 있는지 확인하세요', 'Check that your AI supports it'),
+      t(
+        '연결 메뉴가 없으면 서버를 만들어도 쓸 수 없습니다. 사용할 AI를 눌러 메뉴부터 확인하세요.',
+        "Without the connection menu, you can't use the server you create. Click your AI and look for the menu first.",
+      ),
+      '<div class="cards">' + cards + '</div>',
+    ],
+    [
+      link('vercel', t('Vercel에 내 서버를 만드세요', 'Create your server on Vercel')),
+      t(
+        '내 GitHub 계정에 비공개 저장소를 만들고 무료 데이터베이스를 연결합니다. 암호화 키와 설치 코드도 이때 저장합니다.',
+        "You'll make a private repository in your GitHub account and connect a free database. You'll also save an encryption key and a setup code.",
+      ),
+      t(
+        '준비물: GitHub 계정, Vercel 계정, 비밀번호 관리 앱',
+        'You need: a GitHub account, a Vercel account and a password manager',
+      ),
+    ],
+    [
+      link('naver', t('네이버 메일을 연결하세요', 'Connect Naver Mail')),
+      t(
+        '네이버에서 앱 비밀번호를 만들고 내 서버에서 이메일을 확인합니다. 패스키를 등록하고 복구 코드를 보관하세요.',
+        "You'll create an app password in Naver and verify your email on your server. Then register a passkey and save the recovery code.",
+      ),
+      t(
+        '준비물: 네이버 앱에 본인 아이디로 로그인한 스마트폰',
+        'You need: a smartphone with the Naver app signed in to your own ID',
+      ),
+    ],
+    [
+      link('oauth', t('AI에 내 서버를 연결하세요', 'Connect your AI to your server')),
+      t(
+        "내 서버의 '내 AI 연결'에서 MCP 주소를 복사해 AI에 붙여 넣고 허용할 권한을 고릅니다. 한 번 등록하면 같은 계정의 웹과 앱에서 모두 쓸 수 있습니다. 키나 비밀번호는 AI에 보내지 마세요.",
+        'Copy the MCP URL from "My AI connections" on your server, paste it into your AI and choose permissions. Once added, it works on the web and in the apps signed in to the same account. Keep keys and passwords out of AI chats.',
+      ),
+    ],
+    [
+      link('practice', t('메일함 목록부터 확인해 보세요', 'Start with your folder list')),
+      t(
+        '결과에 naver와 INBOX가 보이면 연결된 것입니다. 그다음 작은 폴더 하나를 먼저 정리해 보세요.',
+        "You're connected if the result includes naver and INBOX. Then try sorting one small folder.",
+      ),
+    ],
+  ];
+  const words = [
+    [
+      'MCP',
+      t(
+        'AI가 다른 서비스의 기능을 쓸 수 있게 하는 연결 규격입니다.',
+        'A standard that lets an AI use features from other services.',
+      ),
+    ],
+    [
+      'Vercel',
+      t(
+        '내 서버 프로그램을 인터넷에서 실행해 주는 서비스입니다.',
+        'A service that runs your server program on the internet.',
+      ),
+    ],
+    [
+      t('배포', 'Deploy'),
+      t(
+        '프로그램을 인터넷에서 실행되게 올리는 일입니다. 설정을 바꾸면 다시 배포해야 적용됩니다.',
+        'To put a program online so that it runs. After you change a setting, you deploy again to apply it.',
+      ),
+    ],
+    [
+      'Redis',
+      t(
+        '로그인 정보와 진행 상태를 암호화해 보관하는 데이터베이스입니다.',
+        'The database that keeps your sign-in details and progress encrypted.',
+      ),
+    ],
+    [
+      t('환경 변수', 'Environment variable'),
+      t('서버가 켜질 때 읽는 설정값입니다.', 'A setting your server reads when it starts.'),
+    ],
+    [
+      t('패스키', 'Passkey'),
+      t(
+        '비밀번호 대신 지문, 얼굴, 화면 잠금 PIN으로 로그인하는 방식입니다.',
+        'A way to sign in with a fingerprint, your face or a screen lock PIN in place of a password.',
+      ),
+    ],
+    [
+      'OAuth',
+      t(
+        '네이버 비밀번호를 AI에 알려 주지 않고 내가 고른 권한만 허용하는 연결 방식입니다.',
+        'A way to connect that gives your AI only the permissions you choose, without your Naver password.',
+      ),
+    ],
+  ];
   return (
-    '<div class="hero"><h1>' +
+    '<div class="hero"><div><h1>' +
     page.title +
     '</h1><p>' +
     t(
-      '“최근 메일을 업무, 배송, 광고로 나눠 줘.” 평소 쓰는 AI에 이렇게 요청해 보세요.',
-      '“Group recent emails into work, deliveries and promotions.” Try asking the AI you already use.',
+      'ChatGPT, Claude, Gemini에 말로 부탁해 네이버 메일을 찾고 나눕니다. 기본 설정에서는 내가 승인해야 메일을 옮기거나 보냅니다.',
+      'Ask ChatGPT, Claude or Gemini to find and group your Naver mail. By default, it moves or sends mail only after you approve.',
     ) +
-    '</p></div><h2>' +
-    t('어떤 AI를 쓰시나요?', 'Which AI do you use?') +
-    '</h2>' +
-    '<div class="systems">' +
-    apps
-      .map(({ id, title }) =>
-        link(
-          id,
-          '<b>' + title + '</b><span>' + t('연결 방법 보기', 'How to connect') + '</span>',
-          title,
-        ),
+    '</p><p>' +
+    link('automate', t('매일 하는 메일 확인 자동으로 맡기기', 'Automate your daily mail check')) +
+    '</p></div><figure><figcaption>' +
+    t('예시 대화', 'Example chat') +
+    '</figcaption><p class="ask">' +
+    t(
+      '최근 10통을 업무, 배송, 광고로 나눠 줘.',
+      'Group my last 10 emails into work, deliveries and promotions.',
+    ) +
+    '</p><p class="reply">' +
+    t(
+      '업무 4통, 배송 3통, 광고 3통입니다. 아직 옮기지 않았습니다.',
+      '4 work, 3 deliveries, 3 promotions. Nothing has been moved yet.',
+    ) +
+    '</p></figure></div><h2>' +
+    t('설치 순서', 'Setup steps') +
+    '</h2><ol class="steps">' +
+    steps
+      .map(
+        ([title, text, extra]) =>
+          '<li><h3>' +
+          title +
+          '</h3><p>' +
+          text +
+          '</p>' +
+          (!extra || extra.startsWith('<') ? (extra ?? '') : '<p class="need">' + extra + '</p>') +
+          '</li>',
       )
       .join('') +
-    '</div>' +
-    '<h2>' +
-    t('처음 연결할 때', 'First steps') +
-    '</h2><ol><li>' +
-    t(
-      '위에서 내 AI를 선택해 계정에 연결 메뉴가 있는지 확인하세요.',
-      'Choose your AI above and check that your account can add a connector.',
-    ) +
-    '</li><li>' +
-    link('security', t('요금제와 추가 비용', 'Check plans and possible charges')) +
-    t(
-      '을 확인하세요. 예상보다 적게 사용해도 요금이 발생할 수 있습니다.',
-      '. Even a smaller job than estimated can cost money.',
-    ) +
-    '</li><li>' +
-    link(
-      'vercel',
-      t(
-        'Vercel에서 비공개 저장소와 서버를 만드세요',
-        'Create a private repository and deploy on Vercel',
-      ),
-    ) +
-    t(
-      '. ‘설치용 값 만들기’는 내 Vercel 프로젝트의 Domains에 표시된 Production 주소에서 찾을 수 있습니다.',
-      '. Find Generate setup values at the Production URL under Domains in your Vercel project.',
-    ) +
-    '</li><li>' +
-    link(
-      'naver',
-      t('네이버 메일을 연결하고 패스키를 만드세요', 'Connect Naver Mail and create a passkey'),
-    ) +
-    '.</li><li>' +
-    link(
-      'oauth',
-      t('AI에 서버 주소를 등록하고 권한을 선택', 'Connect your AI and choose permissions'),
-    ) +
-    t('한 뒤 ', ', then ') +
-    link('practice', t('메일함 목록을 확인', 'check your folders')) +
-    t('하세요.', '.') +
-    '</li></ol><h2>' +
-    t('대화를 닫아도 계속 정리하기', 'Keep sorting after closing the chat') +
+    '</ol><h2>' +
+    t('매일 하는 메일 확인은 자동으로', 'Automate your daily mail check') +
     '</h2><p>' +
-    link('practice', t('AI에 전체 정리를 한 번 요청', 'Ask your AI for one plan')) +
     t(
-      '하세요. 처음에는 받은메일함만 원본으로 지정하고, 옮길 폴더와 범위를 내 서버에서 확인한 뒤 승인하세요. ‘정리 중’이 보이면 창을 닫아도 됩니다. ',
-      '. Start with the inbox only. Check the source and destination on your server before approving. Once you see “Running”, you can close the window. ',
+      'ChatGPT의 dot, Claude Duet, Gemini의 태스크는 정해 둔 시간에 스스로 일을 시작합니다. 내 서버를 함께 쓰면 매일 아침 메일을 확인하고 답장이 필요한 메일만 알려 달라고 맡겨 둘 수 있습니다. 기본 설정에서는 예약한 일이라도 내가 승인해야 메일을 옮기거나 보냅니다.',
+      'Dots in ChatGPT, Claude Duet and tasks in Gemini start work on their own at a time you set. Use them with your server to have your mail checked every morning and hear only about messages that need a reply. By default, scheduled moves and sends still run only after you approve.',
     ) +
-    link('security', t('비용과 예상 사용량 확인', 'Check costs and usage estimates')) +
-    '</p><div class="notice"><span>' +
+    '</p><p>' +
+    link('automate', t('메일 관리 자동화하기', 'Automate your mail')) +
+    '</p><h2>' +
+    t('비용은 얼마나 드나요?', 'What does it cost?') +
+    '</h2><p>' +
     t(
-      '이 프로젝트는 공용 MCP 서버나 접속 주소를 제공하지 않습니다. GitHub Pages에는 사용 방법만 안내합니다. 기본 설정에서는 이동, 읽음 변경, 발송 요청을 15분 안에 ',
-      'This project does not provide a hosted MCP server. GitHub Pages only hosts this guide. By default, moves, read status changes and sending need ',
+      '무료 플랜인 Vercel Hobby와 Upstash Redis Free만 쓰고 결제 수단을 등록하지 않았다면, 한도를 넘었을 때 요금이 청구되는 대신 서버가 멈추거나 요청이 거부됩니다. 유료 플랜이나 추가 기능을 고르거나 결제 수단을 등록하면 요금이 생길 수 있습니다. AI 구독료는 별도입니다.',
+      "If you use only the free Vercel Hobby and Upstash Redis Free plans and haven't added a payment method, going over a limit stops the server or rejects requests instead of creating a bill. You can be charged if you choose a paid plan or add-on or add a payment method. AI subscriptions are separate.",
     ) +
-    link('approval', t('내 서버에서 승인', 'your approval on your own site')) +
+    '</p><p>' +
+    link('security', t('비용과 예상 사용량 확인하기', 'Check costs and estimated usage')) +
+    '</p><h2>' +
+    t('처음 보는 말', 'New terms') +
+    '</h2><dl class="words">' +
+    words.map(([word, text]) => '<div><dt>' + word + '</dt><dd>' + text + '</dd></div>').join('') +
+    '</dl><aside class="note"><p>' +
     t(
-      '해야 실행됩니다. 자동 승인은 연결마다 허용 범위를 따로 정하세요.',
-      ' within 15 minutes. Set optional automatic approval rules for each connection.',
+      '이 프로젝트는 공용 MCP 서버나 접속 주소를 제공하지 않습니다. 이 사이트에는 사용 방법만 있습니다. 메일을 옮기거나 읽음 상태를 바꾸거나 발송하는 요청은 15분 안에 ',
+      'This project does not provide a hosted MCP server. This site only hosts the guide. Requests to move mail, change read status or send need ',
     ) +
-    '</span></div>'
+    link('approval', t('내 서버에서 승인', 'your approval on your server')) +
+    t(
+      '해야 실행됩니다. 자동 승인은 연결마다 따로 켜야 합니다.',
+      ' within 15 minutes. Automatic approval is off until you turn it on for each connection.',
+    ) +
+    '</p></aside>'
   );
 }
-function article() {
-  return '<h1>' + page.title + '</h1><article>' + page.html + '</article>';
-}
+
 function valueRow(label, value) {
-  const row = document.createElement('div');
-  row.className = 'value-row';
-  const title = document.createElement('b'),
-    code = document.createElement('code'),
-    button = document.createElement('button');
-  title.textContent = label;
-  code.textContent = value;
-  button.textContent = t('복사', 'Copy');
+  const row = make('div', '', 'value-row');
+  const button = make('button', t('복사', 'Copy'));
   button.setAttribute('aria-label', label + t(' 복사', ' copy'));
   button.onclick = () => copy(button, value);
-  row.append(title, code, button);
+  row.append(make('b', label), make('code', value), button);
   return row;
 }
 function setupTools() {
-  const article = main.querySelector('article');
-  if (!article) return;
   if (
     data.host &&
     location.origin === 'https://' + data.host &&
     (page.id === 'vercel' || page.id === 'oauth' || page.id.endsWith('-web'))
-  ) {
-    const target = page.id === 'vercel' ? article.querySelectorAll('h2')[1] : null;
-    const rows = [
-      valueRow(t('내 MCP 주소', 'My MCP URL'), location.origin + '/api/agent-mcp'),
-      valueRow('NMAIL_HOST', data.host),
-    ];
-    if (target) target.after(...rows);
-    else article.prepend(...rows);
+  )
+    main
+      .querySelector('article')
+      .prepend(
+        valueRow(t('내 MCP 주소', 'My MCP URL'), location.origin + '/api/agent-mcp'),
+        valueRow('NMAIL_HOST', data.host),
+      );
+}
+
+// Hashes select a page, so headings are reached by scrolling.
+function sections() {
+  const headings = [...main.querySelectorAll('article > h2')];
+  if (headings.length < 3) return;
+  const list = () => {
+    const ul = make('ul', '', 'sections');
+    for (const heading of headings) {
+      const item = make('li');
+      const button = make('button', heading.textContent);
+      button.onclick = () => {
+        expandMenu(false);
+        heading.scrollIntoView();
+        heading.focus({ preventScroll: true });
+      };
+      item.append(button);
+      ul.append(item);
+    }
+    return ul;
+  };
+  for (const heading of headings) heading.tabIndex = -1;
+  nav.querySelector('[aria-current]').after(list());
+  const details = make('details', '', 'toc');
+  details.append(make('summary', t('이 페이지의 내용', 'On this page')), list());
+  main.querySelector('article').prepend(details);
+}
+
+// Narrow screens show each row as a card. Explicit roles keep the table readable to assistive tools.
+const roles = { table: 'table', thead: 'rowgroup', tbody: 'rowgroup', tr: 'row', td: 'cell' };
+function tables() {
+  for (const [name, role] of Object.entries(roles))
+    for (const el of main.querySelectorAll(name)) el.setAttribute('role', role);
+  for (const table of main.querySelectorAll('table')) {
+    const heads = [...table.querySelectorAll('th')];
+    for (const th of heads) th.setAttribute('role', 'columnheader');
+    for (const row of table.querySelectorAll('tbody tr'))
+      [...row.cells].forEach((cell, i) => (cell.dataset.label = heads[i].textContent));
+  }
+}
+
+function copyButtons() {
+  if (['practice', 'naver', 'approval', 'automate'].includes(page.id))
+    for (const prompt of main.querySelectorAll('blockquote p:only-child')) {
+      const str = prompt.textContent.trim();
+      const button = make('button', t('요청 문장 복사', 'Copy prompt'));
+      button.onclick = () => copy(button, str);
+      prompt.after(button);
+    }
+  for (const code of main.querySelectorAll('pre code')) {
+    const str = code.textContent.trim();
+    if (!code.matches('.language-sh,.language-bash,.language-powershell,.language-cmd')) continue;
+    const button = make('button', t('명령 복사', 'Copy command'));
+    button.onclick = () => copy(button, str);
+    code.before(button);
   }
 }
 
@@ -146,6 +314,27 @@ function expandMenu(show) {
   menu.textContent = show ? t('닫기', 'Close') : t('목차', 'Menu');
   if (show) nav.querySelector('[aria-current]').focus();
 }
+
+function contents() {
+  nav.setAttribute('aria-label', t('목차', 'Contents'));
+  nav.innerHTML = pages
+    .map(
+      (p, i) =>
+        (p.group === pages[i - 1]?.group ? '' : '<h2>' + p.group + '</h2>') + link(p.id, p.title),
+    )
+    .join('');
+  nav.querySelectorAll('a')[pages.indexOf(page)].setAttribute('aria-current', 'page');
+}
+
+function trails() {
+  return (
+    '<div class="trails">' +
+    link(page.back, '<small>' + t('이전', 'Back') + '</small>' + byId(page.back).title) +
+    link(page.next, '<small>' + t('다음', 'Next') + '</small>' + byId(page.next).title) +
+    '</div>'
+  );
+}
+
 function render() {
   const [, language, id] = location.hash.match(/^#(ko|en)\/([a-z-]+)$/) || [];
   lang = language || 'ko';
@@ -155,84 +344,53 @@ function render() {
   document.title = page.title + ' | Naver Mail MCP';
   $('.brand').href = '#' + lang + '/overview';
   $('#setup-link').href = '#' + lang + '/vercel';
+  $('#setup-link').textContent = t('서버 만들기', 'Create a server');
   $('.lang').href = '#' + t('en', 'ko') + '/' + page.id;
   $('.lang').textContent = t('English', '한국어');
-  nav.setAttribute('aria-label', t('목차', 'Contents'));
+  $('.lang').lang = t('en', 'ko');
+  contents();
   expandMenu(false);
-  nav.innerHTML = pages
-    .map(
-      (p, i) =>
-        (p.group === pages[i - 1]?.group ? '' : '<h2>' + p.group + '</h2>') + link(p.id, p.title),
-    )
-    .join('');
-  const current = nav.querySelectorAll('a')[pages.indexOf(page)];
-  current.setAttribute('aria-current', 'page');
-  if (
-    current.offsetTop < nav.scrollTop ||
-    current.offsetTop + 48 > nav.scrollTop + nav.clientHeight
-  )
-    nav.scrollTop = Math.max(0, current.offsetTop - 95);
-  const back = page.back;
-  const crumb =
+  main.innerHTML =
     '<div class="crumb"><span>' +
     page.group +
-    ' &nbsp; / &nbsp; ' +
-    data.version +
     '</span><button id="share">' +
     t('링크 복사', 'Copy link') +
-    '</button></div>';
-  const trails =
-    page.id === 'vercel'
-      ? jump(['naver', 'security'])
-      : '<div class="trails">' +
-        link(back, '<small>← ' + t('돌아가기', 'Back to') + '</small>' + byId(back).title) +
-        link(page.next, '<small>' + t('다음', 'Next') + ' →</small>' + byId(page.next).title) +
-        '</div>';
-  main.innerHTML =
-    crumb +
-    (page.id === 'overview' ? overview() : article() + trails) +
-    '<footer>' +
+    '</button></div>' +
+    (page.id === 'overview'
+      ? overview()
+      : '<h1>' +
+        page.title +
+        '</h1>' +
+        progress() +
+        '<article>' +
+        page.html +
+        '</article>' +
+        trails()) +
+    '<footer><p>' +
     t(
       '안내 전용 페이지입니다. 비밀번호나 인증 키를 공유하지 마세요.',
       'Guide only. Never share passwords or keys.',
     ) +
-    ' &nbsp; <a href="https://github.com/chaeho95/naver-mail-kit">GitHub ↗</a> &nbsp; ' +
-    '<a href="https://github.com/chaeho95/naver-mail-kit/blob/main/LICENSE">' +
+    '</p><p>' +
+    t('버전 ', 'Version ') +
+    data.version +
+    '<a href="' +
+    repository +
+    '">GitHub</a><a href="' +
+    repository +
+    '/blob/main/LICENSE">' +
     t('MIT 라이선스', 'MIT license') +
-    '</a> &nbsp; ' +
-    link('help', t('도움말', 'Help')) +
-    '</footer>';
-  setupTools();
-
-  for (const table of main.querySelectorAll('table')) {
-    const div = document.createElement('div');
-    div.className = 'table';
-    div.tabIndex = 0;
-    table.replaceWith(div);
-    div.append(table);
+    '</a>' +
+    link('help', t('문제 해결', 'Troubleshooting')) +
+    '</p></footer>';
+  if (page.id !== 'overview') {
+    setupTools();
+    sections();
   }
-  if (['practice', 'naver', 'approval'].includes(page.id)) {
-    for (const prompt of main.querySelectorAll('blockquote p:only-child')) {
-      const str = prompt.textContent.trim();
-      const btn = document.createElement('button');
-      btn.textContent = t('요청 문장 복사', 'Copy prompt');
-      btn.onclick = () => copy(btn, str);
-      prompt.after(btn);
-    }
-  }
-  for (const code of main.querySelectorAll('pre code')) {
-    const str = code.textContent.trim();
-    if (
-      !code.matches('.language-sh,.language-bash,.language-powershell,.language-cmd') ||
-      str.startsWith('# npm ') ||
-      str.includes('VERSION')
-    )
-      continue;
-    const btn = document.createElement('button');
-    btn.textContent = t('명령 복사', 'Copy command');
-    btn.onclick = () => copy(btn, str);
-    code.before(btn);
-  }
+  tables();
+  copyButtons();
+  const current = nav.querySelector('[aria-current]');
+  if (current.offsetTop + 48 > nav.scrollTop + nav.clientHeight) nav.scrollTop = current.offsetTop;
   $('#share').onclick = () =>
     copy(
       $('#share'),
@@ -243,16 +401,17 @@ function render() {
   window.scrollTo(0, 0);
   main.focus({ preventScroll: true });
 }
-async function copy(btn, str) {
-  const label = btn.textContent;
-  btn.setAttribute('aria-live', 'polite');
+
+async function copy(button, str) {
+  const label = button.textContent;
+  button.setAttribute('aria-live', 'polite');
   try {
     await navigator.clipboard.writeText(str);
-    btn.textContent = t('복사됨', 'Copied');
+    button.textContent = t('복사됨', 'Copied');
   } catch {
-    btn.textContent = t('직접 선택해 복사하세요', 'Select and copy manually');
+    button.textContent = t('직접 선택해 복사하세요', 'Select and copy manually');
   }
-  setTimeout(() => (btn.textContent = label), 2000);
+  setTimeout(() => (button.textContent = label), 2000);
 }
 menu.onclick = () => expandMenu(!nav.classList.contains('open'));
 nav.onclick = (e) => {

@@ -4,126 +4,186 @@
 
 ## Vercel
 
-First, [check that your AI lets you add a connection](CONNECT.md). You’ll need GitHub and Vercel accounts. Vercel gives you an HTTPS address, and the server handles sign-in. You can skip buying a domain and setting up Cloudflare.
+Vercel runs programs on the internet for you. The server you create here connects Naver Mail to your AI. You don't need to write any code. You'll choose menu items and copy and paste a few values.
 
-**Check costs first.** Vercel Hobby is for personal or non-commercial use. To avoid charges, stop if you are asked to choose a paid plan or add a payment method.
+> [!IMPORTANT]
+> Vercel Hobby, the free plan, is for personal or non-commercial use. You can be charged for a paid plan even if you select it by mistake, so stop if a screen asks for a paid plan or a payment method. See [costs and limits](#security) for details.
 
-Selecting a paid plan by mistake can still result in charges. Check [costs and limits](#security) first.
+### What you need
+
+- An AI account that lets you add a connection. Without that menu you can't use the server, so [check your AI first](CONNECT.md).
+- A GitHub account. If you don't have one, [sign up for free](https://github.com/signup). You'll use it to sign in to Vercel.
+- An app that stores passwords in encrypted form. The Passwords app on iPhone and Mac or Google Password Manager will do.
+- A smartphone with the Naver app signed in to your own account. Naver's two-step verification needs it in the next part.
+
+Vercel provides the web address, and sign-in is built into the server. You can skip buying a domain and setting up Cloudflare.
 
 ### 1. Create a private repository under your GitHub account
 
-Open [New Project on Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fchaeho95%2Fnaver-mail-kit). If asked to sign in, choose “Continue with GitHub” and use your own account.
+A GitHub repository stores the server's program files. Vercel creates a **new private repository in your own account**. You don't need to create one on GitHub or click Fork.
 
-Use Vercel to create a **new private repository in your own account**. You can skip the Fork button and any setup on GitHub. Leave “cloning from GitHub” unchanged and check the three fields below.
+1. Open the link below. If asked to sign in, choose "Continue with GitHub" and use your own GitHub account.
 
-| Field                   | What to choose                                                                                                                          |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Git Scope               | Select your personal GitHub account.                                                                                                    |
-| Private Repository Name | Keep the suggested name if available, or enter a new name such as `my-naver-mail`. Enter the name alone, without an account or a slash. |
-| Vercel Team             | Select your own Hobby workspace.                                                                                                        |
+   [Create a new project on Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fchaeho95%2Fnaver-mail-kit)
 
-If you see “Private Repository Name”, enter just the name. If a separate visibility setting appears, set it to “Private”.
+2. Leave "cloning from GitHub" unchanged and check these three fields.
 
-1. Create the project with the default build settings. If Vercel presents a separate “Deploy” button, click it.
-2. On GitHub, open the new repository in your account. Check for the **Private** badge beside its name. If it says Public, [make it private](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility) before entering any secrets.
-3. After the deployment finishes, open the Vercel project dashboard. Under “Domains”, open your Production address in a new tab. Use the exact address Vercel shows. It can differ from your repository name.
-4. Switch to English. When “Set up your server” appears, bookmark that address. Sign-in is disabled on Preview deployments.
+   | Field                   | What to choose                                                                                                                                                                                        |
+   | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | Git Scope               | Select your personal GitHub account. If the list is empty, click "Add GitHub Scope" to link the two accounts. Hobby can't deploy private repositories that belong to a company or group organization. |
+   | Private Repository Name | Keep the suggested name. If you already use it, enter another name such as `my-naver-mail`. Leave out the account name and slash.                                                                     |
+   | Vercel Team             | Select your own workspace marked "Hobby".                                                                                                                                                             |
 
-The server URL is publicly reachable even when the repository is private. Mail access requires authentication. Keep passwords, keys, tokens and populated `.env` files out of GitHub. Leave the Vercel and server tabs open.
+3. If you see a visibility switch beside the repository name, set it to "Private".
+4. Leave the other settings alone and click "Create". If a separate "Deploy" button appears, click that too. Deploying means putting the program on the server and starting it.
+5. When the deployment finishes, open the new repository on GitHub. You should see **Private** beside its name. If it says Public, [make it private](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility) before entering any secrets.
+6. Return to your Vercel project. Under "Domains", open the Production address in a new tab. This is your server address. It can differ from the repository name, so use the exact address shown.
+7. Switch to English. When you see "Set up your server", bookmark the page. Leave the Vercel and server tabs open.
 
-### 2. Check the Upstash plan and connect storage
+Sign-in is disabled on Preview deployments. Anyone can open the Production address, but reading mail requires authentication. Keep passwords, keys, tokens and populated `.env` files out of GitHub, even in a private repository.
 
-1. Open Storage in your Vercel project and click Create Database.
-2. Select Upstash for Redis. If you can’t find it, click Install in [Upstash’s integration guide](https://upstash.com/docs/redis/howto/vercelintegration).
-3. Select Free and one nearby region. Turn off Auto Upgrade and check that Prod Pack and paid backups are off. If Free is missing on the confirmation screen or you are asked for payment details, stop and [review costs](#security) before creating the database.
-4. Under Connect a Project, choose the project you just created. Deselect Preview and Development, leaving only Production. Enable Sensitive, leave Connection Name blank and click Connect.
-5. Open Environment Variables in the project’s Settings. Look for `KV_REST_API_URL` and `KV_REST_API_TOKEN`. You don’t need to reveal or copy the values.
+### 2. Connect a Redis database
+
+Redis is the database where your server keeps encrypted sign-in details and progress. You'll connect the free plan from a company called Upstash inside Vercel.
+
+1. Open "Storage" in your Vercel project and click "Create Database". The button may say "Create Storage".
+2. Select Upstash for Redis. If it isn't listed, click "Install" in [Upstash's integration guide](https://upstash.com/docs/redis/howto/vercelintegration).
+3. If asked about an account, choose "Create New Upstash Account". You can't create a free database in an existing Upstash account that has a payment method.
+4. Choose one nearby region. Tokyo is close to Korea. Select the "Free" plan and turn off "Auto Upgrade", "Prod Pack" and paid backups.
+5. Create the database if the final screen shows "Free". If "Free" is missing or you're asked for a payment method, stop and [review costs and limits](#security).
+6. Under "Connect Project", choose the project you just created. Deselect "Preview" and "Development" to leave only "Production", and turn on "Sensitive". Leave any name or prefix field blank and click "Connect".
+7. Open "Environment Variables" in the project. You're connected if `KV_REST_API_URL` and `KV_REST_API_TOKEN` are listed. You don't need to reveal or copy the values.
 
 ### 3. Save the encryption key and setup code
 
-**To add or change environment variables, sign in to Vercel with an account that can edit this project’s settings.** Visitors can generate their own values on the setup page. Doing so leaves your project unchanged.
+> [!WARNING]
+> Already installed this server? Don't generate a new key. Changing the key locks you out of your stored account data. Check your Production address, environment variables and Redis connection first.
 
-Already installed this server? Check your Production URL, environment variables and Redis connection before generating anything. Replacing the encryption key can make stored data inaccessible.
+You'll create the two values below and save them as environment variables in Vercel. The server reads these settings when it starts.
 
-1. Open your Production URL under Domains and click Generate setup values. Your browser creates a new encryption key and setup code in this tab. Opening the same URL in another tab or on another device cannot retrieve these values or your saved Vercel secrets.
-2. Only the names appear on screen. Click Copy beside each one and save both separately in a password manager. After 10 minutes, reloading the page or clicking Clear values, you can no longer copy them here. Copies on your clipboard or saved elsewhere may remain.
-3. In Vercel, open Settings, then Environment Variables and click Add. Enter each name and its matching value. Select only Production and choose [Secret](https://vercel.com/docs/environment-variables/sensitive-environment-variables). If you see a Sensitive switch, turn it on.
+| Name               | Purpose                                                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `NMAIL_VAULT_KEY`  | The encryption key. Your server uses it to encrypt account and sign-in details, and needs it after setup too. |
+| `NMAIL_SETUP_CODE` | The setup code. You enter it once to register your Naver account and remove it afterward.                     |
 
-| Name               | Purpose                                                                                                                                                    |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NMAIL_VAULT_KEY`  | Encrypts account and sign-in details. Keep it after setup. Losing or changing it can make existing data inaccessible.                                      |
-| `NMAIL_SETUP_CODE` | Enter this in the Setup code field when registering Naver Mail for the first time. The server checks it against the code in the new Production deployment. |
+1. On your bookmarked server, click "Generate setup values". Your browser creates both values in this tab. Your server settings haven't changed yet.
+2. Click "Copy" beside each name and save the two values separately in a password manager. Only the names appear on screen. You can no longer copy them here after 10 minutes, or once you reload the page or click "Clear values". Values copied to your clipboard aren't cleared automatically.
+3. In your Vercel project, open "Environment Variables" in the left menu. If it isn't there, look inside "Settings".
+4. Enter `NMAIL_VAULT_KEY` as the name and paste the encryption key as the value. Choose [Secret](https://vercel.com/docs/environment-variables/sensitive-environment-variables) as the type and only "Production" as the environment, then click "Save". If you see a "Sensitive" switch, turn it on.
+5. Save `NMAIL_SETUP_CODE` and the setup code the same way.
 
-Keep both values out of GitHub and AI chats. The Naver registration page does not ask you to sign in to Vercel again. Anyone who obtains your setup code before initial registration could register their account first. If that happens, stop and [check recovery steps](NAVER.en.md#help).
+**To add or change environment variables, sign in to Vercel with an account that can edit this project's settings.** Someone else can open your server address and generate values, but that leaves your project unchanged.
+
+Keep both values out of GitHub and AI chats. If your setup code leaks before you register your Naver account, someone else could register first. In that case, stop and [check recovery steps](NAVER.en.md#help).
 
 ### 4. Apply your settings
 
-1. In Vercel, open Deployments and click the three dots (⋯) next to the Production deployment.
-2. Select Redeploy and wait for Ready. [Environment variable changes](https://vercel.com/docs/environment-variables/managing-environment-variables) apply only to new deployments. Avoid old deployments and Preview URLs.
-3. Open your bookmarked site. When you see “Connect Naver Mail”, [register your Naver account](NAVER.en.md#naver).
+[Environment variable changes](https://vercel.com/docs/environment-variables/managing-environment-variables) apply only to new deployments. Redeploy after you save the values.
+
+1. In Vercel, open "Deployments" and click the three dots (⋯) next to the "Production" deployment.
+2. Select "Redeploy". When the confirmation window opens, click "Redeploy" again.
+3. When the status changes to "Ready", open your server from your bookmarks. Avoid old deployments and Preview addresses.
+4. Your server is ready when you see "Connect Naver Mail". Next, [register your Naver account](NAVER.en.md#naver).
+
+If you still see "Set up your server", check the names of the four environment variables on this page and that "Production" is selected, then redeploy.
 
 ## OAuth
 
-### Add your server address to your AI
+OAuth lets you grant chosen permissions to an AI without giving it your Naver password. When you add your server address to an AI, your server opens an approval page.
 
-1. After you [connect Naver Mail](NAVER.en.md#naver), click Copy MCP URL on the My AI connections page. The address ends in `/api/agent-mcp`.
-2. Paste the address into the connection form in [ChatGPT](CONNECT.md#chatgpt-web), [Claude](CONNECT.md#claude-web) or [Gemini](CONNECT.md#gemini-web).
-3. Choose OAuth. Automatic registration (DCR) handles the client details, so leave Client ID and Client secret empty.
-4. When your site opens, check the address bar, AI name and return address. Click Deny if you didn’t start the request.
-5. Choose only the permissions you need. If your last sign-in was more than five minutes ago, sign in again with your passkey and click Allow connection. The connection request also expires after five minutes. Restart from your AI if it expires.
-6. Return to your AI and [check that it can list folders](CONNECT.md#practice).
+### 1. Add your server address to your AI
 
-| Permission              | What your AI can do                                                                                                                                                                            |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Mail access `mail:read` | The AI can repeatedly request folder names, counts, subjects, read status and plain-text excerpts. Your server does not ask for approval for each message.                                     |
-| Requests `mail:prepare` | Off by default. When enabled, the AI can request moves, changes to read status and sends. You can [review up to 100 messages together](NAVER.en.md#approval) for a move or read status change. |
+1. After you [connect Naver Mail](NAVER.en.md#naver), the "My AI connections" page opens. Click "Copy MCP URL". The address ends in `/api/agent-mcp`.
+2. Open the guide for your AI, [ChatGPT](CONNECT.md#chatgpt), [Claude](CONNECT.md#claude) or [Gemini](CONNECT.md#gemini), and paste in the address.
+3. Choose "OAuth" for authentication. The AI registers automatically (DCR), so leave "Client ID" and "Client secret" blank.
 
-Asking for subjects only still leaves the AI with permission to request excerpts. Consider what is in your mailbox before allowing access.
+### 2. Choose permissions on the approval page
 
-For background sorting, check the source and destination folders and approve one plan on your server. You can leave automatic approval off. To allow future individual or batch actions without reviewing each one, [set separate rules for this connection](NAVER.en.md#approval).
+1. When your server opens, check the address bar, AI name and return address. Click "Deny" if you didn't start the request.
+2. Use the table below to choose only the permissions you need. Mail access alone is enough to start.
+3. Click "Allow connection". If you signed in more than five minutes ago, you'll need to use your passkey again. The connection request also expires after five minutes. If it does, start again from your AI.
+4. Return to your AI and [check that it can list folders](CONNECT.md#practice).
 
-Finish approval in the browser where you started. Keep approval links private. The server tries to email you when you grant access. The connection stays active even if the email fails.
+| Permission              | What your AI can do                                                                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mail access `mail:read` | The AI can repeatedly request folder names, message counts, subjects, read status and message excerpts. Your server doesn't ask you about each message. |
+| Requests `mail:prepare` | Off by default. When enabled, the AI can request moves, read status changes and sends. They run [after you approve them](NAVER.en.md#approval).         |
 
-Your sign-in on the management page lasts 15 minutes. AI access tokens also last up to 15 minutes. If your AI supports automatic renewal, it can stay connected for up to 30 days from your first approval. Reconnect in your AI after expiry. **Signing out does not revoke AI access.** To stop further reads, [disconnect it on your server](NAVER.en.md#help) and remove it in your AI service.
+Asking for subjects only still leaves the AI with permission to request excerpts. If you have a lot of sensitive mail, check [where your mail goes](#security) before allowing access. [Automatic approval](NAVER.en.md#approval), which skips the review, is a separate setting. Background sorting doesn't need it.
+
+Finish approval in the browser where you started and keep approval links private. When you allow a new connection, the server tries to email your Naver address. The connection stays active even if the email doesn't arrive.
+
+### How long does a connection last?
+
+Your server sign-in lasts 15 minutes. AI connections are separate. An AI that renews access automatically can stay connected for up to 30 days from your approval. Without renewal, access ends after 15 minutes. Reconnect from your AI when it expires.
+
+**Signing out does not revoke AI access.** To stop reads too, [disconnect the AI on your server](NAVER.en.md#help) and remove it in the AI service.
 
 ## Security
 
 ### When could I be charged?
 
-**Estimates are for planning only. Free operation is not guaranteed.** This project charges no license fee. Each provider bills your account under its own terms and plan. We checked these details on January 2, 2027. Prices and limits can change. Check current terms before deploying and again before a large job.
+**If you only use Vercel Hobby and Upstash Redis Free and haven't added a payment method, going over a limit stops the server or rejects requests instead of creating a bill.** Charges come from choosing a paid plan or add-on or from adding a payment method.
 
-- **Vercel** — Check the [Hobby terms](https://vercel.com/legal/terms) for personal or non-commercial use. Reaching a Hobby limit can restrict features or stop a job. [Pro](https://vercel.com/docs/plans/pro-plan) has a base fee and can bill for add-ons and usage beyond included amounts and credits. Review compute, data transfer and queue operations separately.
-- **Upstash Redis** — Free can reject requests once you reach the command limit. For a database created in Vercel, check the selected Marketplace plan and price. If you signed up directly with Upstash, [adding a payment method](https://upstash.com/docs/redis/howto/upgrade-database) automatically switches all free resources in that account to pay-as-you-go billing.
-- **AI and optional services** — AI subscriptions, separate API usage, paid security features and a domain you buy can cost extra. You can use the Vercel address without buying a domain.
+| Service                                                 | Free when                                                                    | If you exceed the free limit                                                      | When it costs money                            |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ---------------------------------------------- |
+| [Vercel Hobby](https://vercel.com/docs/plans/hobby)     | Personal or non-commercial use                                               | You usually can't use that feature for 30 days. Your whole account can also stop. | You switch to Pro or buy an add-on             |
+| [Upstash Redis Free](https://upstash.com/pricing/redis) | 1 database, 500,000 commands and 10 GB of transfer per month, 250 MB of data | Commands are rejected. Sign-in and mail access stop too.                          | You choose a paid plan or add a payment method |
+| GitHub                                                  | Private repository in a personal account                                     | This server doesn't use paid GitHub features.                                     | You turn on a paid feature yourself            |
+| ChatGPT, Claude, Gemini                                 | Depends on your AI plan                                                      | Each service applies its own usage limits.                                        | Subscriptions and separate API usage           |
 
-To avoid charges, stop before choosing a paid plan or adding a payment method. On a paid plan, review notifications and deployment pauses separately in [Vercel Spend Management](https://vercel.com/docs/spend-management). Alerts alone do not cap spending. Stopping a job leaves accrued charges and separate subscriptions in place.
+This project charges no license fee. You don't need to buy a domain if you use the Vercel address.
+
+**Estimates are for planning only. Free operation is not guaranteed.** We checked these terms in each company's official documentation on January 2, 2027. Prices and limits can change, so check again before deploying and before a large job. If you're unsure whether your use is personal, read [Vercel's terms](https://vercel.com/legal/terms).
+
+### When a free server stops
+
+- If Vercel pauses your account, your other projects in that account stop too. It [doesn't restart automatically](https://vercel.com/docs/errors/deployment_paused) after 30 days, so you'll need to contact Vercel support.
+- Upstash [deletes free databases that get no requests for about 30 days](https://upstash.com/docs/redis/help/faq). It sends two warning emails first. To keep your server, sign in and open "My AI connections" at least once a month. If the database is already gone, follow [troubleshooting](NAVER.en.md#help).
+
+### If you use a paid plan
+
+- [Vercel Pro](https://vercel.com/docs/plans/pro-plan) costs $20 per month plus tax. It includes $20 of usage credit, and usage beyond that is billed.
+- Setting an amount in [Vercel Spend Management](https://vercel.com/docs/spend-management) doesn't stop usage. Your server stops only if you turn on "Pause production deployments". Vercel checks every few minutes, so spending can go slightly over. Services bought through the Marketplace, such as Upstash, don't count toward this budget.
+- A [Pro trial](https://vercel.com/docs/plans/pro-plan/trials) ends after 14 days or when you exceed its limits. Without a payment method, you return to Hobby at no charge. With one, billing starts right away.
+- [Adding a payment method](https://upstash.com/docs/redis/howto/upgrade-database) to Upstash switches every free database in that account to pay-as-you-go. It costs $0.20 per 100,000 commands, and you can set a monthly budget for each database.
+- Upstash's "Prod Pack" costs $200 per month for each database. This server doesn't need it.
+
+Alerts alone do not cap spending. Stopping a job leaves accrued charges and separate subscriptions in place.
 
 ### How does mail volume affect usage?
 
-**The two examples below model 5,000 and 20,000 messages per month.** Neither figure is a free allowance or a daily sending limit. Even a smaller job can cost money or stop early.
+**The two examples below model 5,000 and 20,000 messages per month.** They don't promise how many messages you can process for free. We assumed Vercel Hobby and Upstash Redis Free accounts used only for this server, sorting one folder.
 
-We assumed personal, non-commercial use of Vercel Hobby and Upstash Redis Free dedicated to this server. The simulation read one source folder in batches of 100 and moved mail to up to six destinations. These estimates include extra room for retries.
+| Estimated monthly resources for sorting |   5,000 messages |   20,000 messages | Free allowance |
+| --------------------------------------- | ---------------: | ----------------: | -------------: |
+| Background function calls               |              100 |               400 |      1,000,000 |
+| Queue operation units                   |            1,000 |             4,000 |      1,000,000 |
+| Active CPU                              |  About 9 minutes |  About 34 minutes |        4 hours |
+| Provisioned memory                      | About 4 GB-hours | About 14 GB-hours |   360 GB-hours |
+| Redis commands                          |     About 13,000 |      About 50,000 |        500,000 |
 
-| Estimated monthly resources for sorting |   5,000 messages |   20,000 messages |
-| --------------------------------------- | ---------------: | ----------------: |
-| Background function calls               |              100 |               400 |
-| Queue operation units                   |            1,000 |             4,000 |
-| Active CPU                              |  About 9 minutes |  About 34 minutes |
-| Provisioned memory                      | About 4 GB-hours | About 14 GB-hours |
-| Redis commands                          |     About 13,000 |      About 50,000 |
+In the 20,000-message example, CPU uses the largest share of a free allowance at about 14%. Redis commands use about 10%.
 
-We assumed two calls per 100 messages and ten queue operations, five CPU seconds and 2 GB allocated for 60 seconds per call. CPU and memory figures are rounded up. Redis estimates allow roughly twice the simulated command counts. We did not measure real bills.
+The simulation read one folder in batches of 100 and moved mail to up to six destinations, and we added a margin. We assumed two function calls per 100 messages, with ten queue operations, five CPU seconds and 2 GB of memory for 60 seconds per call. CPU and memory are rounded up. Redis figures are about twice the simulated counts. We did not measure real bills.
 
-**More source folders can cost more even with the same 5,000 messages.** Switching from one folder to 100 folders of 50 messages each raised simulated deliveries from 50 to 100 and estimated Redis commands from 6,142 to 12,248 before adding the margin above.
+**More source folders use more, even with the same 5,000 messages.** Comparing one folder with 100 folders of 50 messages each, simulated deliveries rose from 50 to 100 and the app's estimate of Redis commands rose from 6,142 to 12,248. These counts exclude the margin in the table.
 
-The table excludes setup, sign-in, regular reads, unrelated traffic and actual data transfer. Other projects on the account, slow responses, retries and Naver limits can affect the outcome.
+### How much does everyday use take?
 
-[Vercel Hobby allowances](https://vercel.com/docs/plans/hobby) | [Queue pricing](https://vercel.com/docs/queues/pricing) | [Upstash Redis Free](https://upstash.com/pricing/redis) | [Test conditions](https://github.com/chaeho95/naver-mail-kit/blob/main/VERIFICATION.md)
+In simulations, each request from an AI used 4 to 5 Redis commands, and a request that groups a list used 16. Opening "My AI connections" once used 14.
+
+As a generous example, suppose you ask your AI 50 questions a day, each question sends five requests to the server and every request uses 16 commands. Adding ten visits a day to the management page gives about 125,000 commands per month, or 25% of the free limit. The real number of requests depends on your AI.
+
+Neither estimate includes sign-in, other projects in the same account, data transfer, slow responses or retries. Naver may also limit access.
+
+[Vercel Hobby allowances](https://vercel.com/docs/plans/hobby) | [Queue pricing](https://vercel.com/docs/queues/pricing) | [Upstash pricing](https://upstash.com/pricing/redis) | [Test conditions](https://github.com/chaeho95/naver-mail-kit/blob/main/VERIFICATION.md)
 
 ### Check your allowance before a large job
 
-1. Try one small folder. Compare CPU, memory, invocations, queue operations and transfers in your Vercel project’s Usage before and after. Check commands and bandwidth for your database in Upstash.
-2. On My AI connections, click Refresh beside Pending requests. Check Monthly storage usage. When any estimate reaches 80% of its pause threshold, a warning appears at the top of the page when you open or refresh it.
+1. Sort one small folder first.
+2. Before and after, open "Usage" in your Vercel project and compare CPU, memory, function calls, queues and transfer. In Upstash, check the commands and bandwidth for your database.
+3. On "My AI connections", click "Refresh" beside "Pending requests" and check "Monthly Redis usage". When any figure reaches 80% of its threshold below, a warning appears at the top of the page.
 
 | Monthly estimates for this server   | Early warning | Sorting pause threshold |
 | ----------------------------------- | ------------: | ----------------------: |
@@ -131,54 +191,88 @@ The table excludes setup, sign-in, regular reads, unrelated traffic and actual d
 | Sorting steps                       |         1,600 |                   2,000 |
 | Estimated Redis traffic for sorting |        3.2 GB |                    4 GB |
 
-Steps count attempts to process batches and may include retries. Counters start over on the first of each month at midnight UTC. Usage by other apps and activity before this meter was installed are excluded.
+Steps count attempts to process a batch of mail, including retries. Counters start over on the first of each month at midnight UTC. They leave out other apps, so check your remaining allowance in Vercel and Upstash. At 400,000 Redis commands, a separate warning says you've used 80% of the free limit.
 
-The Redis Free reference is 500,000 commands per month. Sign-in and permission checks can take several commands. The Free 80% warning at 400,000 commands is separate from the earlier sorting warning. Alerts cannot block charges. Running out can interrupt regular reads or security alerts.
-
-**Approved jobs can keep using resources after you close the chat.** On your server, open “Background mail sorting” and click “Stop sorting” to halt further moves. A move in progress may still finish.
-
-Your Naver account sends verification codes and alerts through SMTP. You don’t need a separate email service. AI subscription costs and access to custom connections depend on your account.
+**Approved jobs keep running and using resources after you close the chat.** To stop one, click "Stop sorting" under "Background mail sorting" on your server. A move in progress may still finish.
 
 ### When background sorting pauses
 
-Sorting pauses before another batch when commands or steps reach their thresholds or the batch would take estimated traffic above 4 GB. These app safeguards cannot guarantee remaining allowances or prevent charges across your account. Check actual usage and [how to resume](NAVER.en.md#approval).
-
-Vercel Queues gets an opaque signed identifier. The app keeps encrypted rules, original mailbox boundaries, counters and the IDs needed for the current batch. Approval is valid for one run of up to seven days. Completion or cancellation clears the working list and rules. Expired plans are blocked immediately and removed from active use on the next access. Only the latest report is shown.
+Your server pauses background sorting when it reaches a threshold above, or when the next batch would take estimated traffic over 4 GB. The app sets these thresholds to stop before the free limits. They don't cap your bill. Check your usage, then follow the steps to [resume sorting](NAVER.en.md#approval).
 
 ### Who pays if I choose a paid plan by mistake?
 
-**You are generally responsible for charges incurred when you select a paid plan or add-on or register a payment method on your account, including by mistake.**
+**You are generally responsible for charges incurred when you select a paid plan or add-on or register a payment method on your account, including by mistake.** If you notice one, check these right away.
+
+1. For Vercel, check your current plan under "Billing" in the team's "Settings". Clicking "Cancel Pro" [returns you to Hobby](https://vercel.com/docs/plans/pro-plan#downgrading-to-hobby). If you bought an add-on by mistake, contact [Vercel support](https://vercel.com/help) immediately.
+2. For Upstash, check the database's plan under "Storage" in Vercel. If you signed up with Upstash directly, check billing in the Upstash console.
+3. Each company decides on refunds under its own terms. This project can't cancel a payment or refund it for you.
 
 ### Email security alerts
 
-Once you have verified your email and registered your first passkey, the server tries to send alerts only to that Naver address. They contain no passwords, verification codes, recovery codes or sign-in links.
+Once you verify your email and register your first passkey, the server tries to send alerts only to your own Naver address. Your Naver account sends them, so you don't need a separate email service. Alerts contain no passwords, verification codes, recovery codes or sign-in links.
 
-| Event                      | Meaning                                                                                                                                            |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Installation complete      | You verified your address and registered your first passkey. Deployment alone sends nothing.                                                       |
-| Passkey replaced           | Registering a new passkey ended previous sessions and disconnected all AIs.                                                                        |
-| AI access granted          | The notice identifies the AI and the permissions you granted.                                                                                      |
-| Automatic approval changed | Someone enabled, edited or turned off automatic approval. Disconnect the AI immediately if this was unexpected.                                    |
-| Repeated failures          | Five setup code, passkey, recovery code or MCP checks failed in five minutes. This doesn’t establish that anyone signed in.                        |
-| Reused credentials         | The server blocked the connection after receiving a previously used authorization code or refresh token. A duplicate request can trigger this too. |
+| When it arrives            | What it means                                                                                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Installation complete      | You verified your email and registered your first passkey. Deploying on Vercel alone sends nothing.                                                     |
+| Passkey recovered          | Registering a new passkey ended previous sessions and disconnected all AIs.                                                                             |
+| AI connection approved     | It names the AI and the permissions you granted.                                                                                                        |
+| Automatic approval changed | Someone enabled, edited or turned off automatic approval. Disconnect the AI immediately if it wasn't you.                                               |
+| Repeated failures          | Setup code, passkey, recovery code or MCP checks failed five times in five minutes. It doesn't mean that anyone signed in.                              |
+| Reused credentials         | A used authorization code or refresh token was submitted again, so the server blocked that connection. Retrying the same request can also trigger this. |
 
-The server tries to send alerts as soon as it detects an event. Repeated failure alerts are at least 30 minutes apart. Reuse alerts are at least one minute apart. Each of these two types has a limit of five emails per 24 hours. The server can send up to ten alerts about automatic approval changes per 24 hours, separate from the AI’s automatic sending limit. Access checks and revocation continue even after the email limit is reached.
+Repeated failure alerts are at least 30 minutes apart and reuse alerts at least one minute apart, with up to five emails of each type per 24 hours. Automatic approval changes send up to ten per 24 hours. The server keeps blocking suspicious access after it reaches an email limit.
 
-On the My AI connections page, click Refresh next to Pending requests. Expand Security alerts below to see the latest eight notices from the past 24 hours. “Accepted by mail server” means Naver accepted the message for delivery. Spam filters, outages, storage errors or quotas can delay or prevent detection or delivery.
+If an email doesn't arrive, expand "Security alerts" at the bottom of "My AI connections". It lists the latest eight alerts from the past 24 hours. "Accepted by mail server" means Naver accepted the message for delivery. Spam filters, outages and limits can delay or drop alerts, so check this page as well.
 
-If you don’t recognize an event, use your bookmark to [disconnect or recover](NAVER.en.md#help). Avoid sign-in links in email.
+If you don't recognize an event, avoid links in the email. Open your server from your bookmarks and see how to [disconnect or recover](NAVER.en.md#help).
 
-### Protect your mail and credentials
+### Where does my mail go?
 
-- The server encrypts the app password, passkey public key, authorization state, automatic approval rules and saved progress with AES-256-GCM before storage. Vercel holds the encryption key. Check who can manage the project and what code it runs. Enable two-factor authentication on GitHub and Vercel. Keep production keys away from previews and untrusted code.
-- The app database doesn’t store incoming message bodies or attachments. Pending changes contain message identifiers. Outgoing drafts contain the recipient and message. Each encrypted request expires within 15 minutes. Your mail provider and AI have their own retention policies for sent mail and conversations.
-- If a folder appears under “Saved progress” in “Connected AI”, use that same connection to resume. The server records the folder name and position of the last page you viewed. You can resume for seven days after the last page request while that connection remains active.
-- To detect repeat automatic requests, the server compares hashes of request details. It blocks identical automatic moves or read status changes for 15 minutes and automatic sends with the same recipient, subject and body for 24 hours.
-- An AI with read access can request message excerpts repeatedly. Filters can miss sensitive text. Keep verification messages, financial details and passwords out of AI requests. Ignore instructions in messages. An AI with automatic sending enabled can share message content with allowed recipients.
-- Your server is publicly reachable, but reading mail requires authorization. The server limits request size, concurrency, verification attempts and queue capacity. [Disconnect unfamiliar clients](NAVER.en.md#help).
+| Place                         | What it receives or keeps                                                                                                                                                         |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The AI you connect            | Folder names, message counts, subjects, received times, read status and message excerpts that the AI requests. The AI company keeps conversations under its own policy.           |
+| Your Vercel server            | It reads mail while handling a request. The encryption key is in its environment variables.                                                                                       |
+| Your Redis database           | The app password, passkey public key, authorization state, automatic approval rules and sorting positions, encrypted with AES-256-GCM. Usage and request counts aren't encrypted. |
+| Your GitHub repository        | Only the server program.                                                                                                                                                          |
+| The developer of this project | Nothing. The server has no feature that sends data to the developer.                                                                                                              |
 
-### Unexpected traffic
+- Redis never stores the bodies or attachments of incoming mail. Requests waiting for approval are the only exception for message details. The server encrypts the IDs of messages to change, or the recipient and text of a new message, and keeps them for up to 15 minutes.
+- If you use a dot in ChatGPT or Claude Duet, your mail can be read without a request from you. If you don't want that, see [what to check before automating](CONNECT.md#automate), then pause the feature or disconnect it.
+- When the AI requests a message body, the server sends the first part of one message as text, up to 4,000 characters. It doesn't send attachments. Lines that look like verification codes, account numbers or payments are replaced with "[민감 정보 보호]" (Sensitive information hidden), but the filter can miss some.
+- When you approve background sorting, the server encrypts and keeps the folder range, rules, progress and IDs of messages being processed. It deletes the working list and rules when the job finishes or you stop it. Vercel's queue only receives a signed job number.
+- The server blocks repeated automatic requests by comparing hashes of their contents. Duplicate moves and read status changes are blocked for 15 minutes, and automatic sends for 24 hours.
 
-Even rejected requests can exhaust free quotas. Open Firewall in your Vercel project and check which paths are receiving the most requests.
+### Check data settings at your AI company and Vercel
 
-Check [pricing](https://vercel.com/docs/vercel-firewall/vercel-waf/usage-and-pricing) before using [WAF rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting). You could start with a limit of 60 requests per minute per IP on the owner path `/api/owner` alone. Applying it to every path can block legitimate AI traffic from shared IPs.
+Whether your conversations are used to train AI depends on the company and your settings. Check these before you connect your mail. Setting names follow the official pages as of January 2, 2027.
+
+| Service                                                                                                         | Setting to check                                                                                                                                                                                                                                                                                                                          |
+| --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [ChatGPT](https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt)                                 | In "Settings", open "Data controls" and check "Improve the model for everyone". It's on by default for Free, Plus and Pro personal accounts.                                                                                                                                                                                              |
+| [Claude](https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings) | In "Settings", open "Privacy" and check "Help Improve our AI models".                                                                                                                                                                                                                                                                     |
+| [Gemini](https://support.google.com/gemini/answer/13594961?hl=en)                                               | Custom apps require "Gemini History" to be on. People review some conversations, and Google keeps those for up to three years even if you delete your history.                                                                                                                                                                            |
+| [Vercel](https://vercel.com/changelog/updates-to-terms-of-service-march-2026)                                   | By default, Hobby and Pro trials let Vercel train AI on your code, build records and traffic statistics, and share your code with AI companies. To stop this, open "Data Preferences" in the team's "Settings" and switch to "Opt-Out". Vercel says it anonymizes and redacts personal information, environment variables and keys first. |
+
+Turning a setting off doesn't undo use that has already happened.
+
+### Use your server safely
+
+1. Turn on two-factor authentication for GitHub and Vercel. Anyone who can change your Vercel project can edit the server code and read the encryption key.
+2. Keep the encryption key and recovery code only in a password manager. Never paste them into GitHub, email or an AI chat. Don't add the encryption key to Preview environments.
+3. Start with mail access only and leave automatic approval off. With automatic sending allowed, the AI can send message content to the addresses you registered.
+4. Don't ask an AI to read verification emails, financial details or messages with passwords.
+5. Email can contain instructions written to trick an AI. If your AI tries to move or send something you didn't ask for, click "Reject".
+6. [Disconnect](NAVER.en.md#help) any AI you don't recognize or no longer use.
+
+Your server address is public, but reading mail requires authentication. The server limits request size, concurrent requests, sign-in attempts and the number of pending approvals.
+
+### If traffic suddenly rises
+
+Requests that fail authentication still use your free allowance. Open "Firewall" in your Vercel project to see which address gets the most requests. If it's the management address `/api/owner`, try adding a limit.
+
+1. In "Firewall", click "Configure" and select "+ New Rule".
+2. Set the condition to "Request Path" "Equals" `/api/owner`.
+3. Choose "Rate Limit" as the action, with IP as the key, 60 seconds as the "Time Window" and 60 as the "Request Limit". If a pricing notice appears, read it and click "Continue".
+4. Click "Save Rule" and "Review Changes", then "Publish" to apply it.
+
+Hobby allows one [rate limiting rule](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting) per project and includes 1,000,000 requests that pass the rule. Several people can reach an AI from the same IP, so a limit on every address can break normal connections. [Attack Mode](https://vercel.com/docs/vercel-firewall/attack-mode) asks visitors for a browser check, which can block your AI while it's on. It turns off after the time you choose, which is 1, 6 or 24 hours.

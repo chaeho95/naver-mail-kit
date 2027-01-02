@@ -13,6 +13,12 @@ const escape = (str) =>
     .replaceAll('"', '&quot;');
 const roots = { CONNECT: 'overview', HOSTING: 'vercel', NAVER: 'naver', README: 'overview' };
 const repository = 'https://github.com/chaeho95/naver-mail-kit';
+// Page addresses keep the -web suffix because shared links already use it.
+const pageId = (name) => (/^(?:chatgpt|claude|gemini)$/u.test(name) ? name + '-web' : name);
+const callouts = {
+  ko: { IMPORTANT: '꼭 확인하세요', WARNING: '조심하세요' },
+  en: { IMPORTANT: 'Check this first', WARNING: 'Be careful' },
+};
 function render(lang) {
   // A source checkout must be able to bootstrap before devDependencies exist.
   const { Marked } = createRequire(import.meta.url)('marked');
@@ -28,12 +34,30 @@ function render(lang) {
             '<a href="' + escape(href) + '" rel="noreferrer" target="_blank">' + label + '</a>'
           );
         const [file, fragment] = href.split('#');
-        const id = fragment || roots[file.replace(/^\.\.\//u, '').split('.')[0]];
+        const id = pageId(fragment || roots[file.replace(/^\.\.\//u, '').split('.')[0]]);
         if (!id || !/^[a-z-]+$/u.test(id)) throw Error('Unexpected guide link ' + href);
         return '<a href="#' + lang + '/' + id + '">' + label + '</a>';
       },
       image() {
         throw Error('Web connection guides must be text only');
+      },
+      // Keep short names and paths on one line. Longer code may still wrap on phones.
+      codespan({ text }) {
+        return (text.length > 24 ? '<code>' : '<code class="short">') + escape(text) + '</code>';
+      },
+      // GitHub callouts. The first line names the kind and never reaches the page.
+      blockquote({ tokens, text }) {
+        const [line, kind] = /^\[!(IMPORTANT|WARNING)\]\n/u.exec(text) ?? [];
+        if (!kind) return '<blockquote>\n' + this.parser.parse(tokens) + '</blockquote>\n';
+        return (
+          '<aside class="note ' +
+          kind.toLowerCase() +
+          '"><strong>' +
+          callouts[lang][kind] +
+          '</strong>\n' +
+          this.parser.parse(marked.lexer(text.slice(line.length))) +
+          '</aside>\n'
+        );
       },
       html({ text }) {
         return escape(text);
@@ -52,7 +76,7 @@ function chapters(lang) {
     const sections = source.split(/^## /mu).slice(1);
     const entries = sections.map((section) => {
       const index = section.indexOf('\n');
-      const id = section.slice(0, index).trim().toLowerCase().replaceAll(' ', '-');
+      const id = pageId(section.slice(0, index).trim().toLowerCase());
       return [
         id,
         md(
@@ -69,7 +93,7 @@ function chapters(lang) {
   }
   const html = {
     overview: '',
-    ...document('CONNECT', ['chatgpt-web', 'claude-web', 'gemini-web', 'practice']),
+    ...document('CONNECT', ['chatgpt-web', 'claude-web', 'gemini-web', 'practice', 'automate']),
     ...document('HOSTING', ['vercel', 'oauth', 'security']),
     ...document('NAVER', ['naver', 'approval', 'help']),
   };
@@ -79,10 +103,10 @@ function chapters(lang) {
     pages.push({ id, title, group, back, next, html: html[id] });
   }
   group = t('시작하기', 'Get started');
-  add('overview', t('네이버 메일 웹 연결', 'Connect Naver Mail on the web'), 'overview', 'vercel');
-  group = t('AI별 웹 연결', 'Connect your AI');
+  add('overview', t('네이버 메일 연결', 'Connect Naver Mail'), 'overview', 'vercel');
+  group = t('AI별 연결', 'Connect your AI');
   for (const name of ['ChatGPT', 'Claude', 'Gemini'])
-    add(name.toLowerCase() + '-web', name, 'overview', 'vercel');
+    add(pageId(name.toLowerCase()), name, 'overview', 'vercel');
   group = t('내 서버 설정', 'Set up your server');
   add('vercel', t('Vercel에 배포', 'Deploy on Vercel'), 'overview', 'naver');
   add('naver', t('네이버와 패스키 등록', 'Naver and passkey'), 'vercel', 'oauth');
@@ -95,8 +119,9 @@ function chapters(lang) {
   );
   group = t('메일 사용', 'Use your mail');
   add('practice', t('연결 확인과 전체 정리', 'Connect and sort mail'), 'oauth', 'approval');
-  add('approval', t('변경 및 발송 승인', 'Approve changes and sends'), 'practice', 'help');
-  add('help', t('문제 해결 및 연결 해제', 'Troubleshoot and disconnect'), 'approval', 'overview');
+  add('approval', t('변경 및 발송 승인', 'Approve changes and sends'), 'practice', 'automate');
+  add('automate', t('메일 관리 자동화', 'Automate your mail'), 'approval', 'help');
+  add('help', t('문제 해결 및 연결 해제', 'Troubleshoot and disconnect'), 'automate', 'overview');
   return pages;
 }
 

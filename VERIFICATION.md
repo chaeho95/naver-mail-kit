@@ -1,8 +1,8 @@
 # 검증 범위 / Verification scope
 
-[한국어 연결 안내](docs/CONNECT.ko.md) · [English setup](docs/CONNECT.md) · [Verify](https://github.com/chaeho95/naver-mail-kit/actions/workflows/ci.yml) · [Release](https://github.com/chaeho95/naver-mail-kit/actions/workflows/release.yml)
+[한국어 연결 안내](docs/CONNECT.ko.md) | [English setup](docs/CONNECT.md) | [Verify](https://github.com/chaeho95/naver-mail-kit/actions/workflows/ci.yml) | [Release](https://github.com/chaeho95/naver-mail-kit/actions/workflows/release.yml)
 
-## 웹 연결 확인 / Verify your web connection
+## 연결 확인 / Verify your connection
 
 1. [운영 주소 설정](docs/HOSTING.ko.md#vercel)과 [패스키 등록](docs/NAVER.md#naver)을 마친 다음 본인 AI에서 [폴더만 확인](docs/CONNECT.ko.md#practice)하세요. `naver`와 `INBOX`가 보이는지 확인하세요. 이 확인은 실제 메일함에 접근합니다.
 2. 변경 권한을 선택했다면 [발송 요청](docs/NAVER.md#approval) 한 건을 검토하고 **거절**하세요. 네이버에서 발송되지 않았는지 확인하세요. 연결 해제 후 새 대화에서는 이전 권한으로 폴더를 조회할 수 없어야 합니다.
@@ -29,7 +29,7 @@ Run `pnpm run lint` to check layer direction and public entry points. The archit
 
 [Parnas의 모듈 분리 기준](https://cse.hkust.edu.hk/~charlesz/comp610/paper/p1053-parnas.pdf)을 참고해 변경 이유가 다른 CLI 입력, 권한 판단, 메일 통신과 화면 표시를 분리했습니다. 기능 외부에서는 각 슬라이스의 `index.ts` 또는 `index.js`를 사용합니다.
 
-Following Parnas’s information hiding principle, CLI input, authorization, mail transport and presentation have separate boundaries. Access a slice through its public index.
+Following Parnas's information hiding principle, CLI input, authorization, mail transport and presentation have separate boundaries. Access a slice through its public index.
 
 ## 자체 인증 검토 / Built-in authentication review
 
@@ -61,7 +61,7 @@ Additional offline checks used an isolated Redis 7.4.12 server and Chromium with
 | 로컬 설치 / Local install | `pnpm run starter`로 새 폴더 설치와 플러그인을 검증합니다. Windows 기본 설치와 Homebrew 검사는 별도 환경에서 실행하며 GitHub Actions에서 자동 실행하지 않습니다. Run installer checks locally. Windows and Homebrew need separate environments. |
 | 별도 확인 / Manual checks | 개인 기기의 설치와 AI 앱 로그인, 실제 네이버 IMAP/SMTP, 공인 IP 인증서 발급, Vercel과 OAuth 연결. Device setup, AI app sign-in, live Naver IMAP/SMTP, public IP certificate issuance, Vercel and OAuth sign-in require separate checks.         |
 
-**개발자용 재현 명령 / Developer commands** · macOS, Linux, Node.js `.nvmrc`, pnpm `package.json`
+macOS나 Linux에서 실행하세요. Node.js는 `.nvmrc`, pnpm은 `package.json`에 적힌 버전을 씁니다. Run these on macOS or Linux with the Node.js version in `.nvmrc` and the pnpm version in `package.json`.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -97,13 +97,13 @@ The search uses increasing integer UIDs to narrow both bounds after each probe. 
 
 `pnpm run bench`는 10만 통에서 UID 간격 세 가지와 새 메일 수 일곱 가지를 조합합니다. 21개 모의 사례에서 경계 조회 합계는 313회에서 186회로 감소했습니다. 간격이 1이고 새 메일이 세 통인 사례는 19회에서 4회로 줄었습니다. `tests/mail/sequence.check.mjs`는 1~10의 모든 부분집합과 11개 경계값을 조합한 11,264건을 순차 탐색과 대조합니다.
 
-On 100,000 synthetic messages, the 21 cases in `scripts/bench-pages.mjs` used 313 → 186 total `fetchOne` calls, including the failed anchor lookup. Page downloads are excluded. The benchmark checks the same end position and a maximum of 19 calls per case. Results depend on UID gaps and arrival counts. These figures do not measure network latency.
+On 100,000 synthetic messages, the 21 cases in `scripts/bench-pages.mjs` cut total `fetchOne` calls from 313 to 186, including the failed anchor lookup. Page downloads are excluded. The benchmark checks the same end position and a maximum of 19 calls per case. Results depend on UID gaps and arrival counts. These figures do not measure network latency.
 
 ## 현재 기능 / Current capabilities
 
-웹에서 전체 정리는 한 번 요청하고 한 번 승인합니다. 직접 고르는 이동과 읽음 상태 변경은 한 폴더에서 최대 100통씩, 새 메일은 수신자 한 명에게 한 통씩 요청할 수 있습니다. 발송, 읽음 변경, 삭제는 전체 정리에 포함되지 않습니다. 기존 이동을 되돌리는 기능, 새 폴더 만들기, 받은메일함 상시 감시, 첨부파일 발송은 제공하지 않습니다.
+Vercel에 만든 서버의 전체 정리는 한 번 요청하고 한 번 승인하면 됩니다. 직접 고르는 이동과 읽음 상태 변경은 한 폴더에서 최대 100통씩, 새 메일은 수신자 한 명에게 한 통씩 요청할 수 있습니다. 발송, 읽음 변경, 삭제는 전체 정리에 포함되지 않습니다. 기존 이동을 되돌리는 기능, 새 폴더 만들기, 받은메일함 상시 감시, 첨부파일 발송은 제공하지 않습니다. ChatGPT의 dot, Claude Duet, Gemini 태스크의 예약 실행은 각 회사의 도움말만 확인했으며 실제 계정으로 시험하지 않았습니다.
 
-Web users can approve one background pass. Interactive moves and read-status changes cover up to 100 messages from one folder. A send goes to a single recipient. Background sorting only moves mail. The project has no web undo, folder creation, continuous inbox monitoring or outgoing attachments.
+On a Vercel server, you can approve one background pass. Interactive moves and read-status changes cover up to 100 messages from one folder. A send goes to a single recipient. Background sorting only moves mail. The project has no web undo, folder creation, continuous inbox monitoring or outgoing attachments. Scheduled runs in ChatGPT dots, Claude Duet and Gemini tasks were checked only against each company's help pages, not with live accounts.
 
 ## 한 번 승인하는 전체 정리 시험 / Background workload
 
@@ -120,7 +120,7 @@ Web users can approve one background pass. Interactive moves and read-status cha
 - 계획 생성과 승인부터 결과 알림 상태 기록까지 집계했습니다. 정상 10만 통 시험의 앱 집계와 Redis 명령 통계는 준비와 확인을 포함해 모두 122,180회였습니다. 전송량은 REST 형식으로 직렬화한 본문만 합산했습니다. 헤더, 암호화 통신, IMAP 트래픽은 제외했습니다.
 - 10만 통 정상 시험은 모의 이동 6,000회에서 대상 누락과 중복이 없었습니다. 분류 결과는 규칙별로 작성한 제목과 대조했습니다. 실제 메일 분류 정확도는 측정하지 않았습니다. 가상 시계에서 작업 사이의 지연만 합하면 7,996초입니다. 외부 서비스 응답 시간은 별도입니다.
 - 오류 시험에서는 조회 중 한 번, 이동 직후 응답이 오기 전에 한 번 중단했습니다. 누락된 응답을 성공으로 계산하지 않았습니다. 영향을 받은 17통을 다시 옮기지 않고 나머지를 처리했습니다. 모의 서버에서 중복 이동은 없었습니다.
-- Vercel Hobby의 실제 CPU와 메모리, 배포된 큐의 전달, Upstash 청구량, 네이버 연결 제한, 유료 AI 계정 조건은 별도 확인이 필요합니다. 예를 들어 첫 1,000회 호출이 평균 CPU 5초를 쓴다는 가정에서 약 1.39 CPU시간입니다. 평균 14.4초면 4 CPU시간을 모두 쓰므로 단순히 메일 수만으로 무료 여부를 판단할 수 없습니다.
+- Vercel Hobby의 실제 CPU와 메모리, 배포된 큐의 전달, Upstash 청구량, 네이버 연결 제한, 유료 AI 계정 조건은 별도 확인이 필요합니다. 예를 들어 첫 1,000회 호출이 평균 CPU 5초를 쓴다는 가정에서 약 1.39 CPU시간입니다. 평균 14.4초면 4 CPU시간을 모두 쓰므로 메일 수만으로 무료 여부를 판단할 수 없습니다.
 
 These are local synthetic measurements. One source was sorted into six destinations with a page size of 100. Real Redis 7.4.12 ran the production Lua and encrypted state operations. The queue, mail and notification providers were simulated. Accelerated time used independent 60-second quota windows. Totals span plan creation through completion notification status. JSON sizes exclude headers, transport overhead and IMAP. The 100,000-message control had 6,000 simulated moves and no skipped or repeated UIDs. The interrupted run lost a read and a move response, resumed, and left 17 results unconfirmed without replaying the move. This does not measure live speed, classification quality or a guaranteed free allowance.
 
@@ -166,6 +166,7 @@ The table spans the first scan through the last move. It excludes setup, SMTP al
 
 - `tests/mail/bulk-imap.check.mjs`는 UID 누락, 새 메일 도착, UIDVALIDITY 변경과 부분 응답을 확인합니다. It checks UID gaps, new arrivals, UIDVALIDITY changes and partial results.
 - `tests/access/bulk-workflow.check.mjs`는 메모리 저장소와 MCP SDK로 1만 통 한도 초과 거절과 마지막 직접 승인을 재현합니다. The SDK test adds a denied action and an explicit finish call. It uses an in-memory vault and does not reproduce the separate Redis measurement.
+- 같은 파일에서 사용자 가이드의 평소 사용량 계산에 쓰는 명령 수도 확인합니다. 새로운 1분의 첫 AI 요청은 5회, 같은 1분의 다음 요청은 4회, 목록 분류 요청은 16회, '내 AI 연결' 화면 조회는 14회입니다. The same file pins the counts behind the daily-use estimate: 5 commands for the first AI request in a new minute, 4 for the next one in that minute, 16 for a request that sorts a list into categories and 14 for loading the "My AI connections" page. These are counts from the app's own meter, and no live Upstash total was measured.
 - `tests/sorting/organize.check.mjs`와 `tests/storage/vault.check.mjs`는 권한, 만료, 중단 후 재개, 중복 방지, 암호화와 사용량을 확인합니다. They cover scope, expiry, resumption, duplicate handling, encryption and metering.
 
 [Upstash 명령 집계 / Command billing](https://upstash.com/docs/redis/overall/billing) | [Vercel Hobby](https://vercel.com/docs/plans/hobby) | [IMAP MOVE](https://www.rfc-editor.org/rfc/rfc6851)
