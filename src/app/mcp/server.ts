@@ -2,11 +2,16 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { type Credentials, readMail } from '../../entities/mailbox/index.ts';
 import { demoSummary } from '../../features/local-mail/index.ts';
-import { serverInfo, readTools } from '../../shared/config/server-info.ts';
-import { type Workflow, registerActions } from './tools.ts';
+import { serverInfo, serverIcons, readTools } from '../../shared/config/server-info.ts';
+import { hiddenNote, type Workflow, registerActions } from './tools.ts';
 
-export function mailServer(credentials: Credentials, flow?: Workflow, oauthScopes?: string[]) {
-  const mcp = new McpServer(serverInfo);
+export function mailServer(
+  credentials: Credentials,
+  flow?: Workflow,
+  oauthScopes?: string[],
+  origin?: string,
+) {
+  const mcp = new McpServer({ ...serverInfo, ...(origin && { icons: serverIcons(origin) }) });
   const auth = oauthScopes
     ? { _meta: { securitySchemes: [{ type: 'oauth2', scopes: oauthScopes }] } }
     : {};
@@ -60,7 +65,8 @@ export function mailServer(credentials: Credentials, flow?: Workflow, oauthScope
   tool(
     readTools.recent,
     z.strictObject({ limit: z.number().int().min(1).max(10).optional() }),
-    '받은메일함에서 최근 순번의 제목과 수신 시각을 조회합니다. 기본 5건, 최대 10건입니다. Get recent inbox subjects and dates. Default 5, maximum 10.',
+    '받은메일함에서 최근 순번의 제목과 수신 시각을 조회합니다. 기본 5건, 최대 10건입니다. Get recent inbox subjects and dates. Default 5, maximum 10.' +
+      hiddenNote,
   );
   if (flow) registerActions(mcp, credentials, flow, auth);
   return mcp;

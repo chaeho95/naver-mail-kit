@@ -17,7 +17,7 @@ import {
   fake,
 } from './oauth-fixture.mjs';
 
-test('실제 MCP SDK의 자동 등록, PKCE, 토큰 교환과 갱신 후 권한별 도구 목록까지 외부 통신 없이 확인한다', async () => {
+test('실제 MCP SDK의 자동 등록, PKCE, 토큰 교환과 갱신 후 권한별 도구 목록까지 외부 통신 없이 확인한다', async (t) => {
   const env = {
     NMAIL_AUTH: 'builtin',
     VERCEL_ENV: 'production',
@@ -118,6 +118,15 @@ test('실제 MCP SDK의 자동 등록, PKCE, 토큰 교환과 갱신 후 권한�
           authProvider: provider,
         }),
       );
+      const { name, title, icons } = client.getServerVersion();
+      assert.deepEqual([name, title], ['naver-mail-mcp', 'Naver Mail Kit']);
+      assert.deepEqual(
+        icons.map(({ src, mimeType }) => [new URL(src).origin, mimeType]),
+        [
+          [origin, 'image/png'],
+          [origin, 'image/svg+xml'],
+        ],
+      );
       const { tools } = await client.listTools();
       const readTools = [
         'get_message',
@@ -180,6 +189,8 @@ test('실제 MCP SDK의 자동 등록, PKCE, 토큰 교환과 갱신 후 권한�
       await client.close();
     }
     if (method === 'none') {
+      const later = Date.now() + 30000;
+      const clock = t.mock.method(Date, 'now', () => later);
       const replay = await fetchFn(origin + '/api/token', {
         method: 'POST',
         body: new URLSearchParams({
@@ -189,6 +200,7 @@ test('실제 MCP SDK의 자동 등록, PKCE, 토큰 교환과 갱신 후 권한�
           refresh_token: priorRefresh,
         }),
       });
+      clock.mock.restore();
       assert.equal(replay.status, 400);
       assert.equal(notices.length, 1);
       assert.equal(notices.pop().to, fake.login + '@naver.com');

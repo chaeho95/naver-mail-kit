@@ -155,6 +155,7 @@ export function cloudHandler(
         }
         return await serve(
           request,
+          origin,
           grant.credentials,
           webWorkflow(ctx, grant.id, grant.scopes),
           grant.scopes,
@@ -184,10 +185,11 @@ export function cloudHandler(
       )
     )
       return deny(401, 'Bearer realm="nmail-vercel"');
-    return serve(request, credentials, secret ? { secret } : undefined, oauth?.scopes);
+    return serve(request, origin, credentials, secret ? { secret } : undefined, oauth?.scopes);
   };
   async function serve(
     request: Request,
+    origin: string,
     credentials: Credentials,
     flow: Parameters<typeof mailServer>[1],
     scopes?: string[],
@@ -199,7 +201,7 @@ export function cloudHandler(
       return deny(415);
     if (Number(h.get('content-length')) > 16384) return deny(413);
     if (active >= 4) return deny(429);
-    const mcp = mailServer(credentials, flow, scopes);
+    const mcp = mailServer(credentials, flow, scopes, origin);
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
       enableJsonResponse: true,
