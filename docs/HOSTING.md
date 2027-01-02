@@ -66,8 +66,8 @@ You'll create the two values below and save them as environment variables in Ver
 | `NMAIL_VAULT_KEY`  | The encryption key. Your server uses it to encrypt account and sign-in details, and needs it after setup too. |
 | `NMAIL_SETUP_CODE` | The setup code. You enter it once to register your Naver account and remove it afterward.                     |
 
-1. On your bookmarked server, click "Generate setup values". Your browser creates both values in this tab. Your server settings haven't changed yet.
-2. Click "Copy" beside each name and save the two values separately in a password manager. Only the names appear on screen. You can no longer copy them here after 10 minutes, or once you reload the page or click "Clear values". Values copied to your clipboard aren't cleared automatically.
+1. In your server tab, choose "I am setting it up for the first time". You've already done the Redis step, so click "Connected, next" there. Then click "Generate setup values" and your browser creates both values in this tab. Your server settings haven't changed yet.
+2. Click "Copy" beside each name and save the two values separately in a password manager. Only the names appear on screen. You can no longer copy them here after 10 minutes, or once you reload the page or click "Clear values". Values copied to your clipboard aren't cleared automatically. Once you've saved them, click "Saved, next" for buttons that copy each name and value.
 3. In your Vercel project, open "Environment Variables" in the left menu. If it isn't there, look inside "Settings".
 4. Enter `NMAIL_VAULT_KEY` as the name and paste the encryption key as the value. Choose [Secret](https://vercel.com/docs/environment-variables/sensitive-environment-variables) as the type and only "Production" as the environment, then click "Save". If you see a "Sensitive" switch, turn it on.
 5. Save `NMAIL_SETUP_CODE` and the setup code the same way.
@@ -93,7 +93,7 @@ OAuth lets you grant chosen permissions to an AI without giving it your Naver pa
 
 ### 1. Add your server address to your AI
 
-1. After you [connect Naver Mail](NAVER.en.md#naver), the "My AI connections" page opens. Click "Copy MCP URL". The address ends in `/api/agent-mcp`.
+1. Once you've [connected Naver Mail](NAVER.en.md#naver), open "My AI" in your server's menu and click "Copy MCP URL". The address ends in `/api/agent-mcp`.
 2. Open the guide for your AI, [ChatGPT](CONNECT.md#chatgpt), [Claude](CONNECT.md#claude) or [Gemini](CONNECT.md#gemini), and paste in the address.
 3. Choose "OAuth" for authentication. The AI registers automatically (DCR), so leave "Client ID" and "Client secret" blank.
 
@@ -139,7 +139,7 @@ This project charges no license fee. You don't need to buy a domain if you use t
 ### When a free server stops
 
 - If Vercel pauses your account, your other projects in that account stop too. It [doesn't restart automatically](https://vercel.com/docs/errors/deployment_paused) after 30 days, so you'll need to contact Vercel support.
-- Upstash [deletes free databases that get no requests for about 30 days](https://upstash.com/docs/redis/help/faq). It sends two warning emails first. To keep your server, sign in and open "My AI connections" at least once a month. If the database is already gone, follow [troubleshooting](NAVER.en.md#help).
+- Upstash [deletes free databases that get no requests for about 30 days](https://upstash.com/docs/redis/help/faq). It sends two warning emails first. To keep your server, sign in to it at least once a month. If the database is already gone, follow [troubleshooting](NAVER.en.md#help).
 
 ### If you use a paid plan
 
@@ -171,7 +171,7 @@ The simulation read one folder in batches of 100 and moved mail to up to six des
 
 ### How much does everyday use take?
 
-In simulations, each request from an AI used 4 to 5 Redis commands, and a request that groups a list used 16. Opening "My AI connections" once used 14.
+In simulations, each request from an AI used 4 to 5 Redis commands, and a request that groups a list used 16. Loading your server page once used 14, and moving between its menus used no more.
 
 As a generous example, suppose you ask your AI 50 questions a day, each question sends five requests to the server and every request uses 16 commands. Adding ten visits a day to the management page gives about 125,000 commands per month, or 25% of the free limit. The real number of requests depends on your AI.
 
@@ -183,7 +183,7 @@ Neither estimate includes sign-in, other projects in the same account, data tran
 
 1. Sort one small folder first.
 2. Before and after, open "Usage" in your Vercel project and compare CPU, memory, function calls, queues and transfer. In Upstash, check the commands and bandwidth for your database.
-3. On "My AI connections", click "Refresh" beside "Pending requests" and check "Monthly Redis usage". When any figure reaches 80% of its threshold below, a warning appears at the top of the page.
+3. Open "Usage" in your server's menu, click "Refresh" and check "Monthly Redis usage". When any figure reaches 80% of its threshold below, a warning also appears on "Home".
 
 | Monthly estimates for this server   | Early warning | Sorting pause threshold |
 | ----------------------------------- | ------------: | ----------------------: |
@@ -193,7 +193,7 @@ Neither estimate includes sign-in, other projects in the same account, data tran
 
 Steps count attempts to process a batch of mail, including retries. Counters start over on the first of each month at midnight UTC. They leave out other apps, so check your remaining allowance in Vercel and Upstash. At 400,000 Redis commands, a separate warning says you've used 80% of the free limit.
 
-**Approved jobs keep running and using resources after you close the chat.** To stop one, click "Stop sorting" under "Background mail sorting" on your server. A move in progress may still finish.
+**Approved jobs keep running and using resources after you close the chat.** To stop one, open "Sorting" in your server's menu and click "Stop sorting". A move in progress may still finish.
 
 ### When background sorting pauses
 
@@ -222,7 +222,7 @@ Once you verify your email and register your first passkey, the server tries to 
 
 Repeated failure alerts are at least 30 minutes apart and reuse alerts at least one minute apart, with up to five emails of each type per 24 hours. Automatic approval changes send up to ten per 24 hours. The server keeps blocking suspicious access after it reaches an email limit.
 
-If an email doesn't arrive, expand "Security alerts" at the bottom of "My AI connections". It lists the latest eight alerts from the past 24 hours. "Accepted by mail server" means Naver accepted the message for delivery. Spam filters, outages and limits can delay or drop alerts, so check this page as well.
+If an email doesn't arrive, open "Security" in your server's menu. It lists the latest eight alerts from the past 24 hours. "Accepted by mail server" means Naver accepted the message for delivery. Spam filters, outages and limits can delay or drop alerts, so check this page as well.
 
 If you don't recognize an event, avoid links in the email. Open your server from your bookmarks and see how to [disconnect or recover](NAVER.en.md#help).
 

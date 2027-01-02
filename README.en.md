@@ -50,7 +50,7 @@ We checked the menu names on January 2, 2027, using each company's help pages an
 ### 3. Create your server and connect Naver Mail
 
 1. [Create your server on Vercel](https://chaeho95.github.io/naver-mail-kit/#en/vercel). Vercel makes a **private repository** in your GitHub account. Then connect a free database (Upstash Redis) that keeps your sign-in details encrypted.
-2. On your server, click "Generate setup values" and save the encryption key and setup code in a password manager within 10 minutes. Save both as environment variables in Vercel and redeploy.
+2. On your server, choose "I am setting it up for the first time", follow the steps and click "Generate setup values". Save the encryption key and setup code in a password manager within 10 minutes. Save both as environment variables in Vercel and redeploy.
 3. [Create a Naver app password and connect your mailbox](https://chaeho95.github.io/naver-mail-kit/#en/naver). Verify your email, register a passkey and save the recovery code. Then delete only the setup code (`NMAIL_SETUP_CODE`) from Vercel and redeploy. Keep the encryption key unchanged.
 4. On your server's "My AI connections" page, click "Copy MCP URL". Paste only that address into your AI's connection settings and [choose permissions](https://chaeho95.github.io/naver-mail-kit/#en/oauth). Keep keys and passwords out of AI chats.
 

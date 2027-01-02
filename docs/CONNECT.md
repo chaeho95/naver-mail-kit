@@ -87,7 +87,7 @@ You must have selected "Request moves, read status changes and sends" when you c
 > Use prepare_sort to plan a move of delivery notices from INBOX to my existing Delivery folder. Leave other folders alone and wait for my approval.
 
 1. When the AI shows `sort_pending_owner_approval`, open your server from your bookmarks.
-2. Find "Background mail sorting" on "My AI connections". If you don't see the plan, click "Check progress".
+2. Open "Sorting" in the menu. If you don't see the plan, click "Check progress".
 3. Check the message count, "Source folders", "Where mail will move" and any sender rules. **If you see folders or rules you didn't ask for, click "Reject sorting plan".**
 4. If the plan is right, check "I checked the folders and sorting rules." Click "Approve and start" before the deadline shown (up to 15 minutes) and confirm. If you're asked to sign in with your passkey again, sign in and recheck the plan.
 5. Once you see "Running", you can close the chat and browser and turn off your computer. To see the counts later, click "Check progress" on your server. When sorting ends, the server tries to email the result to your Naver address.

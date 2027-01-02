@@ -61,9 +61,9 @@ Return to the "Connect Naver Mail" tab. Check that the address bar shows your ow
 
 1. Click "Create passkey" and confirm with your fingerprint, face or screen lock PIN. Finish within 15 minutes of your first code request.
 2. Save the recovery code in a password manager. It appears only once, and you'll need it if you lose your passkey.
-3. Check the box to confirm you saved it and click "Continue". You're registered when "My AI connections" opens.
+3. Check the box to confirm you saved it and click "Continue". You're registered when "Home" opens.
 
-Fingerprint and face data never leave your device. If the installation email doesn't arrive, check its status in "Security alerts" under "My AI connections".
+Fingerprint and face data never leave your device. If the installation email doesn't arrive, check its status under "Security" in your server's menu.
 
 ### 6. Remove only the setup code and redeploy
 
@@ -79,7 +79,7 @@ Your AI needs your approval to move mail, change read status or send. It can mak
 ### Review and approve a request
 
 1. If the AI shows `pending_owner_approval`, it's waiting for you. Nothing has changed yet. Open your server from your bookmarks and sign in.
-2. On "My AI connections", click "Refresh" beside "Pending requests". Expand the request and click "Review details".
+2. On "Home", find the request under "Pending requests" and click "Review details". If it isn't there, click "Refresh" beside the heading.
 3. Scroll to the end of the list. Check senders, subjects, the message count and the destination folder or read status. For outgoing mail, check the recipient, subject and body.
 4. To leave out even one message, click "Reject" and ask your AI again with only the messages you want.
 5. If everything is right, click "Approve and run" and confirm. For several messages, the button shows the count, such as "Approve and run for 10 messages", and applies to the whole list.
@@ -100,7 +100,7 @@ Once you're comfortable, try moving or changing the read status of up to 100 mes
 
 ### After you approve a full sorting plan
 
-[Request a plan](CONNECT.md#practice) and review it under "Background mail sorting" on your server. If you see folders or rules you didn't ask for, click "Reject sorting plan". You have up to 15 minutes from the request, and your passkey sign-in must be less than five minutes old.
+[Request a plan](CONNECT.md#practice) and review it under "Sorting" in your server's menu. If you see folders or rules you didn't ask for, click "Reject sorting plan". You have up to 15 minutes from the request, and your passkey sign-in must be less than five minutes old.
 
 - Approved sorting continues after you close the chat or sign out. To stop it, click "Stop sorting" on your server. Disconnecting the AI that made the request or recovering your passkey also stops it before the next move.
 - A move in progress may still finish. You can't undo completed moves on this screen.
@@ -111,10 +111,10 @@ Once you're comfortable, try moving or changing the read status of up to 100 mes
 
 ### Allow automatic approval for specific actions
 
-Automatic approval is off by default. When it's on, your AI acts **without further confirmation** within the limits you set. An AI can mistake instructions in an email for your request, so start with a small number and a short time. Leave recipients blank unless you need sending.
+Automatic approval is off by default. When it's on, your AI acts **without further confirmation** within the limits you set. An AI can mistake instructions in an email for your request, so start with a small number and a short time. Leave "Allowed recipients" off unless you need sending.
 
 1. Sign in to your server with your passkey. Under "Connected AI" on "My AI connections", check the name and number and click "Set up automatic approval". If the button is missing, you connected without request permission.
-2. Fill in only what you need from the table below. Each field takes up to ten entries. Ask your AI for the folder list and use the exact names. You can't use `*` or `?` to cover several folders or addresses.
+2. Turn on only what you need from the table below and fill it in. Each field takes up to ten entries. Ask your AI for the folder list and use the exact names. You can't use `*` or `?` to cover several folders or addresses.
 3. Set "Action limit" from 1 to 10,000 and "Hours" from 1 to 24. Click "Enable automatic approval" and check the connection name and limits.
 4. If you signed in more than five minutes ago, click "Sign in again with passkey", check the settings and save again.
 5. Tell your AI to use `autoApprove=true` **only for actions you specify yourself**. Requests without this option need your approval.
@@ -129,7 +129,7 @@ Moves, read status changes and sends share one action count. Moving 100 messages
 
 All AI connections together can send up to ten messages automatically in 24 hours. Changing rules doesn't reset this limit. Naver's own limits may also apply.
 
-Click "Refresh" beside "Pending requests" to see the remaining actions and expiry time. "Turn off automatic approval" returns you to manual review from the next request. To stop mail access too, click "Disconnect". The server tries to send a [security alert](HOSTING.md#security) each time a setting changes.
+"My AI" in the menu shows the remaining actions and expiry time. Click "Refresh" there for the latest values. "Turn off automatic approval" returns you to manual review from the next request. To stop mail access too, click "Disconnect". The server tries to send a [security alert](HOSTING.md#security) each time a setting changes.
 
 The server only checks that a request fits your limits. It can't tell who instructed the AI.
 
@@ -137,7 +137,7 @@ The server only checks that a request fits your limits. It can't tell who instru
 
 If the screen locks, the request times out or you see `result_unknown`, **don't send the same request again**. Some or all of it may have gone through.
 
-1. Sign in again with your passkey and check pending requests and sorting progress on "My AI connections".
+1. Sign in again with your passkey. Check pending requests on "Home" and progress under "Sorting".
 2. In Naver Mail, check the original folder, destination folder and read status. Request only the messages that are left.
 3. Sent mail can't be recalled. Check your Sent folder and whether the message arrived first.
 
@@ -152,7 +152,7 @@ These responses mean the automatic request didn't run.
 ## Help
 
 > [!WARNING]
-> If you've already set up your server, don't overwrite the encryption key with a new value. Even if "Set up your server" appears again, account data saved with the original key may still be there.
+> If you've already set up your server, don't overwrite the encryption key with a new value. Even if "Set up your server" appears again, account data saved with the original key may still be there. Choose "I have used this server before" and follow the checks.
 
 ### During setup
 
@@ -178,7 +178,7 @@ These responses mean the automatic request didn't run.
 
 Upstash deletes free databases that get no requests for about 30 days. First check whether your database still appears under "Storage" in Vercel. If it's gone, choose one of these.
 
-- To start over, delete `NMAIL_VAULT_KEY` from your environment variables in Vercel and redeploy. When you see "Set up your server", [continue from the Redis step](HOSTING.md#vercel). You'll need to register your Naver account and AI again. Don't delete this key while the database still exists.
+- To start over, delete `NMAIL_VAULT_KEY` from your environment variables in Vercel and redeploy. When you see "Set up your server", choose "I am setting it up for the first time" and [continue from the Redis step](HOSTING.md#vercel). You'll need to register your Naver account and AI again. Don't delete this key while the database still exists.
 - To keep your existing connection, [restore the backup to a new database in the Upstash console](https://upstash.com/docs/redis/help/faq). Connect the new database to your project and redeploy. The encryption key must be the original value.
 
 ### If you shared the setup code
@@ -189,7 +189,7 @@ Upstash deletes free databases that get no requests for about 30 days. First che
 
 ### If you already have a server
 
-To get new features, update your GitHub repository to the [latest version](https://github.com/chaeho95/naver-mail-kit) and deploy it to Production. Redeploying an old commit changes nothing. Keep your Production address, Redis database and encryption key. If a job is running, don't delete its deployment until it finishes.
+To get new features, update your GitHub repository to the [latest version](https://github.com/chaeho95/naver-mail-kit) and deploy it to Production. If your menus differ from this guide, you may have an older version. Redeploying an old commit changes nothing. Keep your Production address, Redis database and encryption key. If a job is running, don't delete its deployment until it finishes.
 
 Check that Fluid compute is on in your Vercel project settings. Background sorting uses [Vercel Queues](https://vercel.com/docs/queues), a beta feature. The repository already contains the settings it needs.
 

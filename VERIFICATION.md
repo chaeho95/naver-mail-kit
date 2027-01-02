@@ -33,21 +33,23 @@ Following Parnas's information hiding principle, CLI input, authorization, mail 
 
 ## 자체 인증 검토 / Built-in authentication review
 
-| 검사 / Test                     | 확인 내용 / Coverage                                                                                                                               |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tests/access/owner.check.mjs`  | 설치 소유자와 OTP, 가상 인증기의 서명 및 복구, 기한과 시도 제한. Setup binding, email confirmation, virtual passkeys, expiry and recovery.         |
-| `tests/access/sdk.check.mjs`    | 실제 MCP SDK, 모의 AI 콜백, 자동 등록, PKCE, 동의, 재사용 차단, 권한 폐기. MCP SDK with simulated callbacks, DCR, S256, scope and token lifecycle. |
-| `tests/storage/vault.check.mjs` | Redis 명령 모형으로 암호문 변경, 동시 갱신과 만료를 확인합니다. Redis command double for tampering, concurrent updates and expiry.                 |
-| `tests/web/web.check.mjs`       | 출처, 쿠키, 미리보기 확인값, 중복 승인과 불명확한 발송 결과. Origin, cookies, review receipts, duplicate approval and uncertain outcomes.          |
-| `tests/web/session.check.mjs`   | 세션 만료, 지연된 응답과 화면 이탈 시 패스키 처리 취소. Session expiry, stale responses and passkey cancellation on page exit.                     |
+| 검사 / Test                     | 확인 내용 / Coverage                                                                                                                                               |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `tests/access/owner.check.mjs`  | 설치 소유자와 OTP, 가상 인증기의 서명 및 복구, 기한과 시도 제한. Setup binding, email confirmation, virtual passkeys, expiry and recovery.                         |
+| `tests/access/sdk.check.mjs`    | 실제 MCP SDK, 모의 AI 콜백, 자동 등록, PKCE, 동의, 재사용 차단, 권한 폐기. MCP SDK with simulated callbacks, DCR, S256, scope and token lifecycle.                 |
+| `tests/storage/vault.check.mjs` | Redis 명령 모형으로 암호문 변경, 동시 갱신과 만료를 확인합니다. Redis command double for tampering, concurrent updates and expiry.                                 |
+| `tests/web/web.check.mjs`       | 출처, 쿠키, 미리보기 확인값, 중복 승인과 불명확한 발송 결과. Origin, cookies, review receipts, duplicate approval and uncertain outcomes.                          |
+| `tests/web/session.check.mjs`   | 세션 만료, 지연된 응답과 화면 이탈 시 패스키 처리 취소. Session expiry, stale responses and passkey cancellation on page exit.                                     |
+| `tests/web/approval.check.mjs`  | 내용 확인 전 승인 차단, 한 번만 승인, 불명확한 결과의 재요청 금지와 기한 만료. Review before approval, single approval, no repeat after an unknown result, expiry. |
+| `tests/web/menu.check.mjs`      | 메뉴 이동, 자동 승인 저장 전 확인, 전체 정리 승인과 중지. Menu moves, confirmation before automatic approval, sorting approval and stop.                           |
 
 **보안 알림 검증**은 `tests/access/notices.check.mjs`, `tests/access/owner.check.mjs`, `tests/access/token-replay.check.mjs`에서 진행합니다. 본인 주소 고정, 확인 전 발송 차단, 인증 실패 합산, 토큰 재사용 차단, 중복 경보 억제와 SMTP 오류를 검사합니다. 보안 메일의 발송 서버 접수는 최종 도착을 보장하지 않습니다.
 
 **Notification tests** cover recipient binding, verified enrollment, aggregated failures, replay revocation, duplicate suppression and SMTP errors. Mail server acceptance does not guarantee inbox delivery.
 
-추가로 격리된 Redis 7.4.12에서 동시 처리와 개별 만료를 확인했습니다. Chromium의 가상 인증기로 가입, 로그인, 권한 선택, 발송 요청 거절, 연결 해제와 복구를 확인했습니다. 외부 AI와 네이버 통신은 모의 처리했습니다. Vercel 운영 배포, Upstash REST와 실계정 연동은 별도 검증이 필요합니다.
+추가로 격리된 Redis 7.4.12에서 동시 처리와 개별 만료를 확인했습니다. 소유자 화면은 메모리 저장소를 쓰는 실제 서버 코드에 연결해 Chrome 159의 가상 인증기로 시험했습니다. 설치용 값 만들기, 가입, 로그인, 권한 선택, 메일 이동 승인, 발송 요청 거절, 자동 승인, 전체 정리 시작과 중지, 연결 해제, 복구가 범위입니다. 외부 AI와 네이버 통신은 모의 처리했습니다. Vercel 운영 배포, Upstash REST와 실계정 연동은 별도 검증이 필요합니다.
 
-Additional offline checks used an isolated Redis 7.4.12 server and Chromium with a virtual authenticator. The mail provider and external AI were simulated. These checks do not certify a production Vercel deployment, Upstash REST service, live Naver account or AI account integration.
+Additional offline checks used an isolated Redis 7.4.12 server for concurrency and expiry. The owner interface ran against the real server code with in-memory storage in Chrome 159 with a virtual authenticator. That run covered setup values, sign-up, sign-in, permissions, a move approval, a rejected send, automatic approval, starting and stopping a sorting plan, disconnection and recovery. The mail provider and external AI were simulated. These checks do not certify a production Vercel deployment, Upstash REST service, live Naver account or AI account integration.
 
 ## 검증 방법 / Verification methods
 
@@ -74,9 +76,9 @@ pnpm run starter
 
 ### 브라우저 검사 / Browser checks
 
-Chromium 161, Firefox 162, WebKit 27.2에서 모의 소유자 API와 로컬 안내서로 확인했습니다. 소유자 화면은 언어 전환과 요청 검토를 포함한 12개 상태를 14개 너비에서, 안내서는 11개 경로의 한국어와 영어 화면을 17개 너비에서 확인했습니다. 320~1920px 범위에서 가로 넘침은 없었습니다. 세션 만료 중 응답을 늦춰도 로그인 화면이 유지됐습니다. Firefox는 기본 아이콘 요청이 보안 정책에 의해 차단됐다는 경고를 표시했습니다.
+Chromium 161, Firefox 162, WebKit 27.2에서 모의 소유자 API와 로컬 안내서로 확인했습니다. 소유자 화면은 38개 상태를 한국어와 영어로 320~1600px의 10개 너비에서, 안내서는 12개 경로를 두 언어로 320~1280px의 5개 너비에서 점검했습니다. 가로 넘침은 없었습니다. 승인, 거절, 발송, 자동 승인, 전체 정리, 로그인과 복구 등 11개 흐름을 자동 조작으로 확인했고 키보드 이동도 포함했습니다. 승인 응답이 늦는 동안 세션이 끝나도 로그인 화면이 유지됐습니다. Firefox는 기본 아이콘 요청이 보안 정책에 의해 차단됐다는 경고를 표시했습니다.
 
-Headless checks covered 504 owner screen and 1,122 guide combinations across Chromium, Firefox and WebKit. Checks included keyboard navigation, language switching and delayed responses at session expiry. Firefox reported a blocked default favicon. These checks use simulated data. They do not validate device passkeys, assistive technology or a live AI connection.
+Headless checks covered 2,280 owner screen and 360 guide combinations across Chromium, Firefox and WebKit and found no sideways scrolling. Eleven scripted flows covered approvals, rejections, sends, automatic approval, sorting, sign-in, recovery and keyboard navigation. The sign-in screen stayed in place when an approval response arrived after the session ended. Firefox reported a blocked default favicon. These checks use simulated data. They do not validate device passkeys, assistive technology or a live AI connection.
 
 ## CLI 시작 비용 / CLI startup cost
 
@@ -166,7 +168,7 @@ The table spans the first scan through the last move. It excludes setup, SMTP al
 
 - `tests/mail/bulk-imap.check.mjs`는 UID 누락, 새 메일 도착, UIDVALIDITY 변경과 부분 응답을 확인합니다. It checks UID gaps, new arrivals, UIDVALIDITY changes and partial results.
 - `tests/access/bulk-workflow.check.mjs`는 메모리 저장소와 MCP SDK로 1만 통 한도 초과 거절과 마지막 직접 승인을 재현합니다. The SDK test adds a denied action and an explicit finish call. It uses an in-memory vault and does not reproduce the separate Redis measurement.
-- 같은 파일에서 사용자 가이드의 평소 사용량 계산에 쓰는 명령 수도 확인합니다. 새로운 1분의 첫 AI 요청은 5회, 같은 1분의 다음 요청은 4회, 목록 분류 요청은 16회, '내 AI 연결' 화면 조회는 14회입니다. The same file pins the counts behind the daily-use estimate: 5 commands for the first AI request in a new minute, 4 for the next one in that minute, 16 for a request that sorts a list into categories and 14 for loading the "My AI connections" page. These are counts from the app's own meter, and no live Upstash total was measured.
+- 같은 파일에서 사용자 가이드의 평소 사용량 계산에 쓰는 명령 수도 확인합니다. 새로운 1분의 첫 AI 요청은 5회, 같은 1분의 다음 요청은 4회, 목록 분류 요청은 16회, 내 서버 화면 조회는 14회입니다. The same file pins the counts behind the daily-use estimate: 5 commands for the first AI request in a new minute, 4 for the next one in that minute, 16 for a request that sorts a list into categories and 14 for loading the owner's server page. These are counts from the app's own meter, and no live Upstash total was measured.
 - `tests/sorting/organize.check.mjs`와 `tests/storage/vault.check.mjs`는 권한, 만료, 중단 후 재개, 중복 방지, 암호화와 사용량을 확인합니다. They cover scope, expiry, resumption, duplicate handling, encryption and metering.
 
 [Upstash 명령 집계 / Command billing](https://upstash.com/docs/redis/overall/billing) | [Vercel Hobby](https://vercel.com/docs/plans/hobby) | [IMAP MOVE](https://www.rfc-editor.org/rfc/rfc6851)
